@@ -14,18 +14,18 @@ in
 {
   # You can import other home-manager modules here
   imports = [
-    outputs.homeManagerModules.zsh
-    outputs.homeManagerModules.neovim
-    outputs.homeManagerModules.fastfetch
-    outputs.homeManagerModules.yazi
-    outputs.homeManagerModules.btop
+    outputs.homeModules.zsh
+    outputs.homeModules.neovim
+    outputs.homeModules.fastfetch
+    outputs.homeModules.yazi
+    outputs.homeModules.btop
   ]
   ++ lib.optionals isLinux [
     # Textfox (Linux only)
     inputs.textfox.homeManagerModules.default
   ]
   ++ lib.optionals enableGui [
-    outputs.homeManagerModules.gui
+    outputs.homeModules.gui
   ];
 
   home.packages = with pkgs; [

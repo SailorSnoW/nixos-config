@@ -10,20 +10,25 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     # nix-darwin (macOS)
-    nix-darwin.url = "github:LnL7/nix-darwin";
+    nix-darwin.url = "github:nix-darwin/nix-darwin";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
 
     # Apple Silicon
-    apple-silicon-support.url = "github:tpwrules/nixos-apple-silicon";
+    apple-silicon-support.url = "github:nix-community/nixos-apple-silicon";
 
     # WSL
     nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
+    nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
 
     # MNW
     mnw.url = "github:Gerg-L/mnw";
 
     # Stylix
-    stylix.url = "github:danth/stylix";
+    stylix = {
+      url = "github:nix-community/stylix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nur.follows = "nur";
+    };
 
     # NUR
     nur = {
@@ -32,7 +37,10 @@
     };
 
     # Textfox
-    textfox.url = "github:adriankarlen/textfox";
+    textfox = {
+      url = "github:adriankarlen/textfox";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     noctalia = {
       url = "github:noctalia-dev/noctalia-shell";
@@ -55,10 +63,8 @@
       inherit (self) outputs;
       systems = [
         "aarch64-linux"
-        "i686-linux"
         "x86_64-linux"
         "aarch64-darwin"
-        "x86_64-darwin"
       ];
       # This is a function that generates an attribute by calling a function you
       # pass to it, with each system as an argument
@@ -76,7 +82,7 @@
       nixosModules = import ./modules/nixos;
       # Reusable home-manager modules you might want to export
       # These are usually stuff you would upstream into home-manager
-      homeManagerModules = import ./modules/home-manager;
+      homeModules = import ./modules/home-manager;
 
       # NixOS configuration entrypoints
       # Available through 'nixos-rebuild --flake .#your-hostname'
@@ -137,7 +143,6 @@
       darwinConfigurations = {
         # macOS (Apple Silicon)
         darwin = nix-darwin.lib.darwinSystem {
-          system = "aarch64-darwin";
           specialArgs = { inherit inputs outputs; };
           modules = [
             ./hosts/darwin

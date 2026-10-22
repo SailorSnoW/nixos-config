@@ -17,8 +17,6 @@ in
 rustPlatform.buildRustPackage {
   inherit cargoHash version;
 
-  useFetchCargoVendor = true;
-
   pname = "tentrackule";
 
   src = fetchFromGitHub {

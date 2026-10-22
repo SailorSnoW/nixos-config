@@ -23,7 +23,7 @@
       # Better download performance
       http-connections = 50;
       warn-dirty = false;
-      accept-flake-config = true;
+      accept-flake-config = false;
     };
 
     # Auto optimise store
@@ -43,12 +43,11 @@
 
   # Nixpkgs config
   nixpkgs = {
-    hostPlatform = lib.mkDefault "aarch64-darwin";
+    hostPlatform = "aarch64-darwin";
     config.allowUnfree = true;
     overlays = [
       outputs.overlays.additions
       outputs.overlays.modifications
-      inputs.nur.overlays.default
     ];
   };
 
@@ -56,7 +55,6 @@
   users.users.snow = {
     name = "snow";
     home = "/Users/snow";
-    shell = pkgs.zsh;
   };
 
   # System packages
@@ -70,9 +68,6 @@
     gnugrep
     findutils
     tmux
-    neovim
-    direnv
-    btop
     jq
     ripgrep
     yq
@@ -107,11 +102,11 @@
       # Mouse/Trackpad
       AppleShowScrollBars = "WhenScrolling";
       NSScrollAnimationEnabled = true;
-      "com.apple.swipescrolldirection" = false; # Natural scrolling
+      "com.apple.swipescrolldirection" = false; # Natural scrolling disabled
       "com.apple.trackpad.forceClick" = true;
       "com.apple.trackpad.scaling" = 0.875;
 
-      # Finder
+      # All apps (open/save panels)
       AppleShowAllExtensions = true;
       AppleShowAllFiles = true;
 
@@ -189,14 +184,7 @@
 
     # Custom user preferences
     CustomUserPreferences = {
-      # Disable disk image verification
-      "com.apple.frameworks.diskimages" = {
-        skip-verify = true;
-        skip-verify-locked = true;
-        skip-verify-remote = true;
-      };
-
-      # Enable developer mode for Xcode
+      # Xcode - Show build duration
       "com.apple.dt.Xcode" = {
         ShowBuildOperationDuration = true;
       };
@@ -240,14 +228,16 @@
   homebrew = {
     enable = true;
     onActivation = {
-      autoUpdate = true;
-      upgrade = true;
+      autoUpdate = false;
+      upgrade = false;
       cleanup = "zap";
     };
     global = {
       brewfile = true;
     };
-    taps = [ ];
+    taps = [
+      "r0gue-io/pop-cli"
+    ];
     brews = [
       "r0gue-io/pop-cli/pop"
     ];

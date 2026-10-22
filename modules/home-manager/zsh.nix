@@ -16,9 +16,7 @@
       enable = true;
       plugins = [
         "git"
-        "direnv"
       ];
-      theme = "robbyrussell";
     };
     shellAliases = {
       ff = "fastfetch";
