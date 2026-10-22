@@ -2,7 +2,7 @@ return {
     {
         "conform.nvim",
         event = { "BufWritePre" },
-        cmd = { "ConformInfo", "Format" },
+        cmd = { "ConformInfo" },
         keys = {
             {
                 "<leader>cF",
@@ -23,18 +23,13 @@ return {
                     quiet = false, -- not recommended to change
                     lsp_format = "fallback", -- not recommended to change
                 },
-                format_on_save = {
-                    -- These options will be passed to conform.format()
-                    timeout_ms = 500,
-                    async = false,
-                    lsp_format = "fallback",
-                },
+                format_on_save = {},
 
                 formatters_by_ft = {
                     lua = { "stylua" },
                     sh = { "shfmt" },
                     rust = { "rustfmt", lsp_format = "fallback" },
-                    typescript = { "prettierd", "prettier" },
+                    typescript = { "prettierd", "prettier", stop_after_first = true },
                     javascript = { "prettierd", "prettier", stop_after_first = true },
                     astro = { "prettier" },
                     markdown = { "prettierd" },

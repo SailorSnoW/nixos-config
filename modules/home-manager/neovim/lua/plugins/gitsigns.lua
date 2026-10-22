@@ -1,6 +1,6 @@
 return {
-	"lewis6991/gitsigns.nvim",
-	event = { "BufNewFile" },
+	"gitsigns.nvim",
+	event = { "BufReadPre", "BufNewFile" },
 	after = function()
 		require("gitsigns").setup()
 	end,

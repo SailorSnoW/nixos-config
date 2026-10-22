@@ -18,5 +18,7 @@ return {
 				lint.try_lint()
 			end,
 		})
+
+		lint.try_lint()
 	end,
 }

@@ -77,18 +77,13 @@ vim.opt.cursorline = true
 -- Minimal number of screen lines to keep above and below the cursor.
 vim.opt.scrolloff = 7
 
--- Partially required by bufferline plugin
-vim.opt.termguicolors = true
-
 vim.diagnostic.config({
     virtual_text = {
-        enabled = true,
         severity = {
             max = vim.diagnostic.severity.WARN,
         },
     },
     virtual_lines = {
-        enabled = true,
         severity = {
             min = vim.diagnostic.severity.ERROR,
         },
@@ -131,6 +126,12 @@ keymap.set("n", "<C-l>", "<C-w><C-l>", { desc = "Move focus to the right window"
 keymap.set("n", "<C-j>", "<C-w><C-j>", { desc = "Move focus to the lower window" })
 keymap.set("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to the upper window" })
 
+keymap.set({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, { desc = "Code Actions" })
+keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { desc = "Rename Symbol" })
+keymap.set({ "n", "x" }, "<leader>cf", function()
+    vim.lsp.buf.format({ async = true })
+end, { desc = "Format Document" })
+
 -- LSP definitions
 vim.lsp.enable("lua_ls")
 vim.lsp.enable("elixirls")
@@ -150,7 +151,7 @@ vim.lsp.enable("terraformls")
 vim.lsp.enable("sourcekit")
 
 -- Vue/TypeScript LSP
-local vue_language_server_path = vim.fs.dirname(vim.fn.exepath("vue-language-server"))
+local vue_language_server_path = vim.fs.dirname(vim.fn.resolve(vim.fn.exepath("vue-language-server")))
 	.. "/../lib/language-tools/packages/language-server/node_modules/@vue/typescript-plugin"
 local vue_plugin = {
 	name = "@vue/typescript-plugin",

@@ -22,7 +22,6 @@
           nvim-lspconfig
           blink-cmp
           mini-icons
-          todo-comments-nvim
         ];
 
         # Anything that you're lazy loading should be put here
@@ -44,6 +43,7 @@
           (rustaceanvim.overrideAttrs { doCheck = false; })
           rose-pine
           noice-nvim
+          todo-comments-nvim
         ];
 
         dev.config = {
@@ -77,6 +77,13 @@
 
         nixd
         nixfmt
+
+        marksman
+        yaml-language-server
+        vscode-langservers-extracted
+        vtsls
+        vue-language-server
+        terraform-ls
 
         # Linters
         shellcheck

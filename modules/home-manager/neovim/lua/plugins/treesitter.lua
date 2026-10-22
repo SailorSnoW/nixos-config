@@ -1,16 +1,12 @@
 return {
     "nvim-treesitter",
-    event = { "BufReadPre", "BufNewFile" },
-    lazy = false, -- Load immediately for better syntax highlighting
+    lazy = false,
     after = function()
-        local config = require("nvim-treesitter.config")
-        config.setup({
-            ensure_installed = {},
-            sync_install = false,
-            highlight = { enable = true },
-            modules = {},
-            ignore_install = {},
-            auto_install = false,
+        vim.api.nvim_create_autocmd("FileType", {
+            group = vim.api.nvim_create_augroup("treesitter-start", { clear = true }),
+            callback = function(args)
+                pcall(vim.treesitter.start, args.buf)
+            end,
         })
     end,
 }
