@@ -10,6 +10,10 @@
   },
   "display": {
     "separator": "  ",
+    "duration": {
+      "abbreviation": true,
+      "spaceBeforeUnit": "never",
+    },
     "color": "38;2;245;194;231",
     "constants": [
       "\u001b[38;2;245;194;231m",
@@ -36,10 +40,9 @@
       "format": "{$1}{release>22}{$1} │",
     },
     {
-      "type": "command",
+      "type": "uptime",
       "key": "│ {$3}{$1}  uptime",
-      "text": "uptime -p | cut -d ' ' -f 2-",
-      "format": "{$1}{>22}{$1} │",
+      "format": "{$1}{formatted>22}{$1} │",
     },
     {
       "type": "shell",
@@ -47,10 +50,9 @@
       "format": "{$1}{pretty-name>22}{$1} │",
     },
     {
-      "type": "command",
+      "type": "memory",
       "key": "│ {$5}{$1}  mem   ",
-      "text": "free -m | awk 'NR==2{printf \"%.2f GiB / %.2f GiB\",$3/1024,$2/1024}'",
-      "format": "{$1}{>22}{$1} │",
+      "format": "{$1}{used>10} / {total>9}{$1} │",
     },
     {
       "type": "packages",
@@ -58,16 +60,14 @@
       "format": "{$1}{all>22}{$1} │",
     },
     {
-      "type": "command",
+      "type": "title",
       "key": "│ {$3}{$1}  user  ",
-      "text": "echo $USER",
-      "format": "{$1}{>22}{$1} │",
+      "format": "{$1}{user-name>22}{$1} │",
     },
     {
-      "type": "command",
+      "type": "title",
       "key": "│ {$4}{$1}  hname ",
-      "text": "hostnamectl hostname",
-      "format": "{$1}{>22}{$1} │",
+      "format": "{$1}{host-name>22}{$1} │",
     },
     {
       "type": "os",
