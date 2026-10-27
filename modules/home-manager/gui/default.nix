@@ -31,6 +31,8 @@ in
     with pkgs;
     [
       discord
+      (ghidra.withExtensions (_: [ ghidra-mcp ]))
+      ghidra-mcp-bridge
     ]
     ++ lib.optionals isLinux [
       vesktop
