@@ -247,12 +247,16 @@
     };
     taps = [
       "r0gue-io/pop-cli"
+      "gcenx/wine"
+      "Sikarugir-App/sikarugir"
     ];
     brews = [
       "r0gue-io/pop-cli/pop"
     ];
     casks = [
       "docker-desktop"
+      "gcenx/wine/wine-stable"
+      "Sikarugir-App/sikarugir/sikarugir"
     ];
   };
 
