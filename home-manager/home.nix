@@ -39,11 +39,16 @@ in
     age
     devenv
     lazydocker
+    imapsync
   ];
 
   home.sessionVariables = {
     EDITOR = "nvim";
   };
+
+  home.sessionPath = [
+    "$HOME/.local/bin"
+  ];
 
   programs.direnv = {
     enable = true;
