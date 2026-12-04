@@ -147,8 +147,16 @@ vim.lsp.enable("terraformls")
 -- ships with the Xcode/Swift toolchain on macOS (found on $PATH via xcrun).
 -- Completion is wired through blink.cmp's global capabilities and the Swift
 -- treesitter grammar is already bundled via `withAllGrammars`.
--- NOTE: by default sourcekit also attaches to objc/objcpp/c/cpp buffers.
+-- NOTE: by default sourcekit also attaches to objc/objcpp/c/cpp buffers;
+-- C/C++ go to clangd instead (below).
+vim.lsp.config("sourcekit", {
+	filetypes = { "swift", "objc", "objcpp" },
+})
 vim.lsp.enable("sourcekit")
+
+-- C / C++: clangd comes from the project's dev shell (direnv), and reads
+-- its compile_commands.json.
+vim.lsp.enable("clangd")
 
 -- Vue/TypeScript LSP
 local vue_language_server_path = vim.fs.dirname(vim.fn.resolve(vim.fn.exepath("vue-language-server")))
