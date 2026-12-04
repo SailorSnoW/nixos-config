@@ -39,6 +39,17 @@ in
       signal-desktop
       wl-clipboard
       cliphist
+    ]
+    ++ lib.optionals isDarwin [
+      iina
+      ice-bar
+      stats
+      utm
+      daisydisk
+      crossover
+      insomnia
+      transmission_4-mac
+      google-chrome
     ];
 
   # GTK (Linux only)

@@ -92,6 +92,7 @@
     nerd-fonts.jetbrains-mono
     nerd-fonts.hack
     inter
+    montserrat
   ];
 
   # macOS system defaults - optimized for development
@@ -254,10 +255,41 @@
       "r0gue-io/pop-cli/pop"
     ];
     casks = [
+      "anydesk"
+      "claude"
+      "cleanshot"
       "docker-desktop"
+      "helium-browser"
+      "minecraft"
+      "notion"
+      "nvidia-geforce-now"
+      "obs"
+      "playonmac"
+      "proton-drive"
+      "protonvpn"
+      "puremac"
+      "safari-technology-preview"
+      "soulseek"
+      "spotify"
+      "steam"
+      "stremio"
+      "tailscale-app"
+      "vivaldi"
       "gcenx/wine/wine-stable"
       "Sikarugir-App/sikarugir/sikarugir"
     ];
+    masApps = {
+      Bitwarden = 1352778147;
+      "CANAL+" = 694580816;
+      CrystalFetch = 6454431289;
+      "Disk Inspector" = 446243721;
+      FastScrobbler = 6759501541;
+      "Logic Pro" = 1615087040;
+      "The Unarchiver" = 425424353;
+      Vimari = 1480933944;
+      "Windows App" = 1295203466;
+      Xcode = 497799835;
+    };
   };
 
   # System state version

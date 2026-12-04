@@ -28,19 +28,35 @@ in
     outputs.homeModules.gui
   ];
 
-  home.packages = with pkgs; [
-    cowsay
-    kubectl
-    kubernetes-helm
-    k9s
-    kind
-    ncdu
-    sops
-    age
-    devenv
-    lazydocker
-    imapsync
-  ];
+  home.packages =
+    with pkgs;
+    [
+      cowsay
+      kubectl
+      kubernetes-helm
+      k9s
+      kind
+      ncdu
+      sops
+      age
+      devenv
+      lazydocker
+      imapsync
+    ]
+    ++ lib.optionals isDarwin [
+      uv
+      mistral-vibe
+      antigravity-cli
+      claude-code
+      pnpm
+      rustup
+      cargo-deny
+      cargo-expand
+      cargo-llvm-cov
+      cargo-machete
+      twiggy
+      subxt
+    ];
 
   home.sessionVariables = {
     EDITOR = "nvim";
@@ -48,6 +64,9 @@ in
 
   home.sessionPath = [
     "$HOME/.local/bin"
+  ]
+  ++ lib.optionals isDarwin [
+    "$HOME/.cargo/bin"
   ];
 
   programs.direnv = {
@@ -85,6 +104,11 @@ in
 
   # Nicely reload system units when changing configs (Linux only)
   systemd.user.startServices = lib.mkIf isLinux "sd-switch";
+
+  targets.darwin = lib.mkIf isDarwin {
+    copyApps.enable = true;
+    linkApps.enable = false;
+  };
 
   # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
   home.stateVersion = "24.11";
