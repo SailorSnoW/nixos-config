@@ -71,10 +71,20 @@
     jq
     ripgrep
     yq
+    # Replaces the nodejs.org pkg in /usr/local/bin (OpenSSL 3.5.5).
+    nodejs
   ];
 
   # Programs
   programs.zsh.enable = true;
+
+  # SSH: post-quantum key exchange first. Apple's /etc/ssh/crypto.conf puts the
+  # classical ecdh-sha2-nistp256 first, so servers that offer it never get
+  # ML-KEM. ssh keeps the first value it reads, and this file sorts before
+  # 100-macos.conf, which includes that policy.
+  environment.etc."ssh/ssh_config.d/050-pq-kex.conf".text = ''
+    KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512
+  '';
 
   # Fonts
   fonts.packages = with pkgs; [
