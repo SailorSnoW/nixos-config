@@ -70,11 +70,33 @@
       # This is a function that generates an attribute by calling a function you
       # pass to it, with each system as an argument
       forAllSystems = nixpkgs.lib.genAttrs systems;
+
+      mkHomeManager =
+        { enableGui, isDarwin }:
+        {
+          home-manager = {
+            useUserPackages = true;
+            useGlobalPkgs = true;
+            backupFileExtension = ".backn";
+            extraSpecialArgs = {
+              inherit
+                inputs
+                outputs
+                enableGui
+                isDarwin
+                ;
+            };
+            users.snow = import ./home-manager/home.nix;
+          };
+        };
     in
     {
       # Your custom packages
       # Accessible through 'nix build', 'nix shell', etc
       packages = forAllSystems (system: import ./pkgs nixpkgs.legacyPackages.${system});
+
+      # Formatter for 'nix fmt'
+      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);
 
       # Your custom packages and modifications, exported as overlays
       overlays = import ./overlays { inherit inputs; };
@@ -96,21 +118,10 @@
             stylix.nixosModules.stylix
             nur.modules.nixos.default
             home-manager.nixosModules.home-manager
-            {
-              home-manager = {
-                extraSpecialArgs = {
-                  inherit inputs outputs;
-                  # Desktop computer, so we need GUI stuff.
-                  enableGui = true;
-                  isDarwin = false;
-                };
-                backupFileExtension = ".backn";
-              };
-
-              home-manager.useUserPackages = true;
-              home-manager.useGlobalPkgs = true;
-              home-manager.users.snow = import ./home-manager/home.nix;
-            }
+            (mkHomeManager {
+              enableGui = true;
+              isDarwin = false;
+            })
           ];
         };
 
@@ -121,20 +132,10 @@
             ./hosts/wsl/configuration.nix
             home-manager.nixosModules.home-manager
             nixos-wsl.nixosModules.default
-            {
-              home-manager = {
-                extraSpecialArgs = {
-                  inherit inputs outputs;
-                  enableGui = false;
-                  isDarwin = false;
-                };
-                backupFileExtension = ".backn";
-              };
-
-              home-manager.useUserPackages = true;
-              home-manager.useGlobalPkgs = true;
-              home-manager.users.snow = import ./home-manager/home.nix;
-            }
+            (mkHomeManager {
+              enableGui = false;
+              isDarwin = false;
+            })
           ];
         };
       };
@@ -148,20 +149,10 @@
           modules = [
             ./hosts/darwin
             home-manager.darwinModules.home-manager
-            {
-              home-manager = {
-                extraSpecialArgs = {
-                  inherit inputs outputs;
-                  enableGui = true;
-                  isDarwin = true;
-                };
-                backupFileExtension = ".backn";
-              };
-
-              home-manager.useUserPackages = true;
-              home-manager.useGlobalPkgs = true;
-              home-manager.users.snow = import ./home-manager/home.nix;
-            }
+            (mkHomeManager {
+              enableGui = true;
+              isDarwin = true;
+            })
           ];
         };
       };

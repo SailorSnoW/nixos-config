@@ -1,5 +1,6 @@
 {
   inputs,
+  lib,
   pkgs,
   ...
 }:
@@ -47,13 +48,10 @@
         ];
 
         dev.config = {
-          # you can use lib.fileset to reduce rebuilds here
-          # https://noogle.dev/f/lib/fileset/toSource
-          pure = ./.;
-          impure =
-            # This is a hack it should be a absolute path
-            # here it'll only work from this directory
-            "/' .. vim.uv.cwd()";
+          pure = lib.fileset.toSource {
+            root = ./.;
+            fileset = ./lua;
+          };
         };
       };
 

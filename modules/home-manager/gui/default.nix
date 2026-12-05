@@ -30,7 +30,6 @@ in
   home.packages =
     with pkgs;
     [
-      discord
       (ghidra.withExtensions (_: [ ghidra-mcp ]))
       ghidra-mcp-bridge
     ]
@@ -41,6 +40,7 @@ in
       cliphist
     ]
     ++ lib.optionals isDarwin [
+      discord
       iina
       ice-bar
       stats

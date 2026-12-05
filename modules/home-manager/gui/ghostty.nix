@@ -1,11 +1,10 @@
 {
   lib,
   pkgs,
-  isDarwin,
   ...
 }:
 let
-  isLinux = !isDarwin;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
 in
 {
   programs.ghostty = {
@@ -17,22 +16,22 @@ in
       theme = "light:Rose Pine Dawn,dark:Rose Pine Moon";
       window-theme = "system";
       background-opacity = 0.8;
+      background-blur = true;
 
       window-padding-x = 10;
       window-padding-y = 10;
 
       click-repeat-interval = 0;
       confirm-close-surface = false;
+      focus-follows-mouse = true;
     }
     // lib.optionalAttrs isLinux {
       font-size = 12;
       font-family = "FiraCode Nerd Font Mono";
       window-height = 23;
       window-width = 80;
-      background-blur = true;
       window-vsync = false;
       window-decoration = "none";
-      focus-follows-mouse = true;
     }
     // lib.optionalAttrs isDarwin {
       # macOS specific - larger for Retina display
@@ -42,10 +41,8 @@ in
       window-height = 30;
       window-width = 100;
       window-vsync = true;
-      background-blur = true;
       macos-titlebar-style = "transparent";
       macos-option-as-alt = true;
-      focus-follows-mouse = true;
 
       # Keybindings
       keybind = [

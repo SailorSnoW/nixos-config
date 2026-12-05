@@ -35,8 +35,6 @@ rustPlatform.buildRustPackage {
   # Tests rely on API requests with an API Key set.
   doCheck = false;
 
-  postInstall = '''';
-
   meta = {
     description = "Discord Bot to alert on new game results for LoL/TFT.";
     mainProgram = "tentrackule";

@@ -5,7 +5,6 @@
   lib,
   enableGui,
   isDarwin,
-  config,
   ...
 }:
 let
@@ -89,6 +88,7 @@ in
   programs.zoxide = {
     enable = true;
     enableZshIntegration = true;
+    options = [ "--cmd cd" ];
   };
   programs.lazygit.enable = true;
   programs.ssh = {

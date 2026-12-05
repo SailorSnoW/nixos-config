@@ -1,7 +1,5 @@
 {
   pkgs,
-  lib,
-  inputs,
   outputs,
   ...
 }:

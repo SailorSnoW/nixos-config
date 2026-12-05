@@ -1,9 +1,12 @@
 {
   config,
   lib,
-  isDarwin,
+  pkgs,
   ...
 }:
+let
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
+in
 {
   programs.zsh = {
     enable = true;
@@ -20,7 +23,6 @@
     };
     shellAliases = {
       ff = "fastfetch";
-      cd = "z";
       ls = "eza";
       lg = "lazygit";
       vi = "nvim";
@@ -38,7 +40,7 @@
         ''
       ))
       ''
-        if command -v fastfetch >/dev/null 2>&1; then
+        if [[ -t 1 ]] && command -v fastfetch >/dev/null 2>&1; then
           fastfetch
         fi
       ''
