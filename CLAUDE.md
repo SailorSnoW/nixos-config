@@ -5,64 +5,43 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Build Commands
 
 ```bash
-# Rebuild system (primary command)
-sudo nixos-rebuild switch --flake .#asahi
-
-# Rebuild WSL host (from inside the WSL distro)
-sudo nixos-rebuild switch --flake .#wsl
-
-# Rebuild macOS host
-darwin-rebuild switch --flake .#darwin
-
-# Home Manager only (ad-hoc)
-home-manager switch --flake .#snow@asahi
+# Rebuild macOS system (primary command)
+sudo darwin-rebuild switch --flake .#darwin
 
 # Check flake syntax and evaluate
 nix flake check
 
 # Build system closure without switching (dry run)
-nix build .#nixosConfigurations.asahi.config.system.build.toplevel
+nix build .#darwinConfigurations.darwin.system
+
+# Format Nix files
+nix fmt
 
 # Update all flake inputs
 nix flake update
 
-# Build custom package
+# Build custom packages
+nix build .#ghidra-mcp
+nix build .#ghidra-mcp-bridge
 nix build .#tentrackule
 ```
 
 ## Architecture
 
-This is a Nix Flakes-based NixOS configuration with integrated Home Manager. Three hosts are configured:
-- **asahi**: Apple Silicon (Asahi Linux) with full desktop GUI
-- **wsl**: NixOS on WSL2 (NixOS-WSL), headless — shares `hosts/common` and all CLI Home Manager modules
-- **darwin**: macOS via nix-darwin
+This is a Nix Flakes-based macOS (`aarch64-darwin`) configuration using `nix-darwin` with integrated Home Manager for user `snow`.
 
 ### Key Directories
 
-- `hosts/asahi/`, `hosts/wsl/`, `hosts/darwin/` - Host-specific configurations
-- `hosts/common/` - Shared NixOS host settings; `default.nix` is the core imported by every NixOS host, `boot.nix`/`desktop.nix` are opt-in for physical/GUI machines
-- `home-manager/home.nix` - User configuration entry point
-- `modules/nixos/` - Reusable NixOS modules
-- `modules/home-manager/` - Reusable Home Manager modules (terminal tools, GUI apps)
-- `overlays/` - Nixpkgs overlays
-- `pkgs/` - Custom packages
+- `flake.nix` - Flake entry point defining `darwinConfigurations.darwin`, overlays, custom packages, formatter (`nixfmt`), and `homeModules`
+- `hosts/darwin/` - `nix-darwin` system configuration (Nix daemon/GC settings, macOS `system.defaults`, keyboard remapping, Touch ID sudo, SSH PQ KEX, fonts, Homebrew taps/brews/casks, and `masApps`)
+- `home-manager/` - User configuration entry point (`home.nix`) and assets (`assets/fastfetch/`)
+- `modules/home-manager/` - Reusable Home Manager modules:
+  - Terminal/CLI tools: `zsh.nix`, `neovim/`, `btop.nix`, `yazi.nix`, `fastfetch.nix`
+  - GUI applications in `gui/`: `ghostty.nix` and macOS desktop packages (including Ghidra with `ghidra-mcp`)
+- `overlays/` - Nixpkgs overlays (`additions` for `pkgs/`, `modifications` pinning `ghidra` from `nixpkgs-ghidra`)
+- `pkgs/` - Custom packages (`ghidra-mcp`, `ghidra-mcp-bridge`, `tentrackule`)
+- `dotfiles/` - Raw config files linked via Home Manager (`fastfetch/`)
 
-### Conditional GUI Loading
+### Neovim
 
-GUI modules are conditionally imported based on the `enableGui` parameter passed via `extraSpecialArgs` in flake.nix. The asahi host sets `enableGui = true`, while wsl sets `enableGui = false`.
-
-### Module Organization
-
-Home Manager modules in `modules/home-manager/` are split between:
-- Terminal/CLI tools (zsh, neovim, btop, yazi, fastfetch)
-- GUI applications in `gui/` subdirectory (firefox, ghostty, rofi, waybar, niri)
-
-Neovim configuration uses `mnw` (Minimal Neovim Wrapper) with Lua plugin configs in `modules/home-manager/neovim/lua/`.
-
-### Desktop Stack
-
-- Wayland compositor: Niri (configured via greetd)
-- Theming: Stylix with Rose Pine Moon
-- Status bar: Waybar
-- Launcher: Rofi
-- Terminal: Ghostty
+Neovim is configured using `mnw` (Minimal Neovim Wrapper) in `modules/home-manager/neovim/default.nix`, with Lua configuration and `lz.n` lazy-loaded plugin specs in `modules/home-manager/neovim/lua/`.

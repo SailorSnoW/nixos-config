@@ -1,12 +1,12 @@
 {
-  description = "SnoW NixOS configs";
+  description = "SnoW macOS (nix-darwin) configuration";
 
   inputs = {
     # Nixpkgs
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-ghidra.url = "github:nixos/nixpkgs/3ec636362e1816bc2f0888fa0fa2c69f1bc9e504";
 
-    # Home manager
+    # Home Manager
     home-manager.url = "github:nix-community/home-manager";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
@@ -14,39 +14,8 @@
     nix-darwin.url = "github:nix-darwin/nix-darwin";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
 
-    # Apple Silicon
-    apple-silicon-support.url = "github:nix-community/nixos-apple-silicon";
-
-    # WSL
-    nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
-    nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
-
-    # MNW
+    # MNW (Neovim)
     mnw.url = "github:Gerg-L/mnw";
-
-    # Stylix
-    stylix = {
-      url = "github:nix-community/stylix";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.nur.follows = "nur";
-    };
-
-    # NUR
-    nur = {
-      url = "github:nix-community/NUR";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Textfox
-    textfox = {
-      url = "github:adriankarlen/textfox";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    noctalia = {
-      url = "github:noctalia-dev/noctalia-shell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
@@ -55,104 +24,43 @@
       nixpkgs,
       home-manager,
       nix-darwin,
-      nixos-wsl,
-      stylix,
-      nur,
       ...
     }@inputs:
     let
       inherit (self) outputs;
-      systems = [
-        "aarch64-linux"
-        "x86_64-linux"
-        "aarch64-darwin"
-      ];
-      # This is a function that generates an attribute by calling a function you
-      # pass to it, with each system as an argument
-      forAllSystems = nixpkgs.lib.genAttrs systems;
-
-      mkHomeManager =
-        { enableGui, isDarwin }:
-        {
-          home-manager = {
-            useUserPackages = true;
-            useGlobalPkgs = true;
-            backupFileExtension = ".backn";
-            extraSpecialArgs = {
-              inherit
-                inputs
-                outputs
-                enableGui
-                isDarwin
-                ;
-            };
-            users.snow = import ./home-manager/home.nix;
-          };
-        };
+      system = "aarch64-darwin";
+      pkgs = nixpkgs.legacyPackages.${system};
     in
     {
-      # Your custom packages
-      # Accessible through 'nix build', 'nix shell', etc
-      packages = forAllSystems (system: import ./pkgs nixpkgs.legacyPackages.${system});
+      # Custom packages, accessible through 'nix build', 'nix shell', etc.
+      packages.${system} = import ./pkgs pkgs;
 
       # Formatter for 'nix fmt'
-      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);
+      formatter.${system} = pkgs.nixfmt;
 
-      # Your custom packages and modifications, exported as overlays
+      # Custom packages and modifications, exported as overlays
       overlays = import ./overlays { inherit inputs; };
-      # Reusable nixos modules you might want to export
-      # These are usually stuff you would upstream into nixpkgs
-      nixosModules = import ./modules/nixos;
-      # Reusable home-manager modules you might want to export
-      # These are usually stuff you would upstream into home-manager
+
+      # Reusable Home Manager modules
       homeModules = import ./modules/home-manager;
 
-      # NixOS configuration entrypoints
-      # Available through 'nixos-rebuild --flake .#your-hostname'
-      nixosConfigurations = {
-        # Asahi Linux
-        asahi = nixpkgs.lib.nixosSystem {
-          specialArgs = { inherit inputs outputs; };
-          modules = [
-            ./hosts/asahi/configuration.nix
-            stylix.nixosModules.stylix
-            nur.modules.nixos.default
-            home-manager.nixosModules.home-manager
-            (mkHomeManager {
-              enableGui = true;
-              isDarwin = false;
-            })
-          ];
-        };
-
-        # WSL
-        wsl = nixpkgs.lib.nixosSystem {
-          specialArgs = { inherit inputs outputs; };
-          modules = [
-            ./hosts/wsl/configuration.nix
-            home-manager.nixosModules.home-manager
-            nixos-wsl.nixosModules.default
-            (mkHomeManager {
-              enableGui = false;
-              isDarwin = false;
-            })
-          ];
-        };
-      };
-
       # nix-darwin configuration entrypoints
-      # Available through 'darwin-rebuild switch --flake .#hostname'
+      # Available through 'darwin-rebuild switch --flake .#darwin'
       darwinConfigurations = {
-        # macOS (Apple Silicon)
         darwin = nix-darwin.lib.darwinSystem {
           specialArgs = { inherit inputs outputs; };
           modules = [
             ./hosts/darwin
             home-manager.darwinModules.home-manager
-            (mkHomeManager {
-              enableGui = true;
-              isDarwin = true;
-            })
+            {
+              home-manager = {
+                useUserPackages = true;
+                useGlobalPkgs = true;
+                backupFileExtension = ".backn";
+                extraSpecialArgs = { inherit inputs outputs; };
+                users.snow = import ./home-manager/home.nix;
+              };
+            }
           ];
         };
       };

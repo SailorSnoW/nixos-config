@@ -1,115 +1,80 @@
-# ❄️ Personal NixOS configs
+# ❄️ Personal macOS (nix-darwin) Config
 
-This repository contains my personal NixOS configuration, primarily targeting Apple Silicon via Asahi Linux. Home Manager is integrated into NixOS builds.
+This repository contains my personal macOS configuration for Apple Silicon (`aarch64-darwin`), managed with [nix-darwin](https://github.com/nix-darwin/nix-darwin) and [Home Manager](https://github.com/nix-community/home-manager).
 
-—
+---
 
 ## 🚀 Usage
 
-### 💽 Deploy on the machine
+### 🍎 First-time setup
 
-1) Clone the repository
+1. Install Nix (e.g., via Determinate Nix or the official installer) and [Homebrew](https://brew.sh/).
+2. Clone the repository:
 
 ```bash
 git clone https://github.com/SailorSnow/nixos-config.git
 cd nixos-config
 ```
 
-2) Rebuild the system (Asahi host)
+3. Bootstrap `nix-darwin`:
 
 ```bash
-sudo nixos-rebuild switch --flake .#asahi
+sudo nix run nix-darwin -- switch --flake .#darwin
 ```
 
-Optional: Home Manager only (ad‑hoc)
+### 🔄 Subsequent rebuilds
 
 ```bash
-home-manager switch --flake .#snow@asahi
+sudo darwin-rebuild switch --flake .#darwin
 ```
 
-### 🪟 Deploy on WSL2 (Windows)
+---
 
-1) Install [NixOS-WSL](https://github.com/nix-community/NixOS-WSL): download `nixos.wsl` from the latest release, then
+## 🔧 Build, Check, Update
 
-```powershell
-wsl --install --from-file nixos.wsl
-```
-
-2) Inside the distro, clone the repository and apply the flake (use `boot`, not `switch`, so the default user change from `nixos` to `snow` is applied cleanly)
-
-```bash
-sudo nixos-rebuild boot --flake .#wsl
-```
-
-3) Restart the distro from PowerShell
-
-```powershell
-wsl -t NixOS
-wsl -d NixOS --user root exit
-wsl -t NixOS
-```
-
-Subsequent rebuilds from inside WSL:
-
-```bash
-sudo nixos-rebuild switch --flake .#wsl
-```
-
-—
-
-## 🔧 Build, Test, Update
-
-- Evaluate/check flake:
+- Evaluate / check flake:
   ```bash
   nix flake check
   ```
-- Build system closure (dry):
+- Dry-build system closure without switching:
   ```bash
-  nix build .#nixosConfigurations.asahi.config.system.build.toplevel
+  nix build .#darwinConfigurations.darwin.system
   ```
-- Update inputs:
+- Format Nix files:
+  ```bash
+  nix fmt
+  ```
+- Update all inputs:
   ```bash
   nix flake update
   ```
 
-—
-
-## 🖥️ Hosts
-
-- `asahi`: Asahi Linux on Apple Silicon (daily driver)
-- `wsl`: NixOS on WSL2, headless — same CLI tooling, no GUI modules
-- `darwin`: macOS via nix-darwin
-
-—
+---
 
 ## 📦 Repository Structure
 
-- `flake.nix`/`flake.lock`: Flake entry and locked inputs
-- `hosts/`
-  - `asahi/`: Host configuration (imports Apple Silicon support)
-  - `wsl/`: NixOS-WSL host configuration (headless)
-  - `darwin/`: macOS (nix-darwin) host configuration
-  - `common/`: Shared host glue (`boot.nix`, `locale.nix`, `desktop.nix`, `users.nix`)
-- `home-manager/`: User config and assets; applied via system rebuilds
-- `modules/`
-  - `modules/nixos/`: Reusable NixOS modules (e.g., `netdata.nix`, `minecraft-server-*.nix`)
-  - `modules/home-manager/`: Reusable HM modules (e.g., `zsh.nix`, `neovim/`, `gui/`)
-- `overlays/`: Overlays including an `unstable` package set
-- `pkgs/`: Custom packages (e.g., `tentrackule`)
-- `dotfiles/`: Misc dotfiles not managed as HM modules
+- `flake.nix` / `flake.lock`: Flake entry point and locked inputs (`aarch64-darwin`)
+- `hosts/darwin/`: macOS (`nix-darwin`) system configuration — Nix settings, system defaults, Touch ID for `sudo`, Caps Lock → Escape remapping, post-quantum SSH KEX, fonts, Homebrew casks & Mac App Store apps
+- `home-manager/`: User-level Home Manager entry point (`home.nix`) and assets (`assets/fastfetch/`)
+- `modules/home-manager/`: Reusable Home Manager modules
+  - CLI: `zsh.nix` (Oh My Zsh + Starship), `neovim/` (via `mnw`), `btop.nix`, `yazi.nix`, `fastfetch.nix`
+  - GUI (`gui/`): `ghostty.nix` (Rose Pine themes, Retina font config, split keybindings) and macOS desktop apps
+- `overlays/`: Nixpkgs overlays (custom packages + pinned `ghidra`)
+- `pkgs/`: Custom packages (`ghidra-mcp`, `ghidra-mcp-bridge`, `tentrackule`)
+- `dotfiles/`: Raw dotfiles linked by Home Manager (`fastfetch/`)
 
-—
+---
 
 ## 🧩 Notable Choices
 
-- Wayland compositor: Niri (via `services.greetd` session)
-- Stylix for theming and fonts
-- Podman (Docker‑compat) enabled with DNS for compose
-- Bluetooth via BlueZ + Blueman
-- Home Manager modules for Zsh, Neovim (nixCats), GUI apps (Firefox, Ghostty, etc.)
+- **Shell & Terminal**: Zsh (Oh My Zsh + Starship + zoxide + eza + direnv) with Ghostty
+- **Editor**: Neovim managed via [`mnw`](https://github.com/Gerg-L/mnw) with lazy-loaded Lua plugin configs (`lz.n`) and bundled LSPs/formatters/linters
+- **macOS Defaults**: Declarative Dock, Finder, Trackpad, Keyboard, and developer preferences
+- **Homebrew & MAS**: Managed declaratively through `nix-darwin` (`homebrew.casks`, `homebrew.masApps`, `cleanup = "zap"`)
+- **Reverse Engineering**: Pinned Ghidra with `ghidra-mcp` extension and `ghidra-mcp-bridge`
 
-—
+---
 
 ## ❄️ Notes
 
-This is a personal setup tuned for my hardware and workflow. Feel free to explore and adapt it.
+This is a personal setup tuned for Apple Silicon macOS. Feel free to explore and adapt it.

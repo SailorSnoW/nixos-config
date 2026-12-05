@@ -7,6 +7,6 @@
   zsh = import ./zsh.nix;
   btop = import ./btop.nix;
 
-  # Related Desktop apps requiring DestopManager and session
+  # GUI applications
   gui = import ./gui;
 }

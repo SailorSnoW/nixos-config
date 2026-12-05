@@ -1,15 +1,11 @@
 {
-  lib,
   pkgs,
   ...
 }:
-let
-  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
-in
 {
   programs.ghostty = {
     enable = true;
-    package = if isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
+    package = pkgs.ghostty-bin;
     enableZshIntegration = true;
 
     settings = {
@@ -24,17 +20,8 @@ in
       click-repeat-interval = 0;
       confirm-close-surface = false;
       focus-follows-mouse = true;
-    }
-    // lib.optionalAttrs isLinux {
-      font-size = 12;
-      font-family = "FiraCode Nerd Font Mono";
-      window-height = 23;
-      window-width = 80;
-      window-vsync = false;
-      window-decoration = "none";
-    }
-    // lib.optionalAttrs isDarwin {
-      # macOS specific - larger for Retina display
+
+      # Larger for Retina display
       font-size = 15;
       font-thicken = true;
       font-family = "FiraCode Nerd Font Mono Ret";
