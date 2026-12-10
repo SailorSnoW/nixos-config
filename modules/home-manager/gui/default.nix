@@ -20,5 +20,6 @@
     insomnia
     transmission_4-mac
     google-chrome
+    godot
   ];
 }

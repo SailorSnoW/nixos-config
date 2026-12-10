@@ -71,6 +71,7 @@
     options = [ "--cmd cd" ];
   };
   programs.lazygit.enable = true;
+  programs.gh.enable = true;
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
