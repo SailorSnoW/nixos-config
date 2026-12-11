@@ -31,6 +31,21 @@
   # Phase 1a: false (systemd-boot) -> Phase 1b: true (Lanzaboote Secure Boot)
   custom.secureBoot.enable = false;
 
+  # Hardened SSH server (key-only auth from Mac; set openFirewall = false once Tailscale is active)
+  services.openssh = {
+    enable = true;
+    openFirewall = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+
+  users.users.snow.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIACSnmC8Fw+zwhuRzilAaQm0qXuQ0t78GoawL3JzU2mo snow@MacBook-Pro-de-Lois.local"
+  ];
+
   # Btrfs swapfile (16 Go on @swap subvolume; lower priority than zramSwap)
   swapDevices = [
     {
