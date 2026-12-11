@@ -1,5 +1,5 @@
 {
-  description = "SnoW macOS (nix-darwin) configuration";
+  description = "SnoW multi-system (nix-darwin & NixOS) configuration";
 
   inputs = {
     # Nixpkgs
@@ -14,6 +14,12 @@
     nix-darwin.url = "github:nix-darwin/nix-darwin";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
 
+    # Lanzaboote (Secure Boot for NixOS)
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # MNW (Neovim)
     mnw.url = "github:Gerg-L/mnw";
   };
@@ -24,28 +30,35 @@
       nixpkgs,
       home-manager,
       nix-darwin,
+      lanzaboote,
       ...
     }@inputs:
     let
       inherit (self) outputs;
-      system = "aarch64-darwin";
-      pkgs = nixpkgs.legacyPackages.${system};
+      systems = [
+        "aarch64-darwin"
+        "x86_64-linux"
+      ];
+      forAllSystems = nixpkgs.lib.genAttrs systems;
     in
     {
       # Custom packages, accessible through 'nix build', 'nix shell', etc.
-      packages.${system} = import ./pkgs pkgs;
+      packages = forAllSystems (system: import ./pkgs nixpkgs.legacyPackages.${system});
 
       # Formatter for 'nix fmt'
-      formatter.${system} = pkgs.nixfmt;
+      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
       # Custom packages and modifications, exported as overlays
       overlays = import ./overlays { inherit inputs; };
+
+      # Reusable NixOS modules
+      nixosModules = import ./modules/nixos;
 
       # Reusable Home Manager modules
       homeModules = import ./modules/home-manager;
 
       # nix-darwin configuration entrypoints
-      # Available through 'darwin-rebuild switch --flake .#darwin'
+      # Available through 'sudo darwin-rebuild switch --flake .#darwin'
       darwinConfigurations = {
         darwin = nix-darwin.lib.darwinSystem {
           specialArgs = { inherit inputs outputs; };
@@ -58,7 +71,29 @@
                 useGlobalPkgs = true;
                 backupFileExtension = ".backn";
                 extraSpecialArgs = { inherit inputs outputs; };
-                users.snow = import ./home-manager/home.nix;
+                users.snow = import ./home-manager/darwin.nix;
+              };
+            }
+          ];
+        };
+      };
+
+      # NixOS configuration entrypoints
+      # Available through 'sudo nixos-rebuild switch --flake .#desktop'
+      nixosConfigurations = {
+        desktop = nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit inputs outputs; };
+          modules = [
+            ./hosts/desktop
+            lanzaboote.nixosModules.lanzaboote
+            home-manager.nixosModules.home-manager
+            {
+              home-manager = {
+                useUserPackages = true;
+                useGlobalPkgs = true;
+                backupFileExtension = ".backn";
+                extraSpecialArgs = { inherit inputs outputs; };
+                users.snow = import ./home-manager/nixos.nix;
               };
             }
           ];

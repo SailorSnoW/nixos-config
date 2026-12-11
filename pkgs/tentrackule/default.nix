@@ -5,7 +5,7 @@
   rustPlatform,
   fetchFromGitHub,
   stdenv,
-  apple-sdk,
+  apple-sdk ? null,
 }:
 
 let

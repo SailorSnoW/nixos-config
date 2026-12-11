@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }:
 {
@@ -30,9 +31,11 @@
     initContent = lib.mkMerge [
       # Homebrew (Apple Silicon): set up PATH/MANPATH/env before compinit so
       # brew binaries and zsh completions are available.
-      (lib.mkOrder 550 ''
-        eval "$(/opt/homebrew/bin/brew shellenv)"
-      '')
+      (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
+        lib.mkOrder 550 ''
+          eval "$(/opt/homebrew/bin/brew shellenv)"
+        ''
+      ))
       ''
         if [[ -t 1 ]] && command -v fastfetch >/dev/null 2>&1; then
           fastfetch
