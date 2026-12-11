@@ -79,7 +79,7 @@ in
     };
   };
 
-  # Keyboard: AZERTY FR + Caps Lock -> Escape (Plasma 6 Wayland & TTY)
+  # Keyboard: AZERTY FR + Caps Lock -> Escape (Wayland / SDDM & TTY)
   services.xserver.xkb = {
     layout = "fr";
     options = "caps:escape";
@@ -100,14 +100,93 @@ in
     ];
   };
 
+  # Declarative user avatar for AccountsService (SDDM, Freedesktop)
+  # Updates only the Icon= line so SDDM's remembered Session= choice is preserved.
+  system.activationScripts.accountsServiceAvatar.text = ''
+    ${pkgs.coreutils}/bin/install -d -m 0755 /var/lib/AccountsService/icons /var/lib/AccountsService/users
+    ${pkgs.coreutils}/bin/install -m 0644 ${../../home-manager/assets/avatar.jpg} /var/lib/AccountsService/icons/snow
+    user_file="/var/lib/AccountsService/users/snow"
+    if [ ! -f "$user_file" ]; then
+      printf '[User]\nIcon=/var/lib/AccountsService/icons/snow\nSystemAccount=false\n' > "$user_file"
+    elif ${pkgs.gnugrep}/bin/grep -q '^Icon=' "$user_file"; then
+      ${pkgs.gnused}/bin/sed -i 's|^Icon=.*|Icon=/var/lib/AccountsService/icons/snow|' "$user_file"
+    else
+      printf 'Icon=/var/lib/AccountsService/icons/snow\n' >> "$user_file"
+    fi
+    ${pkgs.coreutils}/bin/chmod 0644 "$user_file"
+  '';
+
   # Fonts (shared with macOS)
-  fonts.packages = with pkgs; [
-    nerd-fonts.fira-code
-    nerd-fonts.jetbrains-mono
-    nerd-fonts.hack
-    inter
-    montserrat
-  ];
+  fonts = {
+    packages = with pkgs; [
+      nerd-fonts.fira-code
+      nerd-fonts.jetbrains-mono
+      nerd-fonts.hack
+      inter
+      montserrat
+    ];
+
+    # Crisp RGB subpixel rendering for 27" 1440p IPS (HP OMEN 27q) & 23" 1080p (HP 2311)
+    fontconfig = {
+      enable = true;
+      antialias = true;
+      hinting = {
+        enable = true;
+        style = "slight";
+        autohint = false;
+      };
+      subpixel = {
+        rgba = "rgb";
+        lcdfilter = "default";
+      };
+      defaultFonts = {
+        sansSerif = [
+          "Inter"
+          "Noto Sans"
+        ];
+        serif = [ "Noto Serif" ];
+        monospace = [
+          "FiraCode Nerd Font Mono Ret"
+          "FiraCode Nerd Font Mono"
+          "Noto Sans Mono"
+        ];
+        emoji = [ "Noto Color Emoji" ];
+      };
+      # Map SemiBold/Bold queries on "FiraCode Nerd Font Mono Ret" to the real SemiBold/Bold faces
+      # (Retina only ships a single Regular-weight face under the "Ret" family name).
+      # Two identical rules clear both an explicit "Ret" family and the weak fallback added by 52-nixos-default-fonts.conf.
+      confPackages = [
+        (pkgs.writeTextDir "etc/fonts/conf.d/53-fira-code-retina-bold.conf" ''
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <match target="pattern">
+              <test qual="any" name="family">
+                <string>FiraCode Nerd Font Mono Ret</string>
+              </test>
+              <test name="weight" compare="more_eq">
+                <const>semibold</const>
+              </test>
+              <edit name="family" mode="assign" binding="same">
+                <string>FiraCode Nerd Font Mono</string>
+              </edit>
+            </match>
+            <match target="pattern">
+              <test qual="any" name="family">
+                <string>FiraCode Nerd Font Mono Ret</string>
+              </test>
+              <test name="weight" compare="more_eq">
+                <const>semibold</const>
+              </test>
+              <edit name="family" mode="assign" binding="same">
+                <string>FiraCode Nerd Font Mono</string>
+              </edit>
+            </match>
+          </fontconfig>
+        '')
+      ];
+    };
+  };
 
   # SSH client: post-quantum key exchange first (no incoming SSH server)
   programs.ssh.extraConfig = ''

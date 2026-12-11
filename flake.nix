@@ -22,6 +22,12 @@
 
     # MNW (Neovim)
     mnw.url = "github:Gerg-L/mnw";
+
+    # Noctalia v5 (native C++ / OpenGL ES Wayland desktop shell)
+    noctalia = {
+      url = "github:noctalia-dev/noctalia";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

@@ -2,7 +2,7 @@
 
 This repository contains my personal multi-system Nix Flakes configuration for:
 - **`darwin`** (`aarch64-darwin`): Apple Silicon macOS managed with [nix-darwin](https://github.com/nix-darwin/nix-darwin) and [Home Manager](https://github.com/nix-community/home-manager)
-- **`desktop`** (`x86_64-linux`): NixOS gaming & dev/RE workstation (KDE Plasma 6 Wayland, NVIDIA open kernel modules, Btrfs, [Lanzaboote](https://github.com/nix-community/lanzaboote) Secure Boot dual-boot with Windows 11) and Home Manager
+- **`desktop`** (`x86_64-linux`): NixOS gaming & dev/RE workstation (Niri 26.04 with Noctalia v5 + SDDM Wayland, NVIDIA open kernel modules, Btrfs, [Lanzaboote](https://github.com/nix-community/lanzaboote) Secure Boot dual-boot with Windows 11) and Home Manager
 
 ---
 
@@ -69,11 +69,12 @@ This repository contains my personal multi-system Nix Flakes configuration for:
 - `flake.nix` / `flake.lock`: Multi-system flake entry point (`aarch64-darwin` + `x86_64-linux`) and locked inputs
 - `hosts/darwin/`: macOS (`nix-darwin`) system configuration — Nix settings, system defaults, Touch ID for `sudo`, Caps Lock → Escape remapping, post-quantum SSH KEX, fonts, Homebrew casks & Mac App Store apps
 - `hosts/desktop/`: NixOS (`desktop`) system configuration — modular Phase 1/2 imports, Lanzaboote Secure Boot toggle, Btrfs swapfile, and Windows archive mount
-- `modules/nixos/`: Reusable NixOS modules (`core`, `boot`, `audio`, `networking`, `hardware/intel-z390`, `hardware/nvidia`, `desktop/plasma6`, plus Phase 2 modules `peripherals`, `gaming`, `virtualisation`, `dev`, `remote`)
-- `home-manager/`: Split Home Manager entry points (`common.nix`, `darwin.nix`, `nixos.nix`) and assets (`assets/fastfetch/`)
+- `modules/nixos/`: Reusable NixOS modules (`core`, `boot`, `audio`, `networking`, `hardware/intel-z390`, `hardware/nvidia`, `desktop/niri`, plus Phase 2 modules `peripherals`, `gaming`, `virtualisation`, `dev`, `remote`)
+- `home-manager/`: Split Home Manager entry points (`common.nix`, `darwin.nix`, `nixos.nix`) and assets (`assets/fastfetch/`, `assets/avatar.jpg`, `assets/wallpapers/`)
 - `modules/home-manager/`: Reusable cross-platform Home Manager modules
   - CLI: `zsh.nix` (Oh My Zsh + Starship), `neovim/` (via `mnw`), `btop.nix`, `yazi.nix`, `fastfetch.nix`
   - GUI (`gui/`): `ghostty.nix` (Rose Pine themes, Darwin/Linux font sizes & keybindings) and desktop apps
+  - Desktop (Linux): `rose-pine.nix` (`darkman` astronomical day/night sync for `btop`, GTK/dconf & Noctalia), `niri/` (Niri 26.04 KDL config + declarative Noctalia v5 shell)
 - `overlays/`: Nixpkgs overlays (custom packages + pinned `ghidra`)
 - `pkgs/`: Custom packages (`ghidra-mcp`, `ghidra-mcp-bridge`, `tentrackule`)
 - `dotfiles/`: Raw dotfiles linked by Home Manager (`fastfetch/`)
@@ -84,6 +85,6 @@ This repository contains my personal multi-system Nix Flakes configuration for:
 
 - **Shell & Terminal**: Zsh (Oh My Zsh + Starship + zoxide + eza + direnv) with Ghostty (Rose Pine Dawn/Moon)
 - **Editor**: Neovim managed via [`mnw`](https://github.com/Gerg-L/mnw) with lazy-loaded Lua plugin configs (`lz.n`) and bundled LSPs/formatters/linters
-- **NixOS Desktop**: KDE Plasma 6 Wayland + SDDM Wayland, NVIDIA `open = true`, Linux 6.18 LTS, PipeWire + rtkit, XKB Caps Lock → Escape, Lanzaboote Secure Boot, and `reboot-to-windows` dual-boot helper
+- **NixOS Desktop**: Niri 26.04 Wayland + Noctalia v5 + SDDM Wayland (Rosé Pine theme), NVIDIA `open = true`, Linux 6.18 LTS, PipeWire + rtkit, XKB Caps Lock → Escape, Lanzaboote Secure Boot, and `reboot-to-windows` dual-boot helper
 - **macOS Defaults & Homebrew**: Declarative Dock, Finder, Trackpad, Keyboard, Homebrew (`cleanup = "zap"`), and MAS apps
 - **Reverse Engineering**: Pinned Ghidra with `ghidra-mcp` extension and `ghidra-mcp-bridge`

@@ -10,6 +10,7 @@
   # GUI applications
   gui = import ./gui;
 
-  # Desktop theming (Linux / KDE Plasma 6 + darkman)
+  # Desktop environments & theming (Linux)
   rose-pine = import ./rose-pine.nix;
+  niri = import ./niri;
 }

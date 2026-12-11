@@ -7,12 +7,12 @@
   imports = [
     ./hardware-configuration.nix
 
-    # Phase 1: Core foundation + KDE Plasma 6 + NVIDIA + Lanzaboote
+    # Phase 1: Core foundation + Niri + NVIDIA + Lanzaboote
     outputs.nixosModules.core
     outputs.nixosModules.boot
     outputs.nixosModules.hardware-intel-z390
     outputs.nixosModules.hardware-nvidia
-    outputs.nixosModules.desktop-plasma6
+    outputs.nixosModules.desktop-niri
     outputs.nixosModules.audio
     outputs.nixosModules.networking
 

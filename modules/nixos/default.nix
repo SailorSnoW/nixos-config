@@ -7,7 +7,7 @@
   networking = import ./networking.nix;
   hardware-intel-z390 = import ./hardware/intel-z390.nix;
   hardware-nvidia = import ./hardware/nvidia.nix;
-  desktop-plasma6 = import ./desktop/plasma6.nix;
+  desktop-niri = import ./desktop/niri.nix;
 
   # Phase 2 - Gaming, Peripherals, Dev/RE, Virtualisation, Remote
   peripherals = import ./peripherals.nix;

@@ -142,6 +142,26 @@
         "type": "github"
       }
     },
+    "noctalia": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796996653,
+        "narHash": "sha256-a9Wp3PO45INnDWs1V3S1td4qQ2ea2VGj4vzeAelUCB0=",
+        "owner": "noctalia-dev",
+        "repo": "noctalia",
+        "rev": "5e06dde3a3f668f6861e33b83139c16500642879",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "noctalia",
+        "type": "github"
+      }
+    },
     "pre-commit": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -171,7 +191,8 @@
         "mnw": "mnw",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-ghidra": "nixpkgs-ghidra"
+        "nixpkgs-ghidra": "nixpkgs-ghidra",
+        "noctalia": "noctalia"
       }
     },
     "rust-overlay": {

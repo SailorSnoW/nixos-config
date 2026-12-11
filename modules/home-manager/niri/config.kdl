@@ -1,0 +1,314 @@
+// Niri 26.04 configuration (validated at build time by `niri validate`)
+// Paired with Noctalia v5 (frosted glass, Material 3 anime theming, Overview backdrop)
+
+// --- Input (AZERTY FR + Caps Lock -> Escape, Logitech LIGHTSPEED flat 1:1) ---
+input {
+    keyboard {
+        xkb {
+            layout "fr"
+            options "caps:escape"
+        }
+        numlock
+    }
+
+    mouse {
+        accel-profile "flat"
+        accel-speed 0.0
+    }
+
+    // Focus windows on hover without triggering unwanted horizontal scroll jumps
+    focus-follows-mouse max-scroll-amount="0%"
+}
+
+// --- Dual-monitor layout (DP-1 27" 1440p @ 1x, DVI-D-1 23" 1080p @ 1x) ---
+// Omitting @refresh lets Niri pick each monitor's exact native highest refresh rate.
+output "DP-1" {
+    mode "2560x1440"
+    scale 1
+    position x=0 y=0
+    variable-refresh-rate on-demand=true
+    focus-at-startup
+}
+
+output "DVI-D-1" {
+    mode "1920x1080"
+    scale 1
+    position x=2560 y=111
+}
+
+// --- Cursor ---
+cursor {
+    xcursor-theme "BreezeX-RosePine-Linux"
+    xcursor-size 24
+}
+
+// --- Environment variables (RTX 2060 + Wayland native apps) ---
+environment {
+    LIBVA_DRIVER_NAME "nvidia"
+    GBM_BACKEND "nvidia-drm"
+    __GLX_VENDOR_LIBRARY_NAME "nvidia"
+    NVD_BACKEND "direct"
+    NIXOS_OZONE_WL "1"
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+    MOZ_ENABLE_WAYLAND "1"
+    QT_QPA_PLATFORM "wayland;xcb"
+    QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
+    QT_ENABLE_HIGHDPI_SCALING "1"
+    QT_SCALE_FACTOR_ROUNDING_POLICY "PassThrough"
+}
+
+// --- Startup ---
+spawn-at-startup "noctalia"
+spawn-at-startup "solaar" "--window=hide"
+
+prefer-no-csd
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+screenshot-path "~/Pictures/Screenshots/Screenshot-%Y-%m-%d_%H-%M-%S.png"
+
+// --- Native dual-kawase blur (Niri 26.04) ---
+blur {
+    passes 3
+    offset 3
+    noise 0.02
+    saturation 1.4
+}
+
+// --- Layout & soft anime aesthetic (colors overridden live by noctalia.kdl) ---
+layout {
+    gaps 10
+    center-focused-column "never"
+    background-color "transparent"
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    default-column-width { proportion 0.5; }
+
+    focus-ring {
+        width 2
+        active-color "#c4a7e7"
+        inactive-color "#44415a"
+        urgent-color "#eb6f92"
+    }
+
+    border {
+        off
+    }
+
+    shadow {
+        on
+        softness 24
+        spread 4
+        offset x=0 y=4
+        color "#19172466"
+    }
+
+    tab-indicator {
+        width 4
+        gap 6
+        corner-radius 4
+    }
+}
+
+// --- Overview (zoomed-out workspace ribbon over Noctalia's blurred anime backdrop) ---
+overview {
+    zoom 0.5
+    workspace-shadow {
+        on
+        softness 30
+        spread 6
+        offset x=0 y=6
+        color "#00000055"
+    }
+}
+
+// --- Layer rules for Noctalia v5 ---
+// Place Noctalia's blurred wallpaper backdrop inside Niri's Overview background
+layer-rule {
+    match namespace="^noctalia-backdrop$"
+    place-within-backdrop true
+}
+
+// Keep notification popups private during Discord / OBS screen sharing
+layer-rule {
+    match namespace="^noctalia-notification$"
+    block-out-from "screencast"
+}
+
+// --- Window rules ---
+// Global soft rounded corners & keep gaps/borders when apps request maximize on startup
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+    open-maximized-to-edges false
+}
+
+// Frosted glass behind Ghostty (efficient xray blur — minimal GPU cost on RTX 2060)
+window-rule {
+    match app-id=r#"^com\.mitchellh\.ghostty$"#
+    background-effect {
+        blur true
+        xray true
+    }
+}
+
+// Gaming: activate on-demand VRR on DP-1 and open cleanly fullscreen
+window-rule {
+    match app-id=r#"^(steam_app_.*|gamescope|osu!)$"#
+    variable-refresh-rate true
+    open-fullscreen true
+}
+
+// Floating system & peripheral utilities
+window-rule {
+    match app-id=r#"^(solaar|alsa-scarlett-gui|org\.pulseaudio\.pavucontrol|nm-connection-editor|xdg-desktop-portal-gtk)$"#
+    open-floating true
+}
+
+// Firefox Picture-in-Picture (EN & FR titles)
+window-rule {
+    match app-id=r#"firefox$"# title=r#"^(Picture-in-Picture|Incrustation vidéo)$"#
+    open-floating true
+}
+
+// Communication & music: open Discord (Phoenix / classic) and Spotify on secondary monitor (DVI-D-1)
+window-rule {
+    match app-id=r#"(?i)^(spotify|discord(-phoenix|development)?|com\.discord\.(libdiscord|discord))$"#
+    open-on-output "DVI-D-1"
+}
+
+// --- Keybindings (AZERTY FR + vim navigation + Noctalia v5 IPC) ---
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // Core applications
+    Mod+Return hotkey-overlay-title="Terminal (Ghostty)" { spawn "ghostty"; }
+    Mod+B hotkey-overlay-title="Navigateur (Firefox)" { spawn "firefox"; }
+    Mod+E hotkey-overlay-title="Fichiers (Yazi)" { spawn "ghostty" "-e" "yazi"; }
+    Mod+Shift+E hotkey-overlay-title="Fichiers (Nautilus)" { spawn "nautilus"; }
+
+    // Noctalia v5 panels & actions
+    Mod+Space hotkey-overlay-title="Launcher Noctalia" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Mod+C hotkey-overlay-title="Control Center Noctalia" { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
+    Mod+W hotkey-overlay-title="Sélecteur de wallpaper" { spawn "noctalia" "msg" "panel-toggle" "wallpaper"; }
+    Mod+V hotkey-overlay-title="Presse-papiers" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
+    Mod+X hotkey-overlay-title="Menu Session" { spawn "noctalia" "msg" "panel-toggle" "session"; }
+    Mod+Alt+L hotkey-overlay-title="Verrouiller l'écran" { spawn "noctalia" "msg" "session" "lock"; }
+    Alt+Tab hotkey-overlay-title="Window Switcher" { spawn "noctalia" "msg" "window-switcher"; }
+
+    // Niri Overview (start typing to search immediately in Noctalia launcher)
+    Mod+O repeat=false { toggle-overview; }
+
+    // Screenshots, annotation, color picker & manual day/night switch
+    Print hotkey-overlay-title="Capture zone (Noctalia)" { spawn "noctalia" "msg" "screenshot-region"; }
+    Mod+Shift+S hotkey-overlay-title="Capture zone (Noctalia)" { spawn "noctalia" "msg" "screenshot-region"; }
+    Shift+Print hotkey-overlay-title="Capture plein écran" { spawn "noctalia" "msg" "screenshot-fullscreen"; }
+    Mod+Shift+A hotkey-overlay-title="Annoter l'écran" { spawn "noctalia" "msg" "screenshot-annotate"; }
+    Mod+Shift+P hotkey-overlay-title="Pipette couleur" { spawn "noctalia" "msg" "color-pick"; }
+    Mod+Shift+D hotkey-overlay-title="Basculer Jour/Nuit (darkman)" { spawn "darkman" "toggle"; }
+
+    // Window & column management
+    Mod+Q repeat=false { close-window; }
+    Mod+F { maximize-column; }
+    Mod+M { maximize-window-to-edges; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+R { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-window-height; }
+    Mod+T { toggle-window-floating; }
+    Mod+Shift+T { toggle-column-tabbed-display; }
+    Mod+G { center-column; }
+    Mod+Comma { consume-or-expel-window-left; }
+    Mod+Semicolon { consume-or-expel-window-right; }
+
+    // Vim & arrow navigation (columns horizontally, windows/workspaces vertically)
+    Mod+H { focus-column-left; }
+    Mod+L { focus-column-right; }
+    Mod+J { focus-window-or-workspace-down; }
+    Mod+K { focus-window-or-workspace-up; }
+    Mod+Left { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Down { focus-window-or-workspace-down; }
+    Mod+Up { focus-window-or-workspace-up; }
+
+    // Move columns & windows
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+L { move-column-right; }
+    Mod+Shift+J { move-window-down-or-to-workspace-down; }
+    Mod+Shift+K { move-window-up-or-to-workspace-up; }
+    Mod+Shift+Left { move-column-left; }
+    Mod+Shift+Right { move-column-right; }
+    Mod+Shift+Down { move-window-down-or-to-workspace-down; }
+    Mod+Shift+Up { move-window-up-or-to-workspace-up; }
+
+    // Dual-monitor focus & move (DP-1 <-> DVI-D-1)
+    Mod+Ctrl+H { focus-monitor-left; }
+    Mod+Ctrl+L { focus-monitor-right; }
+    Mod+Ctrl+Left { focus-monitor-left; }
+    Mod+Ctrl+Right { focus-monitor-right; }
+    Mod+Ctrl+Shift+H { move-column-to-monitor-left; }
+    Mod+Ctrl+Shift+L { move-column-to-monitor-right; }
+    Mod+Ctrl+Shift+Left { move-column-to-monitor-left; }
+    Mod+Ctrl+Shift+Right { move-column-to-monitor-right; }
+
+    // Vertical workspace switching
+    Mod+U { focus-workspace-down; }
+    Mod+I { focus-workspace-up; }
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+Page_Up { focus-workspace-up; }
+    Mod+Ctrl+U { move-column-to-workspace-down; }
+    Mod+Ctrl+I { move-column-to-workspace-up; }
+
+    // AZERTY FR top number row -> workspaces 1..9 (without needing Shift)
+    Mod+ampersand { focus-workspace 1; }
+    Mod+eacute { focus-workspace 2; }
+    Mod+quotedbl { focus-workspace 3; }
+    Mod+apostrophe { focus-workspace 4; }
+    Mod+parenleft { focus-workspace 5; }
+    Mod+minus { focus-workspace 6; }
+    Mod+egrave { focus-workspace 7; }
+    Mod+underscore { focus-workspace 8; }
+    Mod+ccedilla { focus-workspace 9; }
+
+    Mod+Shift+ampersand { move-column-to-workspace 1; }
+    Mod+Shift+eacute { move-column-to-workspace 2; }
+    Mod+Shift+quotedbl { move-column-to-workspace 3; }
+    Mod+Shift+apostrophe { move-column-to-workspace 4; }
+    Mod+Shift+parenleft { move-column-to-workspace 5; }
+    Mod+Shift+minus { move-column-to-workspace 6; }
+    Mod+Shift+egrave { move-column-to-workspace 7; }
+    Mod+Shift+underscore { move-column-to-workspace 8; }
+    Mod+Shift+ccedilla { move-column-to-workspace 9; }
+
+    // Mouse wheel scrolling (workspaces vertically, columns horizontally)
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    Mod+Shift+WheelScrollDown { focus-column-right; }
+    Mod+Shift+WheelScrollUp { focus-column-left; }
+    Mod+WheelScrollRight { focus-column-right; }
+    Mod+WheelScrollLeft { focus-column-left; }
+
+    // Audio & media keys via Noctalia IPC (shows sleek OSD)
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-up" "5"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-down" "5"; }
+    XF86AudioMute allow-when-locked=true { spawn "noctalia" "msg" "volume-mute"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "noctalia" "msg" "mic-mute"; }
+    XF86AudioPlay allow-when-locked=true { spawn "noctalia" "msg" "media" "toggle"; }
+    XF86AudioPause allow-when-locked=true { spawn "noctalia" "msg" "media" "toggle"; }
+    XF86AudioNext allow-when-locked=true { spawn "noctalia" "msg" "media" "next"; }
+    XF86AudioPrev allow-when-locked=true { spawn "noctalia" "msg" "media" "previous"; }
+
+    // Escape hatch for VMs / remote desktop shortcut inhibitors
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+}
+
+// Dynamic Material 3 focus-ring, border, tab-indicator & recent-windows colors
+// Generated and live-reloaded automatically by Noctalia v5.
+// Uses explicit ~/ path because config.kdl is a Home Manager symlink into /nix/store.
+include optional=true "~/.config/niri/noctalia.kdl"

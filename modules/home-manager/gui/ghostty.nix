@@ -60,7 +60,7 @@
       (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         font-size = 11;
 
-        # Keybindings (avoiding Meta/Super and Ctrl+Alt+L conflicts with KDE Plasma 6)
+        # Keybindings (avoiding Meta/Super conflicts with Niri)
         keybind = [
           # Splits
           "ctrl+shift+d=new_split:right"
