@@ -71,6 +71,42 @@ in
           annotate = true;
           directory = "~/Pictures/Screenshots";
         };
+
+        # MRU ordering so quick Alt+Tab bounces cleanly between a game and Discord/browser
+        window_switcher = {
+          mru = true;
+        };
+      };
+
+      # Keep notifications on secondary monitor (DVI-D-1) and strictly below fullscreen apps
+      # (automatically falls back to all monitors if DVI-D-1 is disconnected)
+      notification = {
+        layer = "top";
+        monitors = [ "DVI-D-1" ];
+        follow_focused_output = false;
+        max_visible = 3;
+      };
+
+      # Pin Overlay-layer OSD popups to DVI-D-1 so they never break Direct Scanout / VRR on DP-1
+      osd = {
+        monitors = [ "DVI-D-1" ];
+        follow_focused_output = false;
+        hide_delay_ms = 1200;
+        kinds = {
+          # Stop background lock-key polling (Caps Lock is Escape) & noisy track-change popups
+          lock_keys = false;
+          media = false;
+        };
+      };
+
+      # Relax background telemetry polling (no bar/desktop sysmon widget; keeps Control Center System tab active)
+      system.monitor = {
+        enabled = true;
+        cpu_poll_seconds = 5.0;
+        gpu_poll_seconds = 5.0;
+        memory_poll_seconds = 5.0;
+        network_poll_seconds = 5.0;
+        disk_poll_seconds = 30.0;
       };
 
       # Blurred anime wallpaper backdrop placed inside Niri's Overview background
@@ -130,6 +166,7 @@ in
 
       bar.default = {
         enabled = true;
+        layer = "top";
         position = "top";
         thickness = 34;
         background_opacity = 0.68;
@@ -167,10 +204,12 @@ in
       # Frosted-glass auto-hide dock enabled on BOTH DP-1 and DVI-D-1
       dock = {
         enabled = true;
+        layer = "top";
         position = "bottom";
         active_monitor_only = false;
         auto_hide = true;
         smart_auto_hide = true;
+        auto_hide_reveal_delay_ms = 350;
         reserve_space = false;
         background_opacity = 0.65;
         compositor_blur = true;

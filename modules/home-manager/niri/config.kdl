@@ -20,6 +20,18 @@ input {
     focus-follows-mouse max-scroll-amount="0%"
 }
 
+// Disable top-left hot corner to avoid accidental Overview triggers in games (use Mod+O)
+gestures {
+    hot-corners {
+        off
+    }
+}
+
+// Allow Discord, Steam & Noctalia notifications/tray icons to focus windows cleanly
+debug {
+    honor-xdg-activation-with-invalid-serial
+}
+
 // --- Dual-monitor layout (DP-1 27" 1440p @ 1x, DVI-D-1 23" 1080p @ 1x) ---
 // Omitting @refresh lets Niri pick each monitor's exact native highest refresh rate.
 output "DP-1" {
@@ -69,10 +81,10 @@ hotkey-overlay {
 
 screenshot-path "~/Pictures/Screenshots/Screenshot-%Y-%m-%d_%H-%M-%S.png"
 
-// --- Native dual-kawase blur (Niri 26.04) ---
+// --- Native dual-kawase blur (Niri 26.04, light 2-pass preset for RTX 2060) ---
 blur {
-    passes 3
-    offset 3
+    passes 2
+    offset 3.0
     noise 0.02
     saturation 1.4
 }
@@ -143,8 +155,11 @@ layer-rule {
 }
 
 // --- Window rules ---
-// Global soft rounded corners & keep gaps/borders when apps request maximize on startup
+// Global soft rounded corners & keep gaps/borders when desktop apps request maximize on startup
+// Exclude games & emulators so Direct Scanout and borderless fullscreen are never impaired
 window-rule {
+    exclude app-id=r#"^(steam_app_.*|gamescope|osu!|umu-.*|info\.cemu\.Cemu|dolphin-emu|dev\.eden_emu\.eden|eden)$"#
+    exclude app-id=r#"(?i)\.exe$"#
     geometry-corner-radius 12
     clip-to-geometry true
     open-maximized-to-edges false
@@ -159,11 +174,46 @@ window-rule {
     }
 }
 
-// Gaming: activate on-demand VRR on DP-1 and open cleanly fullscreen
+// Gaming: pin fullscreen games to DP-1 (1440p 165Hz VRR) with zero compositor decorations for Direct Scanout
 window-rule {
     match app-id=r#"^(steam_app_.*|gamescope|osu!)$"#
-    variable-refresh-rate true
+    open-on-output "DP-1"
     open-fullscreen true
+    open-focused true
+    variable-refresh-rate true
+    focus-ring { off; }
+    border { off; }
+    shadow { off; }
+}
+
+// Emulators & non-Steam Wine/Proton/umu games: pin to DP-1 with on-demand VRR without forcing launcher GUIs fullscreen
+window-rule {
+    match app-id=r#"^(umu-.*|info\.cemu\.Cemu|dolphin-emu|dev\.eden_emu\.eden|eden)$"#
+    match app-id=r#"(?i)\.exe$"#
+    open-on-output "DP-1"
+    variable-refresh-rate true
+    shadow { off; }
+}
+
+// Steam notification toasts: keep bottom-right and never steal focus mid-game (official Niri fix)
+window-rule {
+    match app-id=r#"^steam$"# title=r#"^notificationtoasts_\d+_desktop$"#
+    default-floating-position x=10 y=10 relative-to="bottom-right"
+    open-focused false
+}
+
+// OBS Studio minimum width fix under prefer-no-csd (official Niri recommendation)
+window-rule {
+    match app-id=r#"^com\.obsproject\.Studio$"#
+    min-width 876
+}
+
+// Floating Noctalia Settings window (official Noctalia recommendation)
+window-rule {
+    match app-id=r#"^dev\.noctalia\.Noctalia$"#
+    open-floating true
+    default-column-width { fixed 1080; }
+    default-window-height { fixed 920; }
 }
 
 // Floating system & peripheral utilities
@@ -200,8 +250,13 @@ binds {
     Mod+W hotkey-overlay-title="Sélecteur de wallpaper" { spawn "noctalia" "msg" "panel-toggle" "wallpaper"; }
     Mod+V hotkey-overlay-title="Presse-papiers" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
     Mod+X hotkey-overlay-title="Menu Session" { spawn "noctalia" "msg" "panel-toggle" "session"; }
-    Mod+Alt+L hotkey-overlay-title="Verrouiller l'écran" { spawn "noctalia" "msg" "session" "lock"; }
-    Alt+Tab hotkey-overlay-title="Window Switcher" { spawn "noctalia" "msg" "window-switcher"; }
+    Mod+Alt+L allow-when-locked=true allow-inhibiting=false hotkey-overlay-title="Verrouiller l'écran" { spawn "noctalia" "msg" "session" "lock"; }
+    Alt+Tab hotkey-overlay-title="Window Switcher" { spawn "noctalia" "msg" "window-switcher" "hold"; }
+    Alt+Shift+Tab hotkey-overlay-title="Window Switcher (précédent)" { spawn "noctalia" "msg" "window-switcher" "hold" "reverse"; }
+
+    // Gaming mode (Performance + Caffeine + DND) & Direct Scanout debug tint
+    Mod+Shift+G allow-inhibiting=false repeat=false hotkey-overlay-title="Mode Gaming (Noctalia)" { spawn "gaming-mode" "toggle"; }
+    Mod+Shift+Ctrl+T repeat=false hotkey-overlay-title="Debug Direct Scanout" { toggle-debug-tint; }
 
     // Niri Overview (start typing to search immediately in Noctalia launcher)
     Mod+O repeat=false { toggle-overview; }
@@ -294,15 +349,15 @@ binds {
     Mod+WheelScrollRight { focus-column-right; }
     Mod+WheelScrollLeft { focus-column-left; }
 
-    // Audio & media keys via Noctalia IPC (shows sleek OSD)
-    XF86AudioRaiseVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-up" "5"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn "noctalia" "msg" "volume-down" "5"; }
-    XF86AudioMute allow-when-locked=true { spawn "noctalia" "msg" "volume-mute"; }
-    XF86AudioMicMute allow-when-locked=true { spawn "noctalia" "msg" "mic-mute"; }
-    XF86AudioPlay allow-when-locked=true { spawn "noctalia" "msg" "media" "toggle"; }
-    XF86AudioPause allow-when-locked=true { spawn "noctalia" "msg" "media" "toggle"; }
-    XF86AudioNext allow-when-locked=true { spawn "noctalia" "msg" "media" "next"; }
-    XF86AudioPrev allow-when-locked=true { spawn "noctalia" "msg" "media" "previous"; }
+    // Audio & media keys via Noctalia IPC (stay active even when a game inhibits shortcuts)
+    XF86AudioRaiseVolume allow-when-locked=true allow-inhibiting=false { spawn "noctalia" "msg" "volume-up" "5"; }
+    XF86AudioLowerVolume allow-when-locked=true allow-inhibiting=false { spawn "noctalia" "msg" "volume-down" "5"; }
+    XF86AudioMute allow-when-locked=true allow-inhibiting=false { spawn "noctalia" "msg" "volume-mute"; }
+    XF86AudioMicMute allow-when-locked=true allow-inhibiting=false { spawn "noctalia" "msg" "mic-mute"; }
+    XF86AudioPlay allow-when-locked=true allow-inhibiting=false { spawn "noctalia" "msg" "media" "toggle"; }
+    XF86AudioPause allow-when-locked=true allow-inhibiting=false { spawn "noctalia" "msg" "media" "toggle"; }
+    XF86AudioNext allow-when-locked=true allow-inhibiting=false { spawn "noctalia" "msg" "media" "next"; }
+    XF86AudioPrev allow-when-locked=true allow-inhibiting=false { spawn "noctalia" "msg" "media" "previous"; }
 
     // Escape hatch for VMs / remote desktop shortcut inhibitors
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
