@@ -28,8 +28,8 @@
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   networking.hostName = "desktop";
 
-  # Phase 1a: false (systemd-boot) -> Phase 1b: true (Lanzaboote Secure Boot)
-  custom.secureBoot.enable = false;
+  # Phase 1b: Lanzaboote Secure Boot enabled
+  custom.secureBoot.enable = true;
 
   # Hardened SSH server (key-only auth from Mac; set openFirewall = false once Tailscale is active)
   services.openssh = {

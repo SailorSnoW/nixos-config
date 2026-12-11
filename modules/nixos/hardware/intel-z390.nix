@@ -17,9 +17,10 @@
     fileSystems = [ "/" ];
   };
 
-  # ZRAM swap (priority 100 by default, preferred over Btrfs swapfile)
+  # ZRAM swap (priority 100, preferred over Btrfs swapfile at priority 10)
   zramSwap = {
     enable = true;
     memoryPercent = 50;
+    priority = 100;
   };
 }
