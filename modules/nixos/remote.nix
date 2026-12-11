@@ -13,14 +13,6 @@
     allowedUDPPorts = [ config.services.tailscale.port ];
   };
 
-  # Sunshine game streaming (NVENC on RTX 2060 + KMS/Wayland capture)
-  services.sunshine = {
-    enable = true;
-    autoStart = false;
-    capSysAdmin = true;
-    openFirewall = true;
-  };
-
   # Wireshark packet capture (non-root for `snow`)
   programs.wireshark = {
     enable = true;
@@ -33,9 +25,7 @@
 
   environment.systemPackages = with pkgs; [
     proton-vpn
-    rustdesk
     nmap
     qbittorrent
-    filezilla
   ];
 }

@@ -8,9 +8,19 @@
   ];
 
   home.packages = with pkgs; [
-    # Phase 2 user applications (uncomment when activating Phase 2):
-    # discord
-    # spotify
+    # Desktop apps
+    vesktop
+    spotify
+
+    # CLI & AI tools
+    lazydocker
+    uv
+    ncdu
+    sops
+    age
+    claude-code
+    antigravity-cli
+    mistral-vibe
   ];
 
   # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion

@@ -14,18 +14,20 @@
   programs.gamemode.enable = true;
   programs.gamescope.enable = true;
 
+  programs.obs-studio = {
+    enable = true;
+    plugins = [ pkgs.obs-studio-plugins.obs-vkcapture ];
+  };
+
   environment.systemPackages = with pkgs; [
     mangohud
     protonplus
-    protonup-qt
-    heroic
-    lutris
-    prismlauncher
     osu-lazer-bin
     cemu
     dolphin-emu
     eden
-    obs-studio
+    obs-studio-plugins.obs-vkcapture
     vlc
+    stremio-linux-shell
   ];
 }

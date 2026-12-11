@@ -17,12 +17,11 @@
     outputs.nixosModules.networking
 
     # Phase 2: Gaming, Peripherals, Dev/RE, Virtualisation, Remote
-    # Uncomment after Phase 1b (Secure Boot + Windows 11 / Riot Vanguard) is validated:
-    # outputs.nixosModules.peripherals
-    # outputs.nixosModules.gaming
-    # outputs.nixosModules.virtualisation
-    # outputs.nixosModules.dev
-    # outputs.nixosModules.remote
+    outputs.nixosModules.peripherals
+    outputs.nixosModules.gaming
+    outputs.nixosModules.virtualisation
+    outputs.nixosModules.dev
+    outputs.nixosModules.remote
   ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
