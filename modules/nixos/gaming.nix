@@ -22,6 +22,10 @@
   environment.systemPackages = with pkgs; [
     mangohud
     protonplus
+    faugus-launcher
+    umu-launcher
+    protontricks
+    winetricks
     osu-lazer-bin
     cemu
     dolphin-emu
