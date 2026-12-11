@@ -6,6 +6,7 @@
 {
   imports = [
     ./common.nix
+    outputs.homeModules.firefox
     outputs.homeModules.rose-pine
     outputs.homeModules.niri
   ];

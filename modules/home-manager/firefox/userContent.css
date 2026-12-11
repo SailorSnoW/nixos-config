@@ -1,0 +1,298 @@
+/* ==========================================================================
+ * Rosé Pine (Moon / Dawn) — Firefox 161+ Internal Pages (userContent.css)
+ *
+ * Strictly scoped to Firefox internal `about:*` and `chrome://*` pages
+ * (intentionally excluding `about:blank` / `about:srcdoc` so embedded
+ * iframes on regular websites are never altered; pre-paint flash is handled
+ * cleanly via `--tabpanel-background-color` in `userChrome.css`).
+ * Switches live between Dawn (light) and Moon (dark) with `darkman`.
+ * ========================================================================== */
+
+@-moz-document
+  url("about:home"),
+  url("about:newtab"),
+  url("about:privatebrowsing"),
+  url-prefix("about:preferences"),
+  url-prefix("about:addons"),
+  url-prefix("about:config"),
+  url-prefix("about:support"),
+  url-prefix("about:downloads"),
+  url-prefix("about:protections"),
+  url-prefix("about:firefoxview"),
+  url-prefix("about:profiles"),
+  url-prefix("about:policies"),
+  url-prefix("about:memory"),
+  url-prefix("about:networking"),
+  url-prefix("about:processes"),
+  url-prefix("about:logins"),
+  url-prefix("about:welcome"),
+  url-prefix("about:certerror"),
+  url-prefix("about:neterror"),
+  url-prefix("chrome://browser/content/"),
+  url-prefix("chrome://mozapps/content/"),
+  url-prefix("chrome://global/content/") {
+  :root,
+  :host,
+  :host(.anonymous-content-host) {
+    color-scheme: light dark !important;
+
+    /* --- Official Rosé Pine Palette (light: Dawn, dark: Moon) --- */
+    --rp-base: light-dark(#faf4ed, #232136);
+    --rp-surface: light-dark(#fffaf3, #2a273f);
+    --rp-overlay: light-dark(#f2e9e1, #393552);
+    --rp-muted: light-dark(#9893a5, #6e6a86);
+    --rp-subtle: light-dark(#797593, #908caa);
+    --rp-text: light-dark(#575279, #e0def4);
+    --rp-love: light-dark(#b4637a, #eb6f92);
+    --rp-gold: light-dark(#ea9d34, #f6c177);
+    --rp-rose: light-dark(#d7827e, #ea9a97);
+    --rp-pine: light-dark(#286983, #3e8fb0);
+    --rp-foam: light-dark(#56949f, #9ccfd8);
+    --rp-iris: light-dark(#907aa9, #c4a7e7);
+    --rp-highlight-low: light-dark(#f4ede8, #2a283e);
+    --rp-highlight-med: light-dark(#dfdad9, #44415a);
+    --rp-highlight-high: light-dark(#cecacd, #56526e);
+
+    /* --- Firefox 161 In-Content Design System Tokens --- */
+    --background-color-canvas: var(--rp-base) !important;
+    --background-color-box: var(--rp-surface) !important;
+    --background-color-box-info: var(--rp-overlay) !important;
+    --background-color-list-item-hover: color-mix(in srgb, var(--rp-iris) 18%, transparent) !important;
+    --background-color-critical: color-mix(in srgb, var(--rp-love) 16%, var(--rp-surface)) !important;
+    --background-color-warning: color-mix(in srgb, var(--rp-gold) 16%, var(--rp-surface)) !important;
+    --background-color-success: color-mix(in srgb, var(--rp-foam) 16%, var(--rp-surface)) !important;
+    --background-color-information: color-mix(in srgb, var(--rp-pine) 16%, var(--rp-surface)) !important;
+
+    --text-color: var(--rp-text) !important;
+    --text-color-deemphasized: var(--rp-subtle) !important;
+    --text-color-disabled: var(--rp-muted) !important;
+    --text-color-error: var(--rp-love) !important;
+    --text-color-list-item-hover: var(--rp-text) !important;
+    --text-color-accent-primary-selected: var(--rp-base) !important;
+
+    --border-color: var(--rp-highlight-med) !important;
+    --border-color-deemphasized: var(--rp-highlight-med) !important;
+    --border-color-interactive: var(--rp-highlight-high) !important;
+    --border-color-interactive-hover: var(--rp-iris) !important;
+    --border-color-selected: var(--rp-iris) !important;
+    --border-color-error: var(--rp-love) !important;
+
+    --color-accent-primary: var(--rp-iris) !important;
+    --color-accent-primary-hover: var(--rp-rose) !important;
+    --color-accent-primary-active: var(--rp-love) !important;
+    --color-accent-primary-selected: var(--rp-iris) !important;
+    --color-accent-attention: var(--rp-foam) !important;
+    --focus-outline-color: var(--rp-iris) !important;
+    --link-color: var(--rp-iris) !important;
+    --link-color-hover: var(--rp-rose) !important;
+    --link-color-active: var(--rp-love) !important;
+    --link-color-visited: var(--rp-iris) !important;
+
+    --icon-color: var(--rp-subtle) !important;
+    --icon-color-critical: var(--rp-love) !important;
+    --icon-color-warning: var(--rp-gold) !important;
+    --icon-color-success: var(--rp-foam) !important;
+    --icon-color-information: var(--rp-pine) !important;
+
+    --card-background-color: var(--rp-surface) !important;
+    --card-border-color: var(--rp-highlight-med) !important;
+    --card-border-radius: 12px !important;
+
+    --button-background-color: var(--rp-overlay) !important;
+    --button-background-color-hover: var(--rp-highlight-med) !important;
+    --button-background-color-active: var(--rp-highlight-high) !important;
+    --button-text-color: var(--rp-text) !important;
+    --button-background-color-primary: var(--rp-iris) !important;
+    --button-background-color-primary-hover: var(--rp-rose) !important;
+    --button-background-color-primary-active: var(--rp-love) !important;
+    --button-text-color-primary: var(--rp-base) !important;
+    --button-background-color-destructive: var(--rp-love) !important;
+    --button-text-color-destructive: var(--rp-base) !important;
+
+    --input-background-color: var(--rp-surface) !important;
+    --input-text-color: var(--rp-text) !important;
+    --input-border-color: var(--rp-highlight-med) !important;
+
+    --table-background-color: var(--rp-surface) !important;
+    --table-border-color: var(--rp-highlight-med) !important;
+    --table-header-background-color: var(--rp-iris) !important;
+    --table-header-text-color: var(--rp-base) !important;
+    --table-row-background-color: var(--rp-base) !important;
+    --table-row-background-color-alternate: var(--rp-highlight-low) !important;
+
+    --popup-background-color: var(--rp-surface) !important;
+    --popup-border-color: var(--rp-highlight-med) !important;
+    --panel-background-color: var(--rp-surface) !important;
+    --panel-text-color: var(--rp-text) !important;
+    --panel-border-color: var(--rp-highlight-med) !important;
+
+    /* Legacy in-content aliases (about:addons, about:preferences, about:config) */
+    --in-content-page-background: var(--rp-base) !important;
+    --in-content-page-color: var(--rp-text) !important;
+    --in-content-box-background: var(--rp-surface) !important;
+    --in-content-box-background-odd: var(--rp-highlight-low) !important;
+    --in-content-box-border-color: var(--rp-highlight-med) !important;
+    --in-content-border-color: var(--rp-highlight-med) !important;
+    --in-content-border-hover: var(--rp-highlight-high) !important;
+    --in-content-accent-color: var(--rp-iris) !important;
+    --in-content-accent-color-active: var(--rp-rose) !important;
+    --in-content-primary-button-background: var(--rp-iris) !important;
+    --in-content-primary-button-background-hover: var(--rp-rose) !important;
+    --in-content-primary-button-background-active: var(--rp-love) !important;
+    --in-content-primary-button-text-color: var(--rp-base) !important;
+    --in-content-button-background: var(--rp-overlay) !important;
+    --in-content-button-background-hover: var(--rp-highlight-med) !important;
+    --in-content-button-background-active: var(--rp-highlight-high) !important;
+    --in-content-table-background: var(--rp-surface) !important;
+
+    accent-color: var(--rp-iris) !important;
+    scrollbar-color: var(--rp-highlight-high) transparent !important;
+    scrollbar-width: thin !important;
+    font-family: "Inter", sans-serif !important;
+  }
+
+  code,
+  pre,
+  kbd,
+  .monospace {
+    font-family: "FiraCode Nerd Font Mono Ret", "FiraCode Nerd Font Mono", monospace !important;
+  }
+}
+
+/* ==========================================================================
+ * about:home & about:newtab — Clean Rosé Pine Start Page
+ * ========================================================================== */
+@-moz-document url("about:home"), url("about:newtab") {
+  :root,
+  :root[lwt-newtab-brighttext] {
+    --newtab-background-color: var(--rp-base) !important;
+    --newtab-background-color-secondary: var(--rp-surface) !important;
+    --newtab-background-card: var(--rp-surface) !important;
+    --newtab-text-primary-color: var(--rp-text) !important;
+    --newtab-text-secondary-color: var(--rp-subtle) !important;
+    --newtab-text-secondary-text: var(--rp-subtle) !important;
+    --newtab-wordmark-color: var(--rp-text) !important;
+    --newtab-primary-action-background: var(--rp-iris) !important;
+    --newtab-primary-element-text-color: var(--rp-base) !important;
+    --newtab-button-background: var(--rp-surface) !important;
+    --newtab-button-hover-background: var(--rp-overlay) !important;
+    --newtab-button-active-background: var(--rp-highlight-med) !important;
+    --newtab-button-static-background: var(--rp-surface) !important;
+    --newtab-button-static-hover-background: var(--rp-overlay) !important;
+    --newtab-button-static-active-background: var(--rp-highlight-med) !important;
+    --newtab-element-hover-color: var(--rp-overlay) !important;
+    --newtab-element-active-color: var(--rp-highlight-med) !important;
+    --newtab-element-secondary-color: var(--rp-surface) !important;
+    --newtab-element-secondary-hover-color: var(--rp-overlay) !important;
+    --newtab-element-secondary-active-color: var(--rp-highlight-med) !important;
+    --newtab-section-card-box-shadow-color: light-dark(rgba(87, 82, 121, 0.12), rgba(0, 0, 0, 0.35)) !important;
+  }
+
+  body {
+    background-color: var(--rp-base) !important;
+    background-image: radial-gradient(
+      ellipse 70% 45% at 50% 0%,
+      color-mix(in srgb, var(--rp-iris) 10%, transparent),
+      transparent 75%
+    ) !important;
+    color: var(--rp-text) !important;
+  }
+
+  /* Elevated Rosé Pine search handoff bar */
+  .search-wrapper .search-handoff-button,
+  .search-wrapper input {
+    background-color: var(--rp-surface) !important;
+    color: var(--rp-text) !important;
+    border: 1px solid var(--rp-highlight-med) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 16px light-dark(rgba(87, 82, 121, 0.08), rgba(0, 0, 0, 0.25)) !important;
+    transition: border-color 150ms ease, box-shadow 150ms ease !important;
+  }
+
+  .search-wrapper .search-handoff-button:hover,
+  .search-wrapper .search-handoff-button:focus-visible {
+    border-color: var(--rp-iris) !important;
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--rp-iris) 20%, transparent),
+      0 6px 20px light-dark(rgba(87, 82, 121, 0.12), rgba(0, 0, 0, 0.35)) !important;
+  }
+
+  .search-wrapper .search-handoff-button .fake-textbox {
+    color: var(--rp-subtle) !important;
+  }
+
+  /* Shortcut tiles */
+  .top-site-outer {
+    border-radius: 14px !important;
+    transition: background-color 150ms ease, transform 150ms ease !important;
+  }
+
+  .top-site-outer:hover {
+    background-color: color-mix(in srgb, var(--rp-overlay) 75%, transparent) !important;
+    transform: translateY(-2px) !important;
+  }
+
+  .top-site-outer .tile {
+    background-color: var(--rp-surface) !important;
+    border: 1px solid var(--rp-highlight-med) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 8px light-dark(rgba(87, 82, 121, 0.08), rgba(0, 0, 0, 0.28)) !important;
+    transition: border-color 150ms ease !important;
+  }
+
+  .top-site-outer:hover .tile {
+    border-color: color-mix(in srgb, var(--rp-iris) 65%, var(--rp-highlight-med)) !important;
+  }
+
+  .top-site-outer .title {
+    color: var(--rp-subtle) !important;
+  }
+
+  .top-site-outer:hover .title {
+    color: var(--rp-text) !important;
+  }
+}
+
+/* ==========================================================================
+ * about:privatebrowsing — Tasteful Rosé Pine Iris Tint
+ * ========================================================================== */
+@-moz-document url("about:privatebrowsing") {
+  html.private,
+  html.private body {
+    background-color: var(--rp-base) !important;
+    background-image: radial-gradient(
+      ellipse 80% 55% at 50% 0%,
+      color-mix(in srgb, var(--rp-iris) 22%, transparent),
+      transparent 75%
+    ) !important;
+    color: var(--rp-text) !important;
+  }
+
+  html.private .info {
+    background-color: var(--rp-surface) !important;
+    border: 1px solid var(--rp-highlight-med) !important;
+    border-radius: 14px !important;
+    color: var(--rp-subtle) !important;
+  }
+
+  html.private .search-handoff-button,
+  content-search-handoff-ui {
+    --content-search-handoff-ui-background-color: var(--rp-surface) !important;
+    --content-search-handoff-ui-unfocused-border-color: var(--rp-highlight-med) !important;
+    --content-search-handoff-ui-fakefocus-border-color: var(--rp-iris) !important;
+  }
+}
+
+/* ==========================================================================
+ * Built-in Sidebar Panels (History, Bookmarks, Synced Tabs)
+ * ========================================================================== */
+@-moz-document url-prefix("chrome://browser/content/sidebar/"),
+  url-prefix("chrome://browser/content/places/") {
+  :root,
+  body,
+  #bookmarks-view,
+  #historyTree {
+    background-color: var(--rp-surface) !important;
+    color: var(--rp-text) !important;
+  }
+}

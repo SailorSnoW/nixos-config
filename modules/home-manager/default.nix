@@ -9,6 +9,7 @@
 
   # GUI applications
   gui = import ./gui;
+  firefox = import ./firefox;
 
   # Desktop environments & theming (Linux)
   rose-pine = import ./rose-pine.nix;

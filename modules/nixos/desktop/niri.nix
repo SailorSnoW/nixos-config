@@ -110,7 +110,9 @@ in
   };
 
   programs.dconf.enable = true;
-  programs.firefox.enable = true;
+  # Firefox is managed declaratively via Home Manager (`outputs.homeModules.firefox`)
+  # so user policies, extensions, vertical tabs & Rosé Pine CSS stay self-contained without
+  # `/etc/firefox/policies/policies.json` shadowing Home Manager's wrapped policies.
 
   # Enable GTK applications to load SVG icons (e.g. rose-pine-icon-theme)
   programs.gdk-pixbuf.modulePackages = [ pkgs.librsvg ];

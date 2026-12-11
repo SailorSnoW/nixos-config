@@ -1,0 +1,550 @@
+/* ==========================================================================
+ * Rosé Pine (Moon / Dawn) — Firefox 161+ Dynamic Theme (userChrome.css)
+ *
+ * Follows the system color-scheme live via `darkman` + XDG Desktop Portal:
+ *   - Dark  -> Rosé Pine Moon (#232136 / #2a273f / #393552 / #c4a7e7)
+ *   - Light -> Rosé Pine Dawn (#faf4ed / #fffaf3 / #f2e9e1 / #907aa9)
+ *
+ * Tuned for Niri (rounded 12px aesthetic, prefer-no-csd), Noctalia v5,
+ * native vertical tabs, and Inter / FiraCode system typography.
+ * ========================================================================== */
+
+:root,
+:host {
+  color-scheme: light dark !important;
+
+  /* --- Official Rosé Pine Palette (light: Dawn, dark: Moon) --- */
+  --rp-base: light-dark(#faf4ed, #232136);
+  --rp-surface: light-dark(#fffaf3, #2a273f);
+  --rp-overlay: light-dark(#f2e9e1, #393552);
+  --rp-muted: light-dark(#9893a5, #6e6a86);
+  --rp-subtle: light-dark(#797593, #908caa);
+  --rp-text: light-dark(#575279, #e0def4);
+  --rp-love: light-dark(#b4637a, #eb6f92);
+  --rp-gold: light-dark(#ea9d34, #f6c177);
+  --rp-rose: light-dark(#d7827e, #ea9a97);
+  --rp-pine: light-dark(#286983, #3e8fb0);
+  --rp-foam: light-dark(#56949f, #9ccfd8);
+  --rp-iris: light-dark(#907aa9, #c4a7e7);
+  --rp-highlight-low: light-dark(#f4ede8, #2a283e);
+  --rp-highlight-med: light-dark(#dfdad9, #44415a);
+  --rp-highlight-high: light-dark(#cecacd, #56526e);
+
+  /* --- Firefox 161 Design System Tokens --- */
+  --background-color-canvas: var(--rp-base) !important;
+  --background-color-box: var(--rp-surface) !important;
+  --background-color-box-info: var(--rp-overlay) !important;
+  --background-color-list-item-hover: color-mix(in srgb, var(--rp-iris) 18%, transparent) !important;
+  --background-color-critical: color-mix(in srgb, var(--rp-love) 16%, var(--rp-surface)) !important;
+  --background-color-warning: color-mix(in srgb, var(--rp-gold) 16%, var(--rp-surface)) !important;
+  --background-color-success: color-mix(in srgb, var(--rp-foam) 16%, var(--rp-surface)) !important;
+  --background-color-information: color-mix(in srgb, var(--rp-pine) 16%, var(--rp-surface)) !important;
+
+  --text-color: var(--rp-text) !important;
+  --text-color-deemphasized: var(--rp-subtle) !important;
+  --text-color-disabled: var(--rp-muted) !important;
+  --text-color-error: var(--rp-love) !important;
+  --text-color-list-item-hover: var(--rp-text) !important;
+  --text-color-accent-primary-selected: var(--rp-base) !important;
+
+  --border-color: var(--rp-highlight-med) !important;
+  --border-color-deemphasized: var(--rp-highlight-med) !important;
+  --border-color-interactive: var(--rp-highlight-high) !important;
+  --border-color-interactive-hover: var(--rp-iris) !important;
+  --border-color-interactive-active: var(--rp-iris) !important;
+  --border-color-selected: var(--rp-iris) !important;
+  --border-color-error: var(--rp-love) !important;
+  --card-background-color: var(--rp-surface) !important;
+  --card-border-color: var(--rp-highlight-med) !important;
+  --chrome-content-separator-color: var(--rp-highlight-med) !important;
+  --tabs-navbar-separator-color: transparent !important;
+  --tabs-navbar-separator-style: none !important;
+
+  /* --- Accents, Links, Focus & Semantic Icons --- */
+  --color-accent-primary: var(--rp-iris) !important;
+  --color-accent-primary-hover: var(--rp-rose) !important;
+  --color-accent-primary-active: var(--rp-love) !important;
+  --color-accent-primary-selected: var(--rp-iris) !important;
+  --color-accent-attention: var(--rp-foam) !important;
+  --focus-outline-color: var(--rp-iris) !important;
+  --link-color: var(--rp-iris) !important;
+  --link-color-hover: var(--rp-rose) !important;
+  --link-color-active: var(--rp-love) !important;
+  --icon-color: var(--rp-subtle) !important;
+  --icon-color-critical: var(--rp-love) !important;
+  --icon-color-warning: var(--rp-gold) !important;
+  --icon-color-success: var(--rp-foam) !important;
+  --icon-color-information: var(--rp-pine) !important;
+
+  /* --- Window Frame, Toolbox & Toolbars --- */
+  --toolbox-background-color: var(--rp-base) !important;
+  --toolbox-background-color-inactive: var(--rp-base) !important;
+  --toolbox-text-color: var(--rp-text) !important;
+  --toolbox-text-color-inactive: var(--rp-subtle) !important;
+  --toolbox-background-image: none !important;
+  --toolbar-background-color: var(--rp-base) !important;
+  --toolbar-text-color: var(--rp-text) !important;
+  --toolbarseparator-color: var(--rp-highlight-med) !important;
+
+  /* Legacy aliases for extensions & older internal chrome sheets */
+  --lwt-accent-color: var(--rp-base) !important;
+  --lwt-accent-color-inactive: var(--rp-base) !important;
+  --lwt-text-color: var(--rp-text) !important;
+  --toolbar-bgcolor: var(--rp-base) !important;
+  --toolbar-color: var(--rp-text) !important;
+
+  /* --- Toolbar & Chrome Buttons --- */
+  --toolbarbutton-background-color: transparent !important;
+  --toolbarbutton-background-color-hover: var(--rp-overlay) !important;
+  --toolbarbutton-background-color-active: var(--rp-highlight-med) !important;
+  --toolbarbutton-hover-background: var(--rp-overlay) !important;
+  --toolbarbutton-active-background: var(--rp-highlight-med) !important;
+  --toolbarbutton-border-radius: 8px !important;
+  --toolbarbutton-icon-fill: var(--rp-subtle) !important;
+  --toolbarbutton-icon-fill-hover: var(--rp-text) !important;
+  --toolbarbutton-icon-fill-active: var(--rp-text) !important;
+  --toolbarbutton-icon-fill-attention: var(--rp-iris) !important;
+  --toolbarbutton-icon-fill-attention-text: var(--rp-base) !important;
+  --toolbarbutton-badge-background-color: var(--rp-love) !important;
+
+  --button-background-color: var(--rp-overlay) !important;
+  --button-background-color-hover: var(--rp-highlight-med) !important;
+  --button-background-color-active: var(--rp-highlight-high) !important;
+  --button-text-color: var(--rp-text) !important;
+  --button-background-color-primary: var(--rp-iris) !important;
+  --button-background-color-primary-hover: var(--rp-rose) !important;
+  --button-background-color-primary-active: var(--rp-love) !important;
+  --button-text-color-primary: var(--rp-base) !important;
+  --button-background-color-destructive: var(--rp-love) !important;
+  --button-text-color-destructive: var(--rp-base) !important;
+
+  /* --- URL Bar & Autocomplete Dropdown --- */
+  --toolbar-field-background-color: var(--rp-surface) !important;
+  --toolbar-field-background-color-focus: var(--rp-surface) !important;
+  --toolbar-field-focus-background-color: var(--rp-surface) !important;
+  --toolbar-field-border-color: var(--rp-highlight-med) !important;
+  --toolbar-field-border-color-focus: var(--rp-iris) !important;
+  --toolbar-field-focus-border-color: var(--rp-iris) !important;
+  --toolbar-field-text-color: var(--rp-text) !important;
+  --toolbar-field-text-color-focus: var(--rp-text) !important;
+  --toolbar-field-color: var(--rp-text) !important;
+  --toolbar-field-focus-color: var(--rp-text) !important;
+  --urlbar-background-color: var(--rp-surface) !important;
+  --urlbar-background-color-focus: var(--rp-surface) !important;
+  --urlbar-border-radius: 10px !important;
+  --urlbar-box-background-color: var(--rp-overlay) !important;
+  --urlbar-box-background-color-hover: var(--rp-highlight-med) !important;
+  --urlbar-box-background-color-active: var(--rp-highlight-high) !important;
+  --urlbar-box-background-color-focus: var(--rp-overlay) !important;
+  --urlbar-box-text-color: var(--rp-subtle) !important;
+  --urlbarview-background-color-hover: var(--rp-overlay) !important;
+  --urlbarview-background-color-selected: color-mix(in srgb, var(--rp-iris) 22%, var(--rp-surface)) !important;
+  --urlbarview-text-color-selected: var(--rp-text) !important;
+  --urlbarview-text-color-secondary: var(--rp-subtle) !important;
+  --urlbarview-text-color-action: var(--rp-foam) !important;
+  --urlbarview-separator-color: var(--rp-highlight-med) !important;
+  --urlbarview-border-radius: 12px !important;
+  --urlbarview-action-button-background-color: var(--rp-overlay) !important;
+  --urlbarview-action-button-background-color-hover: var(--rp-highlight-med) !important;
+
+  /* --- Sidebar & Native Vertical Tabs --- */
+  --sidebar-background-color: var(--rp-base) !important;
+  --sidebar-text-color: var(--rp-text) !important;
+  --sidebar-border-color: var(--rp-highlight-med) !important;
+  --sidebar-divider-color: var(--rp-highlight-high) !important;
+
+  --tab-background-color: transparent !important;
+  --tab-background-color-hover: var(--rp-overlay) !important;
+  --tab-background-color-selected: var(--rp-surface) !important;
+  --tab-selected-bgcolor: var(--rp-surface) !important;
+  --tab-text-color: var(--rp-subtle) !important;
+  --tab-text-color-hover: var(--rp-text) !important;
+  --tab-text-color-selected: var(--rp-text) !important;
+  --tab-selected-textcolor: var(--rp-text) !important;
+  --tab-border-radius: 10px !important;
+  --tab-border-color: transparent !important;
+  --tab-border-color-hover: transparent !important;
+  --tab-border-color-selected: var(--rp-highlight-med) !important;
+  --tab-box-shadow-selected: 0 1px 3px light-dark(rgba(87, 82, 121, 0.08), rgba(0, 0, 0, 0.28)) !important;
+  --tab-icon-fill-loading: var(--rp-iris) !important;
+  --tab-attention-dot-color: var(--rp-rose) !important;
+  --tab-vertical-scrollbar-color: var(--rp-highlight-high) transparent !important;
+
+  /* --- Native Tab Group Hues (Rosé Pine semantic accents) --- */
+  --tab-group-purple: var(--rp-iris) !important;
+  --tab-group-pink: var(--rp-rose) !important;
+  --tab-group-red: var(--rp-love) !important;
+  --tab-group-yellow: var(--rp-gold) !important;
+  --tab-group-orange: var(--rp-gold) !important;
+  --tab-group-blue: var(--rp-pine) !important;
+  --tab-group-cyan: var(--rp-foam) !important;
+  --tab-group-green: var(--rp-foam) !important;
+  --tab-group-gray: var(--rp-muted) !important;
+
+  /* --- Panels, Popups & Menus --- */
+  --panel-background-color: var(--rp-surface) !important;
+  --panel-text-color: var(--rp-text) !important;
+  --panel-border-color: var(--rp-highlight-med) !important;
+  --panel-border-radius: 12px !important;
+  --panel-separator-color: var(--rp-highlight-med) !important;
+  --panel-icon-fill: var(--rp-subtle) !important;
+  --panel-footer-background-color: var(--rp-overlay) !important;
+  --arrowpanel-background: var(--rp-surface) !important;
+  --arrowpanel-color: var(--rp-text) !important;
+  --arrowpanel-border-color: var(--rp-highlight-med) !important;
+  --popup-background-color: var(--rp-surface) !important;
+  --popup-border-color: var(--rp-highlight-med) !important;
+  --popup-border-radius: 12px !important;
+
+  /* --- Eliminate White/Dark Pre-Paint Flash --- */
+  --tabpanel-background-color: var(--rp-base) !important;
+
+  /* --- Crisp System Font Alignment (matches Noctalia / GTK / dconf) --- */
+  font-family: "Inter", sans-serif !important;
+}
+
+/* ==========================================================================
+ * Private Browsing Accent (subtle Rosé Pine iris distinction)
+ * ========================================================================== */
+:root[privatebrowsingmode="temporary"] {
+  --toolbox-background-color: color-mix(in srgb, var(--rp-iris) 9%, var(--rp-base)) !important;
+  --toolbox-background-color-inactive: color-mix(in srgb, var(--rp-iris) 6%, var(--rp-base)) !important;
+  --toolbar-background-color: color-mix(in srgb, var(--rp-iris) 9%, var(--rp-base)) !important;
+  --sidebar-background-color: color-mix(in srgb, var(--rp-iris) 9%, var(--rp-base)) !important;
+  --tabpanel-background-color: color-mix(in srgb, var(--rp-iris) 7%, var(--rp-base)) !important;
+}
+
+#private-browsing-indicator-with-label {
+  background-color: color-mix(in srgb, var(--rp-iris) 20%, transparent) !important;
+  color: var(--rp-iris) !important;
+  border: 1px solid color-mix(in srgb, var(--rp-iris) 45%, transparent) !important;
+  border-radius: 999px !important;
+  padding-inline: 8px !important;
+  margin-inline: 4px !important;
+}
+
+/* ==========================================================================
+ * Unified Chrome Frame & Rounded Content Viewport (Noctalia / Niri 12px)
+ * ========================================================================== */
+body,
+#navigator-toolbox,
+#nav-bar,
+#PersonalToolbar,
+#browser,
+#sidebar-main,
+#sidebar-container {
+  background-color: var(--toolbox-background-color) !important;
+  color: var(--rp-text) !important;
+}
+
+/* Override Firefox's hardcoded mica fallback when sidebar uses expand-on-hover */
+:root[sidebar-expand-on-hover] #sidebar-container[sidebar-launcher-expanded] {
+  background-color: var(--toolbox-background-color) !important;
+  background-image: none !important;
+  border-inline-end: 1px solid var(--rp-highlight-med) !important;
+  box-shadow: 4px 0 18px light-dark(rgba(87, 82, 121, 0.14), rgba(0, 0, 0, 0.4)) !important;
+}
+
+#navigator-toolbox {
+  border-bottom: none !important;
+}
+
+#nav-bar {
+  padding-block: 3px !important;
+  border-top: none !important;
+}
+
+/* Soft rounded top corner on the web viewport where it meets the top bar & sidebar */
+:root:not([inDOMFullscreen]) #tabbrowser-tabbox[sidebar-shown] .browserContainer {
+  border-start-start-radius: 12px !important;
+  outline: 1px solid var(--rp-highlight-med) !important;
+  overflow: clip !important;
+}
+
+:root:not([inDOMFullscreen]) #tabbrowser-tabbox:not([sidebar-shown]) .browserContainer {
+  outline: 1px solid var(--rp-highlight-med) !important;
+}
+
+/* Never clip or outline fullscreen videos / games */
+:root[inDOMFullscreen] .browserContainer {
+  border-radius: 0 !important;
+  outline: none !important;
+}
+
+/* ==========================================================================
+ * Native Vertical Tabs & Sidebar Polish
+ * ========================================================================== */
+#tabbrowser-tabs[orient="vertical"] {
+  --tab-min-height: 34px !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab {
+  margin-block: 2px !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tab-background {
+  border-radius: var(--tab-border-radius) !important;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease !important;
+}
+
+/* Hover state for inactive vertical tabs */
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:hover:not([selected]) .tab-background {
+  background-color: var(--rp-overlay) !important;
+}
+
+/* Selected vertical tab: elevated Rosé Pine surface + iris accent indicator */
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected] .tab-background {
+  background-color: var(--rp-surface) !important;
+  border: 1px solid var(--rp-highlight-med) !important;
+  box-shadow: var(--tab-box-shadow-selected) !important;
+  position: relative !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected] .tab-background::before {
+  content: "" !important;
+  position: absolute !important;
+  inset-block: 7px !important;
+  inset-inline-start: 0 !important;
+  width: 3px !important;
+  border-radius: 0 3px 3px 0 !important;
+  background-color: var(--rp-iris) !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected] .tab-label {
+  color: var(--rp-text) !important;
+  font-weight: 500 !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([selected]) .tab-label {
+  color: var(--rp-subtle) !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:hover:not([selected]) .tab-label {
+  color: var(--rp-text) !important;
+}
+
+/* Pinned tabs in vertical sidebar */
+#vertical-pinned-tabs-container .tabbrowser-tab:not([selected]) .tab-background {
+  background-color: color-mix(in srgb, var(--rp-surface) 65%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--rp-highlight-med) 60%, transparent) !important;
+}
+
+#vertical-pinned-tabs-container .tabbrowser-tab:hover:not([selected]) .tab-background {
+  background-color: var(--rp-overlay) !important;
+  border-color: var(--rp-highlight-high) !important;
+}
+
+#vertical-pinned-tabs-container .tabbrowser-tab[selected] .tab-background {
+  background-color: var(--rp-surface) !important;
+  border: 1px solid var(--rp-iris) !important;
+}
+
+#vertical-pinned-tabs-container .tabbrowser-tab[selected] .tab-background::before {
+  display: none !important;
+}
+
+/* Tab close button tinted with Rosé Pine love on hover */
+.tab-close-button {
+  border-radius: 6px !important;
+  transition: background-color 120ms ease, color 120ms ease !important;
+}
+
+.tab-close-button:hover {
+  background-color: color-mix(in srgb, var(--rp-love) 22%, transparent) !important;
+  color: var(--rp-love) !important;
+}
+
+/* Audio playing badge tinted with Rosé Pine foam */
+.tab-audio-button,
+.tab-icon-overlay[soundplaying] {
+  color: var(--rp-foam) !important;
+}
+
+/* Sidebar panels (Bookmarks, History, Synced Tabs) */
+#sidebar-box {
+  background-color: var(--rp-base) !important;
+  color: var(--rp-text) !important;
+}
+
+#sidebar {
+  background-color: var(--rp-surface) !important;
+  color: var(--rp-text) !important;
+  border-radius: 12px !important;
+  outline: 1px solid var(--rp-highlight-med) !important;
+}
+
+.sidebar-splitter:hover {
+  background-color: var(--rp-iris) !important;
+}
+
+/* ==========================================================================
+ * URL Bar, Identity Icons & Autocomplete View
+ * ========================================================================== */
+#urlbar-background {
+  background-color: var(--rp-surface) !important;
+  border: 1px solid var(--rp-highlight-med) !important;
+  border-radius: var(--urlbar-border-radius) !important;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease !important;
+}
+
+#urlbar:hover:not([focused="true"]) > #urlbar-background {
+  border-color: var(--rp-highlight-high) !important;
+}
+
+#urlbar[focused="true"] > #urlbar-background,
+#urlbar[open] > #urlbar-background {
+  background-color: var(--rp-surface) !important;
+  border-color: var(--rp-iris) !important;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--rp-iris) 22%, transparent),
+    0 8px 24px light-dark(rgba(87, 82, 121, 0.14), rgba(0, 0, 0, 0.42)) !important;
+}
+
+#urlbar-input::selection {
+  background-color: color-mix(in srgb, var(--rp-iris) 35%, transparent) !important;
+  color: var(--rp-text) !important;
+}
+
+.urlbarView-row {
+  border-radius: 8px !important;
+}
+
+.urlbarView-row[selected] {
+  background-color: color-mix(in srgb, var(--rp-iris) 22%, var(--rp-surface)) !important;
+  color: var(--rp-text) !important;
+}
+
+.urlbarView-url {
+  color: var(--rp-foam) !important;
+}
+
+/* Bookmarked star in Rosé Pine gold */
+#star-button[starred] {
+  fill: var(--rp-gold) !important;
+  color: var(--rp-gold) !important;
+}
+
+/* Downloads active indicator in Rosé Pine iris / foam */
+#downloads-button[attention="success"] #downloads-indicator-icon,
+#downloads-button[progress] #downloads-indicator-progress-inner {
+  fill: var(--rp-foam) !important;
+  background-color: var(--rp-foam) !important;
+}
+
+/* ==========================================================================
+ * Toolbar & Window Controls
+ * ========================================================================== */
+.toolbarbutton-1 {
+  transition: background-color 120ms ease, color 120ms ease !important;
+}
+
+.toolbarbutton-1:hover {
+  color: var(--rp-text) !important;
+}
+
+.titlebar-button {
+  border-radius: 8px !important;
+  color: var(--rp-subtle) !important;
+  transition: background-color 120ms ease, color 120ms ease !important;
+}
+
+.titlebar-button:hover {
+  background-color: var(--rp-overlay) !important;
+  color: var(--rp-text) !important;
+}
+
+.titlebar-close:hover {
+  background-color: var(--rp-love) !important;
+  color: var(--rp-base) !important;
+}
+
+/* Bookmarks bar pills */
+#PersonalToolbar {
+  padding-block: 2px 4px !important;
+}
+
+toolbarbutton.bookmark-item {
+  border-radius: 8px !important;
+  color: var(--rp-subtle) !important;
+  padding-inline: 8px !important;
+}
+
+toolbarbutton.bookmark-item:hover {
+  background-color: var(--rp-overlay) !important;
+  color: var(--rp-text) !important;
+}
+
+/* ==========================================================================
+ * Context Menus & Arrow Panels (explicit override for Linux Menu/MenuText)
+ * ========================================================================== */
+:is(menupopup, panel):where(:not([type="arrow"])) {
+  --panel-background-color: var(--rp-surface) !important;
+  --panel-text-color: var(--rp-text) !important;
+  --panel-border-color: var(--rp-highlight-med) !important;
+  --panel-border-radius: 10px !important;
+  --panel-icon-fill: var(--rp-subtle) !important;
+  --panel-padding: 6px !important;
+}
+
+:is(menupopup, panel) {
+  --panel-background-color: var(--rp-surface) !important;
+  --panel-text-color: var(--rp-text) !important;
+  --panel-border-color: var(--rp-highlight-med) !important;
+  --panel-separator-color: var(--rp-highlight-med) !important;
+  --menuitem-border-radius: 6px !important;
+}
+
+menupopup menu,
+menupopup menuitem {
+  color: var(--rp-text) !important;
+  border-radius: 6px !important;
+}
+
+menupopup menu:not([disabled])[_moz-menuactive="true"],
+menupopup menuitem:not([disabled])[_moz-menuactive="true"] {
+  background-color: var(--rp-overlay) !important;
+  color: var(--rp-text) !important;
+}
+
+menupopup menu[disabled],
+menupopup menuitem[disabled] {
+  color: var(--rp-muted) !important;
+}
+
+/* ==========================================================================
+ * Findbar & Floating Status Panel
+ * ========================================================================== */
+.browserContainer > findbar {
+  background-color: var(--rp-surface) !important;
+  color: var(--rp-text) !important;
+  border-top: 1px solid var(--rp-highlight-med) !important;
+}
+
+.findbar-textbox {
+  background-color: var(--rp-base) !important;
+  color: var(--rp-text) !important;
+  border: 1px solid var(--rp-highlight-med) !important;
+  border-radius: 8px !important;
+}
+
+.findbar-textbox:focus {
+  border-color: var(--rp-iris) !important;
+  outline: 2px solid color-mix(in srgb, var(--rp-iris) 28%, transparent) !important;
+}
+
+#statuspanel-label,
+split-view-footer {
+  background-color: var(--rp-surface) !important;
+  color: var(--rp-subtle) !important;
+  border: 1px solid var(--rp-highlight-med) !important;
+  border-radius: 8px !important;
+  margin: 6px !important;
+  padding: 3px 9px !important;
+  box-shadow: 0 2px 10px light-dark(rgba(87, 82, 121, 0.12), rgba(0, 0, 0, 0.35)) !important;
+}
