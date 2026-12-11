@@ -39,10 +39,9 @@
     }
   ];
 
-  # Windows E: (Archives HDD) mounted in RW via ntfs3; C: and D: stay isolated.
-  # TODO: Replace UUID with the real UUID of E: (`blkid`) during NixOS installation.
+  # Windows E: (Archives HDD "Stock") mounted in RW via ntfs3; C: and D: stay isolated.
   fileSystems."/mnt/archives" = {
-    device = "/dev/disk/by-uuid/REPLACE-WITH-UUID-OF-WINDOWS-E-PARTITION";
+    device = "/dev/disk/by-uuid/9C7E683F7E681474";
     fsType = "ntfs3";
     options = [
       "rw"
