@@ -11,7 +11,7 @@
 
   home.packages = with pkgs; [
     # Desktop apps
-    vesktop
+    discord-phoenix
     spotify
 
     # CLI & AI tools

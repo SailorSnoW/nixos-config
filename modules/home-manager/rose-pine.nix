@@ -5,13 +5,6 @@
   ...
 }:
 let
-  rose-pine-discord = pkgs.fetchFromGitHub {
-    owner = "rose-pine";
-    repo = "discord";
-    rev = "e31f74b5a4e9c56a3e4762350f89d20881f76013";
-    hash = "sha256-pwiFCJClOl5IvnbnT/bZtshK3nEAq7bdXtEdnHcTFIk=";
-  };
-
   wallpaperDawn = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/rose-pine/wallpapers/5231136a4c03c027bad61f9a9d775f23feb1e5d9/illustration/leafy-dawn.png";
     hash = "sha256-yk0epLXCV5wwxbiRG9gpmuB/jUM4vr+wukkRMACcuXI=";
@@ -343,24 +336,12 @@ in
     "Pictures/Wallpapers/rose-pine-moon.png".source = wallpaperMoon;
   };
 
-  # Official Rosé Pine Discord CSS variants (symlinked live by darkman into vesktop/themes)
-  xdg.configFile = {
-    "vesktop/rose-pine-variants/rose-pine-dawn.css".source =
-      "${rose-pine-discord}/dist/rose-pine-dawn.css";
-    "vesktop/rose-pine-variants/rose-pine-moon.css".source =
-      "${rose-pine-discord}/dist/rose-pine-moon.css";
-  };
-
-  # Seed active symlinks for btop and Vesktop so they always exist on first launch
+  # Seed active symlink for btop so it always exists on first launch
   home.activation.initRosePineActiveThemes = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    mkdir -p "${config.xdg.configHome}/btop/themes" "${config.xdg.configHome}/vesktop/themes"
+    mkdir -p "${config.xdg.configHome}/btop/themes"
     if [ ! -e "${config.xdg.configHome}/btop/themes/rose-pine-active.theme" ]; then
       ln -sfn "${config.xdg.configHome}/btop/themes/rose-pine-moon.theme" \
         "${config.xdg.configHome}/btop/themes/rose-pine-active.theme"
-    fi
-    if [ ! -e "${config.xdg.configHome}/vesktop/themes/rose-pine.theme.css" ]; then
-      ln -sfn "${config.xdg.configHome}/vesktop/rose-pine-variants/rose-pine-moon.css" \
-        "${config.xdg.configHome}/vesktop/themes/rose-pine.theme.css"
     fi
   '';
 
@@ -385,7 +366,6 @@ in
           cursor_theme="BreezeX-RosePineDawn-Linux"
           wallpaper="$HOME/Pictures/Wallpapers/rose-pine-dawn.png"
           btop_theme="${config.xdg.configHome}/btop/themes/rose-pine-dawn.theme"
-          vesktop_css="${config.xdg.configHome}/vesktop/rose-pine-variants/rose-pine-dawn.css"
           portal_scheme="prefer-light"
         else
           color_scheme="RosePineMoon"
@@ -393,14 +373,12 @@ in
           cursor_theme="BreezeX-RosePine-Linux"
           wallpaper="$HOME/Pictures/Wallpapers/rose-pine-moon.png"
           btop_theme="${config.xdg.configHome}/btop/themes/rose-pine-moon.theme"
-          vesktop_css="${config.xdg.configHome}/vesktop/rose-pine-variants/rose-pine-moon.css"
           portal_scheme="prefer-dark"
         fi
 
-        # 1. btop & Vesktop active theme symlinks (always work, even headless/SSH)
-        mkdir -p "${config.xdg.configHome}/btop/themes" "${config.xdg.configHome}/vesktop/themes"
+        # 1. btop active theme symlink (always works, even headless/SSH)
+        mkdir -p "${config.xdg.configHome}/btop/themes"
         ln -sfn "$btop_theme" "${config.xdg.configHome}/btop/themes/rose-pine-active.theme"
-        ln -sfn "$vesktop_css" "${config.xdg.configHome}/vesktop/themes/rose-pine.theme.css"
         ${pkgs.procps}/bin/pkill -USR2 btop 2>/dev/null || true
 
         # 2. GTK4 / libadwaita / dconf preference

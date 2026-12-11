@@ -9,5 +9,7 @@
   # https://nixos.wiki/wiki/Overlays
   modifications = final: prev: {
     ghidra = inputs.nixpkgs-ghidra.legacyPackages.${final.stdenv.hostPlatform.system}.ghidra;
+    # Backport of https://github.com/NixOS/nixpkgs/pull/599792 (unfree; kept out of flake `packages` so `nix flake check` stays pure)
+    discord-phoenix = final.callPackage ../pkgs/discord-phoenix { };
   };
 }
