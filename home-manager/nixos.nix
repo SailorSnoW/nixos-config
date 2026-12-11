@@ -1,10 +1,12 @@
 {
+  outputs,
   pkgs,
   ...
 }:
 {
   imports = [
     ./common.nix
+    outputs.homeModules.rose-pine
   ];
 
   home.packages = with pkgs; [
