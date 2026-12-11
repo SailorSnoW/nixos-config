@@ -30,10 +30,10 @@
   # Phase 1b: Lanzaboote Secure Boot enabled
   custom.secureBoot.enable = true;
 
-  # Hardened SSH server (key-only auth from Mac; set openFirewall = false once Tailscale is active)
+  # Hardened SSH server (key-only auth, reachable only via Tailscale `tailscale0`)
   services.openssh = {
     enable = true;
-    openFirewall = true;
+    openFirewall = false;
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
