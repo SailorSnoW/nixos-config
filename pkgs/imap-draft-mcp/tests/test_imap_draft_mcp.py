@@ -25,6 +25,7 @@ from imap_draft_mcp.imap_client import (
     ImapClientError,
     ImapDraftClient,
     MessageDetail,
+    _attach_files,
     _parse_list_response,
     build_draft_message,
     build_reply_draft_message,
@@ -33,6 +34,7 @@ from imap_draft_mcp.imap_client import (
     extract_body_and_attachments,
     format_imap_date,
     html_to_text,
+    sanitize_attachment_filename,
     select_reply_identity,
 )
 from imap_draft_mcp.server import build_mcp_server
@@ -382,6 +384,7 @@ def test_build_draft_with_alias_label_and_header_injection_rejection() -> None:
 
 def test_mock_imap_read_readonly_and_append_reply_draft_with_alias(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
     monkeypatch.setenv("TEST_IMAP_PW", "bridge-pass")
     acc = _sample_account(
@@ -389,6 +392,9 @@ def test_mock_imap_read_readonly_and_append_reply_draft_with_alias(
         from_name="SnoW",
         aliases=(Identity(address="pro@domain.tld", name="Pro", label="pro"),),
     )
+
+    attachment = tmp_path / "Devis décembre.pdf"
+    attachment.write_bytes(b"%PDF-1.7\nhello")
 
     raw_email = EmailMessage()
     raw_email["From"] = "Alice <alice@example.com>"
@@ -423,8 +429,9 @@ def test_mock_imap_read_readonly_and_append_reply_draft_with_alias(
         client = ImapDraftClient(acc)
         result = client.create_reply_draft(
             uid="99",
-            body="Merci Alice !",
+            body="Merci Alice, voici le devis en pièce jointe !",
             folder="INBOX",
+            attachments=[str(attachment)],
         )
 
     fake_conn.starttls.assert_called_once()
@@ -439,6 +446,91 @@ def test_mock_imap_read_readonly_and_append_reply_draft_with_alias(
     assert result.drafts_folder == "Drafts"
     assert result.subject == "Re: Bonjour"
     assert result.in_reply_to == "<msg-99@example.com>"
+    assert len(result.attachments) == 1
+    assert result.attachments[0].filename == "Devis décembre.pdf"
+    assert result.attachments[0].content_type == "application/pdf"
+    assert result.attachments[0].size == len(b"%PDF-1.7\nhello")
+
+    # Verify the raw IMAP APPEND MIME payload roundtrips cleanly.
+    appended_msg = email.message_from_bytes(append_args[3], policy=email.policy.default)
+    body, source, parsed_attachments = extract_body_and_attachments(appended_msg)
+    assert source == "text/plain"
+    assert "voici le devis en pièce jointe" in body
+    assert "> Corps du message original." in body
+    assert len(parsed_attachments) == 1
+    assert parsed_attachments[0].filename == "Devis décembre.pdf"
+
+
+def test_draft_attachments_roundtrip_and_validation(tmp_path: Path) -> None:
+    acc = _sample_account()
+
+    pdf_file = tmp_path / "Facture décembre.pdf"
+    pdf_bytes = b"%PDF-1.4\x00\x01\xffbinary"
+    pdf_file.write_bytes(pdf_bytes)
+
+    txt_file = tmp_path / "notes.txt"
+    txt_bytes = "Ligne 1\nLigne accentuée: été\n".encode("utf-8")
+    txt_file.write_bytes(txt_bytes)
+
+    targz_file = tmp_path / "bundle.tar.gz"
+    targz_bytes = b"\x1f\x8b\x08\x00fakegzip"
+    targz_file.write_bytes(targz_bytes)
+
+    msg = build_draft_message(
+        account=acc,
+        to=["bob@example.com"],
+        subject="Documents joints",
+        body="Bonjour Bob,\n\nVoici les fichiers.",
+        attachments=[str(pdf_file), str(txt_file), str(targz_file)],
+    )
+
+    raw = msg.as_bytes(policy=email.policy.SMTP)
+    parsed = email.message_from_bytes(raw, policy=email.policy.default)
+    body, source, attachments = extract_body_and_attachments(parsed)
+
+    assert source == "text/plain"
+    assert body == "Bonjour Bob,\n\nVoici les fichiers."
+    assert "Ligne accentuée" not in body  # .txt attachment stays separate from body
+    assert [(a.filename, a.content_type, a.size) for a in attachments] == [
+        ("Facture décembre.pdf", "application/pdf", len(pdf_bytes)),
+        ("notes.txt", "text/plain", len(txt_bytes)),
+        ("bundle.tar.gz", "application/octet-stream", len(targz_bytes)),
+    ]
+
+    # Exact binary payload preservation check.
+    extracted_payloads = {
+        part.get_filename(): part.get_payload(decode=True)
+        for part in parsed.iter_attachments()
+    }
+    assert extracted_payloads["Facture décembre.pdf"] == pdf_bytes
+    assert extracted_payloads["notes.txt"] == txt_bytes
+    assert extracted_payloads["bundle.tar.gz"] == targz_bytes
+
+    # Missing file rejected.
+    with pytest.raises(ImapClientError, match="not accessible"):
+        build_draft_message(
+            account=acc,
+            to=["bob@example.com"],
+            subject="Test",
+            body="Body",
+            attachments=[str(tmp_path / "missing.pdf")],
+        )
+
+    # Directory rejected.
+    with pytest.raises(ImapClientError, match="regular file"):
+        build_draft_message(
+            account=acc,
+            to=["bob@example.com"],
+            subject="Test",
+            body="Body",
+            attachments=[str(tmp_path)],
+        )
+
+    # Total size cap enforced before reading.
+    dummy = EmailMessage()
+    dummy.set_content("Body")
+    with pytest.raises(ImapClientError, match="exceeds"):
+        _attach_files(dummy, [str(pdf_file), str(txt_file)], max_total_bytes=10)
 
 
 def test_draft_utf8_smtp_serialization_roundtrip() -> None:
@@ -456,6 +548,92 @@ def test_draft_utf8_smtp_serialization_roundtrip() -> None:
     assert parsed["Subject"] == "Réunion d'été — café"
     assert "Claire" in parsed["To"]
     assert "À bientôt !" in parsed.get_content()
+
+
+def test_sanitize_attachment_filename_blocks_traversal() -> None:
+    assert sanitize_attachment_filename("../../.bashrc") == "bashrc"
+    assert sanitize_attachment_filename(r"C:\Users\bob\devis.pdf") == "devis.pdf"
+    assert sanitize_attachment_filename("Facture décembre.pdf") == "Facture décembre.pdf"
+    assert sanitize_attachment_filename("..", fallback_index=2) == "attachment-2"
+    assert sanitize_attachment_filename("bad\x00name.txt") == "badname.txt"
+
+
+def test_download_attachment_mock_imap(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setenv("TEST_IMAP_PW", "bridge-pass")
+    acc = _sample_account()
+
+    raw_email = EmailMessage()
+    raw_email["From"] = "Alice <alice@example.com>"
+    raw_email["To"] = "snow@pm.me"
+    raw_email["Subject"] = "Pièces jointes"
+    raw_email.set_content("Voici tes fichiers.")
+    pdf_payload = b"%PDF-1.7\x00content"
+    raw_email.add_attachment(
+        pdf_payload,
+        maintype="application",
+        subtype="pdf",
+        filename="../../Facture.pdf",
+    )
+    txt_payload = b"resume texte\n"
+    raw_email.add_attachment(
+        txt_payload,
+        maintype="text",
+        subtype="plain",
+        filename="notes.txt",
+    )
+    raw_bytes = raw_email.as_bytes(policy=email.policy.SMTP)
+
+    fake_conn = MagicMock()
+    fake_conn.login.return_value = ("OK", [b"Logged in"])
+    fake_conn.select.return_value = ("OK", [b"1"])
+    fake_conn.uid.return_value = (
+        "OK",
+        [(b"1 (UID 77 BODY[] {321}", raw_bytes), b" FLAGS ())"],
+    )
+
+    out_dir = tmp_path / "downloads"
+    with patch("imap_draft_mcp.imap_client.imaplib.IMAP4", return_value=fake_conn):
+        client = ImapDraftClient(acc)
+
+        # Ambiguous when multiple attachments and no selector.
+        with pytest.raises(ImapClientError, match="multiple attachments"):
+            client.download_attachment(uid="77", output_dir=str(out_dir))
+
+        # Select by index (0 = malicious path traversal filename).
+        saved_pdf = client.download_attachment(
+            uid="77",
+            attachment_index=0,
+            output_dir=str(out_dir),
+        )
+        pdf_path = Path(saved_pdf.saved_path)
+        assert pdf_path.parent == out_dir.resolve()
+        assert pdf_path.name == "Facture.pdf"
+        assert pdf_path.read_bytes() == pdf_payload
+        assert stat.S_IMODE(pdf_path.stat().st_mode) == 0o600
+        assert saved_pdf.size == len(pdf_payload)
+        assert len(saved_pdf.sha256) == 64
+
+        # Second download without overwrite auto-disambiguates.
+        saved_pdf_2 = client.download_attachment(
+            uid="77",
+            attachment_index=0,
+            output_dir=str(out_dir),
+        )
+        assert Path(saved_pdf_2.saved_path).name == "Facture-1.pdf"
+
+        # Select by case-insensitive filename.
+        saved_txt = client.download_attachment(
+            uid="77",
+            filename="NOTES.TXT",
+            output_dir=str(out_dir),
+        )
+        assert Path(saved_txt.saved_path).read_bytes() == txt_payload
+
+    fake_conn.select.assert_called_with('"INBOX"', readonly=True)
+    fake_conn.uid.assert_called_with("FETCH", "77", "(FLAGS BODY.PEEK[])")
 
 
 def test_mcp_server_registers_only_safe_tools_and_exposes_aliases(
@@ -490,6 +668,7 @@ aliases = [
         "list_folders",
         "search_messages",
         "read_message",
+        "download_attachment",
         "list_drafts",
         "create_draft",
         "create_reply_draft",

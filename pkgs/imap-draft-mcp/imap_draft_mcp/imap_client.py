@@ -14,16 +14,21 @@ import base64
 import datetime as dt
 import email
 import email.policy
+import hashlib
 import html
 import imaplib
+import mimetypes
+import os
 import re
 import ssl
+import stat
 import time
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from email.message import EmailMessage, Message
 from email.utils import format_datetime, formataddr, getaddresses, make_msgid
 from html.parser import HTMLParser
+from pathlib import Path
 from typing import Iterator
 
 from .config import AccountConfig, Identity
@@ -51,6 +56,11 @@ _SIZE_RE = re.compile(rb"\bRFC822\.SIZE\s+(\d+)")
 _FLAGS_RE = re.compile(rb"\bFLAGS\s+\(([^)]*)\)")
 _APPENDUID_RE = re.compile(rb"\[APPENDUID\s+\d+\s+(\d+)\]", re.IGNORECASE)
 _RE_PREFIX_RE = re.compile(r"^\s*re\s*:", re.IGNORECASE)
+
+# Proton Mail enforces a 25 MB attachment ceiling per message.
+MAX_TOTAL_ATTACHMENT_BYTES = 25 * 1024 * 1024
+MAX_DOWNLOAD_ATTACHMENT_BYTES = 50 * 1024 * 1024
+DOWNLOAD_DIR_ENV_VAR = "IMAP_DRAFT_MCP_DOWNLOAD_DIR"
 
 
 class ImapClientError(RuntimeError):
@@ -89,6 +99,18 @@ class AttachmentMeta:
 
 
 @dataclass(frozen=True)
+class DownloadedAttachment:
+    account: str
+    folder: str
+    uid: str
+    filename: str
+    saved_path: str
+    content_type: str
+    size: int
+    sha256: str
+
+
+@dataclass(frozen=True)
 class MessageDetail:
     uid: str
     folder: str
@@ -122,6 +144,7 @@ class DraftResult:
     cc: list[str]
     subject: str
     in_reply_to: str | None = None
+    attachments: list[AttachmentMeta] = field(default_factory=list)
 
 
 def encode_imap_utf7(text: str) -> str:
@@ -299,67 +322,161 @@ def _decode_part_payload(part: Message) -> str:
     payload = part.get_payload(decode=True)
     if payload is None:
         raw = part.get_payload()
-        return raw if isinstance(raw, str) else ""
-    charset = part.get_content_charset() or "utf-8"
-    for encoding in (charset, "utf-8", "latin-1"):
-        try:
-            return payload.decode(encoding, errors="replace")
-        except LookupError:
-            continue
-    return payload.decode("utf-8", errors="replace")
+        text = raw if isinstance(raw, str) else ""
+    else:
+        charset = part.get_content_charset() or "utf-8"
+        text = ""
+        for encoding in (charset, "utf-8", "latin-1"):
+            try:
+                text = payload.decode(encoding, errors="replace")
+                break
+            except LookupError:
+                continue
+        else:
+            text = payload.decode("utf-8", errors="replace")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
-def extract_body_and_attachments(
+def _collect_parts(
+    part: Message,
+    plain_parts: list[str],
+    html_parts: list[str],
+    attachments: list[tuple[AttachmentMeta, bytes]],
+) -> None:
+    disposition = (part.get_content_disposition() or "").lower()
+    filename = part.get_filename()
+    content_type = (part.get_content_type() or "application/octet-stream").lower()
+
+    if content_type == "message/rfc822" and (disposition == "attachment" or filename):
+        sub = part.get_payload()
+        if isinstance(sub, list) and sub and isinstance(sub[0], Message):
+            payload = sub[0].as_bytes(policy=email.policy.SMTP)
+        else:
+            payload = part.get_payload(decode=True) or b""
+        attachments.append(
+            (
+                AttachmentMeta(
+                    filename=filename or "message.eml",
+                    content_type=content_type,
+                    size=len(payload),
+                ),
+                payload,
+            )
+        )
+        return
+
+    if part.is_multipart():
+        for sub in part.get_payload() or []:
+            if isinstance(sub, Message):
+                _collect_parts(sub, plain_parts, html_parts, attachments)
+        return
+
+    if disposition == "attachment" or (
+        filename and content_type not in ("text/plain", "text/html")
+    ):
+        payload = part.get_payload(decode=True) or b""
+        attachments.append(
+            (
+                AttachmentMeta(
+                    filename=filename or "(unnamed)",
+                    content_type=content_type,
+                    size=len(payload),
+                ),
+                payload,
+            )
+        )
+        return
+
+    if content_type == "text/plain":
+        text = _decode_part_payload(part).strip()
+        if text:
+            plain_parts.append(text)
+    elif content_type == "text/html":
+        text = _decode_part_payload(part).strip()
+        if text:
+            html_parts.append(text)
+
+
+def extract_body_and_attachments_with_data(
     msg: Message,
-) -> tuple[str, str, list[AttachmentMeta]]:
-    """Extract clean plain text body, source type, and attachment metadata."""
+) -> tuple[str, str, list[tuple[AttachmentMeta, bytes]]]:
+    """Extract clean plain text body, source type, and attachment (meta, bytes) pairs."""
     plain_parts: list[str] = []
     html_parts: list[str] = []
-    attachments: list[AttachmentMeta] = []
+    attachments: list[tuple[AttachmentMeta, bytes]] = []
 
-    if msg.is_multipart():
-        for part in msg.walk():
-            if part.is_multipart():
-                continue
-            disposition = (part.get_content_disposition() or "").lower()
-            filename = part.get_filename()
-            content_type = (part.get_content_type() or "application/octet-stream").lower()
-
-            if disposition == "attachment" or (
-                filename and content_type not in ("text/plain", "text/html")
-            ):
-                payload = part.get_payload(decode=True) or b""
-                attachments.append(
-                    AttachmentMeta(
-                        filename=filename or "(unnamed)",
-                        content_type=content_type,
-                        size=len(payload),
-                    )
-                )
-                continue
-
-            if content_type == "text/plain":
-                text = _decode_part_payload(part).strip()
-                if text:
-                    plain_parts.append(text)
-            elif content_type == "text/html":
-                text = _decode_part_payload(part).strip()
-                if text:
-                    html_parts.append(text)
-    else:
-        content_type = (msg.get_content_type() or "text/plain").lower()
-        text = _decode_part_payload(msg).strip()
-        if content_type == "text/html":
-            if text:
-                html_parts.append(text)
-        elif text:
-            plain_parts.append(text)
+    _collect_parts(msg, plain_parts, html_parts, attachments)
 
     if plain_parts:
         return "\n\n".join(plain_parts), "text/plain", attachments
     if html_parts:
         return html_to_text("\n\n".join(html_parts)), "text/html", attachments
     return "", "empty", attachments
+
+
+def extract_body_and_attachments(
+    msg: Message,
+) -> tuple[str, str, list[AttachmentMeta]]:
+    """Extract clean plain text body, source type, and attachment metadata."""
+    body, source, with_data = extract_body_and_attachments_with_data(msg)
+    return body, source, [meta for meta, _ in with_data]
+
+
+def sanitize_attachment_filename(raw_name: str, fallback_index: int = 0) -> str:
+    """Return a safe single-component filename (blocks path traversal & control chars)."""
+    # Strip both POSIX and Windows directory components.
+    leaf = raw_name.replace("\\", "/").rsplit("/", 1)[-1]
+    # Remove control characters and leading dots (prevents hidden dotfiles / '..').
+    cleaned = re.sub(r"[\x00-\x1f\x7f]", "", leaf).strip().lstrip(".")
+    if not cleaned or cleaned in (".", ".."):
+        return f"attachment-{fallback_index}"
+    return cleaned
+
+
+def resolve_default_download_dir() -> Path:
+    """Resolve the default local directory for extracted email attachments."""
+    env_dir = os.environ.get(DOWNLOAD_DIR_ENV_VAR)
+    if env_dir and env_dir.strip():
+        return Path(env_dir.strip()).expanduser()
+
+    user_dirs = Path("~/.config/user-dirs.dirs").expanduser()
+    if user_dirs.is_file():
+        try:
+            for line in user_dirs.read_text(encoding="utf-8", errors="replace").splitlines():
+                line = line.strip()
+                if not line.startswith("XDG_DOWNLOAD_DIR="):
+                    continue
+                raw_val = line.split("=", 1)[1].strip().strip('"').strip("'")
+                raw_val = raw_val.replace("$HOME", str(Path.home()))
+                candidate = Path(raw_val).expanduser()
+                if candidate.is_dir():
+                    return candidate / "mail-attachments"
+        except OSError:
+            pass
+
+    for dirname in ("Téléchargements", "Downloads"):
+        candidate = Path.home() / dirname
+        if candidate.is_dir():
+            return candidate / "mail-attachments"
+
+    return Path("~/.cache/imap-draft-mcp/attachments").expanduser()
+
+
+def _unique_destination(target_dir: Path, safe_name: str, *, overwrite: bool) -> Path:
+    resolved_dir = target_dir.resolve()
+    dest = (resolved_dir / safe_name).resolve()
+    if dest.parent != resolved_dir:
+        raise ImapClientError(f"Unsafe attachment destination path: {safe_name}")
+    if overwrite or not dest.exists():
+        return dest
+
+    stem = Path(safe_name).stem or "attachment"
+    suffix = Path(safe_name).suffix
+    for counter in range(1, 10000):
+        candidate = (resolved_dir / f"{stem}-{counter}{suffix}").resolve()
+        if candidate.parent == resolved_dir and not candidate.exists():
+            return candidate
+    raise ImapClientError(f"Could not find unique filename for '{safe_name}'")
 
 
 def _header_str(msg: Message, name: str) -> str:
@@ -533,6 +650,68 @@ def select_reply_identity(
     return account.default_identity
 
 
+def _attach_files(
+    msg: EmailMessage,
+    attachment_paths: list[str] | None,
+    *,
+    max_total_bytes: int = MAX_TOTAL_ATTACHMENT_BYTES,
+) -> list[AttachmentMeta]:
+    """Validate and attach local files onto an EmailMessage."""
+    if not attachment_paths:
+        return []
+
+    resolved: list[tuple[Path, int]] = []
+    total_size = 0
+
+    for raw_path in attachment_paths:
+        if not isinstance(raw_path, str) or not raw_path.strip():
+            raise ImapClientError("Attachment path must be a non-empty string")
+        path = Path(raw_path.strip()).expanduser()
+        try:
+            st = path.stat()
+        except OSError as exc:
+            raise ImapClientError(f"Attachment not accessible: {path} ({exc})") from exc
+
+        if not stat.S_ISREG(st.st_mode):
+            raise ImapClientError(f"Attachment must be a regular file: {path}")
+
+        total_size += st.st_size
+        if total_size > max_total_bytes:
+            limit_mb = max_total_bytes / (1024 * 1024)
+            raise ImapClientError(
+                f"Total attachment size exceeds {limit_mb:.0f} MiB limit "
+                f"(reached {total_size} bytes at '{path.name}')"
+            )
+        resolved.append((path, st.st_size))
+
+    attached: list[AttachmentMeta] = []
+    for path, _expected_size in resolved:
+        data = path.read_bytes()
+        ctype, encoding = mimetypes.guess_type(path.name)
+        if ctype is None or encoding is not None:
+            ctype = "application/octet-stream"
+        maintype, subtype = ctype.split("/", 1)
+        if maintype == "multipart":
+            maintype, subtype = "application", "octet-stream"
+            ctype = "application/octet-stream"
+
+        msg.add_attachment(
+            data,
+            maintype=maintype,
+            subtype=subtype,
+            filename=path.name,
+        )
+        attached.append(
+            AttachmentMeta(
+                filename=path.name,
+                content_type=ctype,
+                size=len(data),
+            )
+        )
+
+    return attached
+
+
 def build_draft_message(
     *,
     account: AccountConfig,
@@ -541,6 +720,7 @@ def build_draft_message(
     body: str,
     from_address: str | None = None,
     cc: list[str] | None = None,
+    attachments: list[str] | None = None,
     in_reply_to: str | None = None,
     references: str | None = None,
 ) -> EmailMessage:
@@ -581,6 +761,7 @@ def build_draft_message(
         msg["References"] = _sanitize_header_value(references, "References")
 
     msg.set_content(body, subtype="plain", charset="utf-8")
+    _attach_files(msg, attachments)
     return msg
 
 
@@ -593,6 +774,7 @@ def build_reply_draft_message(
     reply_all: bool = False,
     include_quote: bool = True,
     extra_cc: list[str] | None = None,
+    attachments: list[str] | None = None,
 ) -> EmailMessage:
     """Construct a threaded reply draft from an original MessageDetail."""
     identity = select_reply_identity(account, original, explicit_from=from_address)
@@ -655,6 +837,7 @@ def build_reply_draft_message(
         subject=reply_subject,
         body=full_body,
         from_address=identity.address,
+        attachments=attachments,
         in_reply_to=orig_msg_id,
         references=references_header,
     )
@@ -1037,6 +1220,114 @@ class ImapDraftClient:
                 conn, folder=folder, uid=uid, max_chars=capped_chars
             )
 
+    def download_attachment(
+        self,
+        *,
+        uid: str,
+        folder: str = "INBOX",
+        filename: str | None = None,
+        attachment_index: int | None = None,
+        output_dir: str | None = None,
+        overwrite: bool = False,
+        max_bytes: int = MAX_DOWNLOAD_ATTACHMENT_BYTES,
+    ) -> DownloadedAttachment:
+        """Fetch an email attachment (readonly, BODY.PEEK[]) and save it safely to disk."""
+        cleaned_uid = str(uid).strip()
+        if not cleaned_uid.isdigit():
+            raise ImapClientError(f"Invalid message UID '{uid}': must be digits")
+
+        with self._connect() as conn:
+            self._select_readonly(conn, folder)
+            typ, data = conn.uid("FETCH", cleaned_uid, "(FLAGS BODY.PEEK[])")
+            if typ != "OK" or not data:
+                raise ImapClientError(
+                    f"Failed to fetch message UID {cleaned_uid} in '{folder}': {data}"
+                )
+            entries = list(_iter_fetch_entries(data))
+            if not entries:
+                raise ImapClientError(
+                    f"Message UID {cleaned_uid} not found in folder '{folder}'"
+                )
+            _, raw_bytes = entries[0]
+
+        parsed = email.message_from_bytes(raw_bytes, policy=email.policy.default)
+        _, _, attachments = extract_body_and_attachments_with_data(parsed)
+        if not attachments:
+            raise ImapClientError(
+                f"Message UID {cleaned_uid} in '{folder}' has no attachments"
+            )
+
+        selected_idx: int | None = None
+        if attachment_index is not None:
+            if not (0 <= attachment_index < len(attachments)):
+                raise ImapClientError(
+                    f"attachment_index {attachment_index} out of range "
+                    f"(message has {len(attachments)} attachment(s))"
+                )
+            selected_idx = attachment_index
+        elif filename is not None and filename.strip():
+            needle = filename.strip()
+            for idx, (meta, _) in enumerate(attachments):
+                if meta.filename == needle:
+                    selected_idx = idx
+                    break
+            if selected_idx is None:
+                needle_lower = needle.lower()
+                for idx, (meta, _) in enumerate(attachments):
+                    if meta.filename.lower() == needle_lower:
+                        selected_idx = idx
+                        break
+            if selected_idx is None:
+                available = ", ".join(
+                    f"[{i}] {meta.filename}" for i, (meta, _) in enumerate(attachments)
+                )
+                raise ImapClientError(
+                    f"Attachment '{filename}' not found in UID {cleaned_uid}. "
+                    f"Available: {available}"
+                )
+        elif len(attachments) == 1:
+            selected_idx = 0
+        else:
+            available = ", ".join(
+                f"[{i}] {meta.filename}" for i, (meta, _) in enumerate(attachments)
+            )
+            raise ImapClientError(
+                f"Message UID {cleaned_uid} has multiple attachments; specify "
+                f"'filename' or 'attachment_index'. Available: {available}"
+            )
+
+        meta, payload = attachments[selected_idx]
+        if len(payload) > max_bytes:
+            limit_mb = max_bytes / (1024 * 1024)
+            raise ImapClientError(
+                f"Attachment '{meta.filename}' ({len(payload)} bytes) exceeds "
+                f"{limit_mb:.0f} MiB download limit"
+            )
+
+        target_dir = (
+            Path(output_dir).expanduser()
+            if output_dir and output_dir.strip()
+            else resolve_default_download_dir()
+        )
+        target_dir.mkdir(parents=True, exist_ok=True)
+
+        safe_name = sanitize_attachment_filename(meta.filename, fallback_index=selected_idx)
+        dest = _unique_destination(target_dir, safe_name, overwrite=overwrite)
+        dest.write_bytes(payload)
+        os.chmod(dest, stat.S_IRUSR | stat.S_IWUSR)
+
+        digest = hashlib.sha256(payload).hexdigest()
+        return DownloadedAttachment(
+            account=self.account.name,
+            folder=folder,
+            uid=cleaned_uid,
+            filename=meta.filename,
+            saved_path=str(dest),
+            content_type=meta.content_type,
+            size=len(payload),
+            sha256=digest,
+        )
+
     def _append_draft_on(
         self,
         conn: imaplib.IMAP4,
@@ -1066,6 +1357,7 @@ class ImapDraftClient:
 
         to_list = _dedupe_addresses(getaddresses(msg.get_all("To", [])))
         cc_list = _dedupe_addresses(getaddresses(msg.get_all("Cc", [])))
+        _, _, attached = extract_body_and_attachments(msg)
         return DraftResult(
             account=self.account.name,
             drafts_folder=drafts.name,
@@ -1076,6 +1368,7 @@ class ImapDraftClient:
             cc=cc_list,
             subject=str(msg["Subject"]),
             in_reply_to=str(msg["In-Reply-To"]) if msg.get("In-Reply-To") else None,
+            attachments=attached,
         )
 
     def create_draft(
@@ -1086,6 +1379,7 @@ class ImapDraftClient:
         body: str,
         from_address: str | None = None,
         cc: list[str] | None = None,
+        attachments: list[str] | None = None,
     ) -> DraftResult:
         msg = build_draft_message(
             account=self.account,
@@ -1094,6 +1388,7 @@ class ImapDraftClient:
             body=body,
             from_address=from_address,
             cc=cc,
+            attachments=attachments,
         )
         with self._connect() as conn:
             return self._append_draft_on(conn, msg)
@@ -1108,6 +1403,7 @@ class ImapDraftClient:
         reply_all: bool = False,
         include_quote: bool = True,
         cc: list[str] | None = None,
+        attachments: list[str] | None = None,
     ) -> DraftResult:
         with self._connect() as conn:
             original = self._read_message_on(
@@ -1121,5 +1417,6 @@ class ImapDraftClient:
                 reply_all=reply_all,
                 include_quote=include_quote,
                 extra_cc=cc,
+                attachments=attachments,
             )
             return self._append_draft_on(conn, msg)
