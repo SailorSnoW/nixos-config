@@ -30,6 +30,17 @@
     ".face.icon".source = ./assets/avatar.jpg;
   };
 
+  # Sign Git commits with this machine's Ed25519 SSH key (verified on GitHub & locally)
+  programs.git.signing = {
+    format = "ssh";
+    key = "~/.ssh/id_ed25519.pub";
+    signByDefault = true;
+    allowedSigners = ''
+      sailorsnow@pm.me namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBzJGgyR4VqQLnDEdE70+6M0zmjDk/0exnWSh76HehYY
+      sailorsnow@pm.me namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIACSnmC8Fw+zwhuRzilAaQm0qXuQ0t78GoawL3JzU2mo
+    '';
+  };
+
   home.packages = with pkgs; [
     # Desktop apps
     discord-phoenix
@@ -37,6 +48,7 @@
 
     # CLI & AI tools
     lazydocker
+    libsecret
     uv
     ncdu
     sops

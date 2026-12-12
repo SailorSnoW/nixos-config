@@ -1,4 +1,5 @@
 {
+  lib,
   outputs,
   pkgs,
   ...
@@ -33,7 +34,7 @@
   };
   programs.git = {
     enable = true;
-    signing.format = null;
+    signing.format = lib.mkDefault null;
     settings.user = {
       name = "SailorSnoW";
       email = "sailorsnow@pm.me";
@@ -49,12 +50,23 @@
     options = [ "--cmd cd" ];
   };
   programs.lazygit.enable = true;
-  programs.gh.enable = true;
+  programs.gh = {
+    enable = true;
+    settings.git_protocol = "ssh";
+  };
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
-    settings."*" = {
-      AddKeysToAgent = "yes";
+    settings = {
+      "github.com" = lib.hm.dag.entryBefore [ "*" ] {
+        HostName = "github.com";
+        User = "git";
+        IdentityFile = "~/.ssh/id_ed25519";
+        IdentitiesOnly = "yes";
+      };
+      "*" = {
+        AddKeysToAgent = "yes";
+      };
     };
   };
 
