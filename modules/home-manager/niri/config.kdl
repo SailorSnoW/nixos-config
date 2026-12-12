@@ -8,6 +8,8 @@ input {
             layout "fr"
             options "caps:escape"
         }
+        repeat-delay 200
+        repeat-rate 35
         numlock
     }
 
