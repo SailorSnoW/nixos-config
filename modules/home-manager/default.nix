@@ -16,6 +16,7 @@
   firefox = ./apps/firefox;
   ghostty = ./apps/ghostty.nix;
   reverse-engineering = ./apps/reverse-engineering.nix;
+  spotify = ./apps/spotify.nix;
   thunderbird = ./apps/thunderbird;
 
   # Linux desktop & theming

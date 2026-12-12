@@ -10,6 +10,7 @@ in
   imports = [
     outputs.homeModules.common
     outputs.homeModules.firefox
+    outputs.homeModules.spotify
     outputs.homeModules.thunderbird
     outputs.homeModules.gtk
     outputs.homeModules.rose-pine
@@ -31,7 +32,6 @@ in
     packages = with pkgs; [
       # Desktop apps
       discord-phoenix
-      spotify
 
       # System CLI helpers
       libsecret

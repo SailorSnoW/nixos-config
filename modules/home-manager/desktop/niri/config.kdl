@@ -290,10 +290,18 @@ window-rule {
     open-maximized true
 }
 
+// Spotify: start parked on DVI-D-1 workspace "spotify" at login; later launches / Mod+S open as a floating popup
 window-rule {
-    match app-id=r#"(?i)^spotify$"#
+    match app-id=r#"(?i)^spotify$"# at-startup=true
     open-on-workspace "spotify"
     open-maximized true
+}
+
+window-rule {
+    match app-id=r#"(?i)^spotify$"# at-startup=false
+    open-floating true
+    default-column-width { fixed 1120; }
+    default-window-height { fixed 760; }
 }
 
 // Thunderbird: main window maximized on DVI-D-1 workspace 3 ("mail"); compose dialogs float
@@ -327,6 +335,7 @@ binds {
     Mod+Shift+M hotkey-overlay-title="Courrier (Thunderbird)" { spawn "thunderbird"; }
     Mod+E hotkey-overlay-title="Fichiers (Yazi)" { spawn "ghostty" "-e" "yazi"; }
     Mod+Shift+E hotkey-overlay-title="Fichiers (Nautilus)" { spawn "nautilus"; }
+    Mod+S repeat=false hotkey-overlay-title="Spotify (popup flottante)" { spawn "spotify-toggle"; }
 
     // Noctalia v5 panels & actions
     Mod+Space hotkey-overlay-title="Launcher Noctalia" { spawn "noctalia" "msg" "panel-toggle" "launcher"; }

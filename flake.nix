@@ -27,6 +27,12 @@
     # MNW (Neovim)
     mnw.url = "github:Gerg-L/mnw";
 
+    # Spicetify (declarative Spotify theming & extensions)
+    spicetify-nix = {
+      url = "github:Gerg-L/spicetify-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Noctalia v5 (native C++ / OpenGL ES Wayland desktop shell)
     noctalia = {
       url = "github:noctalia-dev/noctalia";
