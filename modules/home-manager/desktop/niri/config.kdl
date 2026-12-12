@@ -56,12 +56,16 @@ workspace "browser" {
     open-on-output "DP-1"
 }
 
-// DVI-D-1: workspace 1 = Discord, workspace 2 = Spotify
+// DVI-D-1: workspace 1 = Discord, workspace 2 = Spotify, workspace 3 = Thunderbird
 workspace "discord" {
     open-on-output "DVI-D-1"
 }
 
 workspace "spotify" {
+    open-on-output "DVI-D-1"
+}
+
+workspace "mail" {
     open-on-output "DVI-D-1"
 }
 
@@ -95,6 +99,9 @@ spawn-sh-at-startup "niri msg action focus-workspace browser && niri msg action 
 spawn-at-startup "firefox"
 spawn-at-startup "discord-phoenix"
 spawn-at-startup "spotify"
+
+// Wait briefly for Proton Mail Bridge (127.0.0.1:1143) so Thunderbird connects cleanly on first sync
+spawn-sh-at-startup "for _ in $(seq 1 50); do (exec 3<>/dev/tcp/127.0.0.1/1143) 2>/dev/null && break; sleep 0.2; done; exec thunderbird"
 
 // Background tray apps (wait for Noctalia's StatusNotifierWatcher so tray icons & --start-minimized always work)
 spawn-sh-at-startup "for _ in $(seq 1 50); do busctl --user status org.kde.StatusNotifierWatcher >/dev/null 2>&1 && break; sleep 0.2; done; exec steam -silent"
@@ -289,9 +296,24 @@ window-rule {
     open-maximized true
 }
 
-// At startup, let Discord (ws 1) & Spotify (ws 2) open on DVI-D-1 without stealing focus from DP-1
+// Thunderbird: main window maximized on DVI-D-1 workspace 3 ("mail"); compose dialogs float
 window-rule {
-    match app-id=r#"(?i)^(spotify|discord(-phoenix|development)?|com\.discord\.(libdiscord|discord))$"# at-startup=true
+    match app-id=r#"^thunderbird$"#
+    exclude title=r#"^(Rédaction|Write)"#
+    open-on-workspace "mail"
+    open-maximized true
+}
+
+window-rule {
+    match app-id=r#"^thunderbird$"# title=r#"^(Rédaction|Write)"#
+    open-floating true
+    default-column-width { fixed 1040; }
+    default-window-height { fixed 760; }
+}
+
+// At startup, let Discord (ws 1), Spotify (ws 2) & Thunderbird (ws 3) open on DVI-D-1 without stealing focus from DP-1
+window-rule {
+    match app-id=r#"(?i)^(spotify|thunderbird|discord(-phoenix|development)?|com\.discord\.(libdiscord|discord))$"# at-startup=true
     open-focused false
 }
 
@@ -302,6 +324,7 @@ binds {
     // Core applications
     Mod+Return hotkey-overlay-title="Terminal (Ghostty)" { spawn "ghostty"; }
     Mod+B hotkey-overlay-title="Navigateur (Firefox)" { spawn "firefox"; }
+    Mod+Shift+M hotkey-overlay-title="Courrier (Thunderbird)" { spawn "thunderbird"; }
     Mod+E hotkey-overlay-title="Fichiers (Yazi)" { spawn "ghostty" "-e" "yazi"; }
     Mod+Shift+E hotkey-overlay-title="Fichiers (Nautilus)" { spawn "nautilus"; }
 

@@ -84,7 +84,7 @@ This repository contains my personal multi-system Nix Flakes configuration for:
   - `common.nix`: Shared cross-platform user baseline and common packages
   - `cli/`: `zsh` (Oh My Zsh + Starship + direnv + eza + zoxide), `git` (Git + lazygit + gh), `ssh`, `btop`, `yazi`, `fastfetch`
   - `editors/neovim/`: Neovim via `mnw` + `lz.n` Lua specs
-  - `apps/`: `ghostty`, `firefox`, `reverse-engineering` (Ghidra + MCP)
+  - `apps/`: `ghostty`, `firefox`, `thunderbird`, `reverse-engineering` (Ghidra + MCP)
   - `desktop/`: `gtk`, `rose-pine` (`darkman` day/night sync), `niri` (Niri KDL + Noctalia v5)
 - `overlays/`: Nixpkgs overlays (`additions`, `modifications`, composed `default`)
 - `pkgs/`: Custom packages (`ghidra-mcp`, `ghidra-mcp-bridge`, `tentrackule`, `discord-phoenix`)

@@ -10,6 +10,7 @@ in
   imports = [
     outputs.homeModules.common
     outputs.homeModules.firefox
+    outputs.homeModules.thunderbird
     outputs.homeModules.gtk
     outputs.homeModules.rose-pine
     outputs.homeModules.niri

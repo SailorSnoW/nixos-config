@@ -3,15 +3,11 @@
   ...
 }:
 {
-  # Mail client (Thunderbird, Wayland-ready via MOZ_ENABLE_WAYLAND=1) + headless Proton Mail Bridge.
+  # Headless Proton Mail Bridge user service for local IMAP/SMTP (`127.0.0.1:1143` / `1025`).
   # Uses GNOME Keyring enabled by `programs.niri` and unlocked automatically by SDDM via PAM `login`.
-  programs.thunderbird = {
-    enable = true;
-    languagePacks = [ "fr" ];
-    preferences."intl.locale.requested" = "fr";
-    preferencesStatus = "default";
-  };
-
+  # Thunderbird itself is managed declaratively via Home Manager (`outputs.homeModules.thunderbird`)
+  # so user policies, extensions, and Rosé Pine CSS stay self-contained without
+  # `/etc/thunderbird/policies/policies.json` shadowing Home Manager's wrapped policies.
   services.protonmail-bridge = {
     enable = true;
     path = [

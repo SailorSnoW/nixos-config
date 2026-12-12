@@ -1,0 +1,185 @@
+/* ==========================================================================
+ * Rosé Pine (Moon / Dawn) — Thunderbird 162+ Internal Pages (userContent.css)
+ *
+ * Strictly scoped to Thunderbird internal `about:*` / `chrome://*` pages so
+ * rich HTML emails are never unintentionally altered (HTML email dark mode is
+ * handled natively by Thunderbird 162's `mail.dark-reader.enabled`).
+ * Switches live between Dawn (light) and Moon (dark) with `darkman`.
+ * ========================================================================== */
+
+@-moz-document
+  url-prefix("about:preferences"),
+  url-prefix("about:accountsettings"),
+  url-prefix("about:addons"),
+  url-prefix("about:config"),
+  url-prefix("about:support"),
+  url-prefix("about:policies"),
+  url-prefix("about:profiles"),
+  url-prefix("about:certificate"),
+  url-prefix("about:downloads"),
+  url-prefix("about:memory"),
+  url-prefix("about:networking"),
+  url-prefix("about:processes"),
+  url-prefix("about:certerror"),
+  url-prefix("about:neterror"),
+  url-prefix("chrome://messenger/content/"),
+  url-prefix("chrome://calendar/content/"),
+  url-prefix("chrome://mozapps/content/"),
+  url-prefix("chrome://global/content/") {
+  :root,
+  :host,
+  :host(.anonymous-content-host) {
+    color-scheme: light dark !important;
+
+    /* --- Official Rosé Pine Palette (light: Dawn, dark: Moon) --- */
+    --rp-base: light-dark(#faf4ed, #232136);
+    --rp-surface: light-dark(#fffaf3, #2a273f);
+    --rp-overlay: light-dark(#f2e9e1, #393552);
+    --rp-muted: light-dark(#9893a5, #6e6a86);
+    --rp-subtle: light-dark(#797593, #908caa);
+    --rp-text: light-dark(#575279, #e0def4);
+    --rp-love: light-dark(#b4637a, #eb6f92);
+    --rp-gold: light-dark(#ea9d34, #f6c177);
+    --rp-rose: light-dark(#d7827e, #ea9a97);
+    --rp-pine: light-dark(#286983, #3e8fb0);
+    --rp-foam: light-dark(#56949f, #9ccfd8);
+    --rp-iris: light-dark(#907aa9, #c4a7e7);
+    --rp-highlight-low: light-dark(#f4ede8, #2a283e);
+    --rp-highlight-med: light-dark(#dfdad9, #44415a);
+    --rp-highlight-high: light-dark(#cecacd, #56526e);
+
+    /* --- Thunderbird Bolt & Layout Tokens --- */
+    --color-surface-lower: var(--rp-base) !important;
+    --color-surface-base: var(--rp-base) !important;
+    --color-surface-subtle: var(--rp-surface) !important;
+    --color-surface-raised: var(--rp-surface) !important;
+    --color-surface-deep: var(--rp-overlay) !important;
+    --color-surface-border: var(--rp-highlight-med) !important;
+    --color-surface-border-intense: var(--rp-highlight-high) !important;
+    --color-text-base: var(--rp-text) !important;
+    --color-text-base-inverted: var(--rp-base) !important;
+    --color-text-secondary: var(--rp-subtle) !important;
+    --color-text-muted: var(--rp-muted) !important;
+    --color-primary-default: var(--rp-iris) !important;
+    --color-primary-hover: var(--rp-rose) !important;
+    --color-primary-pressed: var(--rp-love) !important;
+
+    --layout-background-0: var(--rp-base) !important;
+    --layout-background-1: var(--rp-surface) !important;
+    --layout-background-2: var(--rp-base) !important;
+    --layout-background-3: var(--rp-overlay) !important;
+    --layout-background-4: var(--rp-highlight-med) !important;
+    --layout-color-0: var(--rp-text) !important;
+    --layout-color-1: var(--rp-text) !important;
+    --layout-color-2: var(--rp-subtle) !important;
+    --layout-color-3: var(--rp-muted) !important;
+    --layout-border-0: var(--rp-highlight-med) !important;
+    --layout-border-1: var(--rp-highlight-med) !important;
+    --layout-border-2: var(--rp-highlight-high) !important;
+
+    /* --- Toolkit In-Content Design System Tokens --- */
+    --background-color-canvas: var(--rp-base) !important;
+    --background-color-box: var(--rp-surface) !important;
+    --background-color-box-info: var(--rp-overlay) !important;
+    --background-color-list-item-hover: color-mix(in srgb, var(--rp-iris) 18%, transparent) !important;
+    --background-color-critical: color-mix(in srgb, var(--rp-love) 16%, var(--rp-surface)) !important;
+    --background-color-warning: color-mix(in srgb, var(--rp-gold) 16%, var(--rp-surface)) !important;
+    --background-color-success: color-mix(in srgb, var(--rp-foam) 16%, var(--rp-surface)) !important;
+    --background-color-information: color-mix(in srgb, var(--rp-pine) 16%, var(--rp-surface)) !important;
+
+    --text-color: var(--rp-text) !important;
+    --text-color-deemphasized: var(--rp-subtle) !important;
+    --text-color-disabled: var(--rp-muted) !important;
+    --text-color-error: var(--rp-love) !important;
+    --text-color-list-item-hover: var(--rp-text) !important;
+    --text-color-accent-primary-selected: var(--rp-base) !important;
+
+    --border-color: var(--rp-highlight-med) !important;
+    --border-color-deemphasized: var(--rp-highlight-med) !important;
+    --border-color-interactive: var(--rp-highlight-high) !important;
+    --border-color-interactive-hover: var(--rp-iris) !important;
+    --border-color-selected: var(--rp-iris) !important;
+    --border-color-error: var(--rp-love) !important;
+
+    --selected-item-color: var(--rp-iris) !important;
+    --selected-item-text-color: var(--rp-base) !important;
+    --color-accent-primary: var(--rp-iris) !important;
+    --color-accent-primary-hover: var(--rp-rose) !important;
+    --color-accent-primary-active: var(--rp-love) !important;
+    --color-accent-primary-selected: var(--rp-iris) !important;
+    --color-accent-attention: var(--rp-foam) !important;
+    --focus-outline-color: var(--rp-iris) !important;
+    --link-color: var(--rp-iris) !important;
+    --link-color-hover: var(--rp-rose) !important;
+    --link-color-active: var(--rp-love) !important;
+    --link-color-visited: var(--rp-iris) !important;
+
+    --card-background-color: var(--rp-surface) !important;
+    --card-border-color: var(--rp-highlight-med) !important;
+    --card-border-radius: 12px !important;
+
+    --button-border-radius: 8px !important;
+    --button-background-color: var(--rp-overlay) !important;
+    --button-background-color-hover: var(--rp-highlight-med) !important;
+    --button-background-color-active: var(--rp-highlight-high) !important;
+    --button-text-color: var(--rp-text) !important;
+    --button-background-color-primary: var(--rp-iris) !important;
+    --button-background-color-primary-hover: var(--rp-rose) !important;
+    --button-background-color-primary-active: var(--rp-love) !important;
+    --button-text-color-primary: var(--rp-base) !important;
+    --button-background-color-destructive: var(--rp-love) !important;
+    --button-text-color-destructive: var(--rp-base) !important;
+
+    --input-background-color: var(--rp-surface) !important;
+    --input-text-color: var(--rp-text) !important;
+    --input-border-color: var(--rp-highlight-med) !important;
+
+    --table-background-color: var(--rp-surface) !important;
+    --table-border-color: var(--rp-highlight-med) !important;
+    --table-header-background-color: var(--rp-iris) !important;
+    --table-header-text-color: var(--rp-base) !important;
+    --table-row-background-color: var(--rp-base) !important;
+    --table-row-background-color-alternate: var(--rp-highlight-low) !important;
+
+    /* Legacy in-content aliases (about:preferences, about:addons, about:config) */
+    --in-content-page-background: var(--rp-base) !important;
+    --in-content-page-color: var(--rp-text) !important;
+    --in-content-box-background: var(--rp-surface) !important;
+    --in-content-box-background-odd: var(--rp-highlight-low) !important;
+    --in-content-box-border-color: var(--rp-highlight-med) !important;
+    --in-content-border-color: var(--rp-highlight-med) !important;
+    --in-content-border-hover: var(--rp-highlight-high) !important;
+    --in-content-accent-color: var(--rp-iris) !important;
+    --in-content-accent-color-active: var(--rp-rose) !important;
+    --in-content-primary-button-background: var(--rp-iris) !important;
+    --in-content-primary-button-background-hover: var(--rp-rose) !important;
+    --in-content-primary-button-background-active: var(--rp-love) !important;
+    --in-content-primary-button-text-color: var(--rp-base) !important;
+    --in-content-button-background: var(--rp-overlay) !important;
+    --in-content-button-background-hover: var(--rp-highlight-med) !important;
+    --in-content-button-background-active: var(--rp-highlight-high) !important;
+    --in-content-table-background: var(--rp-surface) !important;
+
+    accent-color: var(--rp-iris) !important;
+    scrollbar-color: var(--rp-highlight-high) transparent !important;
+    scrollbar-width: thin !important;
+    font-family: "Inter", sans-serif !important;
+  }
+
+  code,
+  pre,
+  kbd,
+  .monospace {
+    font-family: "FiraCode Nerd Font Mono Ret", "FiraCode Nerd Font Mono", monospace !important;
+  }
+}
+
+/* ==========================================================================
+ * Plain-Text Email Quote Bars (non-intrusive; leaves rich HTML emails intact)
+ * ========================================================================== */
+body > .moz-text-plain blockquote[type="cite"],
+body > .moz-text-flowed blockquote[type="cite"] {
+  border-inline-start: 2px solid light-dark(#907aa9, #c4a7e7) !important;
+  padding-inline-start: 10px !important;
+  color: light-dark(#797593, #908caa) !important;
+}

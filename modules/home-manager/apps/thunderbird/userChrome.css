@@ -1,0 +1,636 @@
+/* ==========================================================================
+ * Rosé Pine (Moon / Dawn) — Thunderbird 162+ Dynamic Theme (userChrome.css)
+ *
+ * Follows the system color-scheme live via `darkman` + XDG Desktop Portal:
+ *   - Dark  -> Rosé Pine Moon (#232136 / #2a273f / #393552 / #c4a7e7)
+ *   - Light -> Rosé Pine Dawn (#faf4ed / #fffaf3 / #f2e9e1 / #907aa9)
+ *
+ * Targets Thunderbird 162's Bolt Design System tokens, Layout variables,
+ * 3-pane mail view, Cards View, Spaces & Unified Toolbars, Message Header,
+ * Compose window, Address Book, and Calendar views.
+ * ========================================================================== */
+
+:root,
+:host {
+  color-scheme: light dark !important;
+
+  /* --- Official Rosé Pine Palette (light: Dawn, dark: Moon) --- */
+  --rp-base: light-dark(#faf4ed, #232136);
+  --rp-surface: light-dark(#fffaf3, #2a273f);
+  --rp-overlay: light-dark(#f2e9e1, #393552);
+  --rp-muted: light-dark(#9893a5, #6e6a86);
+  --rp-subtle: light-dark(#797593, #908caa);
+  --rp-text: light-dark(#575279, #e0def4);
+  --rp-love: light-dark(#b4637a, #eb6f92);
+  --rp-gold: light-dark(#ea9d34, #f6c177);
+  --rp-rose: light-dark(#d7827e, #ea9a97);
+  --rp-pine: light-dark(#286983, #3e8fb0);
+  --rp-foam: light-dark(#56949f, #9ccfd8);
+  --rp-iris: light-dark(#907aa9, #c4a7e7);
+  --rp-highlight-low: light-dark(#f4ede8, #2a283e);
+  --rp-highlight-med: light-dark(#dfdad9, #44415a);
+  --rp-highlight-high: light-dark(#cecacd, #56526e);
+
+  /* --- Thunderbird 162 Bolt Design System Tokens --- */
+  --color-surface-lower: var(--rp-base) !important;
+  --color-surface-base: var(--rp-base) !important;
+  --color-surface-subtle: var(--rp-surface) !important;
+  --color-surface-raised: var(--rp-surface) !important;
+  --color-surface-deep: var(--rp-overlay) !important;
+  --color-surface-border: var(--rp-highlight-med) !important;
+  --color-surface-border-intense: var(--rp-highlight-high) !important;
+  --color-neutral-200: var(--rp-highlight-med) !important;
+
+  --color-text-base: var(--rp-text) !important;
+  --color-text-base-inverted: var(--rp-base) !important;
+  --color-text-secondary: var(--rp-subtle) !important;
+  --color-text-muted: var(--rp-muted) !important;
+  --color-text-disabled: var(--rp-muted) !important;
+  --color-text-brand: var(--rp-iris) !important;
+  --color-text-highlight: var(--rp-iris) !important;
+  --color-text-warning: var(--rp-gold) !important;
+  --color-text-critical: var(--rp-love) !important;
+  --color-text-success: var(--rp-foam) !important;
+
+  --color-primary-soft: color-mix(in srgb, var(--rp-iris) 15%, var(--rp-surface)) !important;
+  --color-primary-default: var(--rp-iris) !important;
+  --color-primary-hover: var(--rp-rose) !important;
+  --color-primary-pressed: var(--rp-love) !important;
+  --color-secondary-soft: color-mix(in srgb, var(--rp-rose) 14%, var(--rp-surface)) !important;
+  --color-secondary-default: var(--rp-rose) !important;
+  --color-secondary-hover: var(--rp-iris) !important;
+  --color-secondary-pressed: var(--rp-love) !important;
+  --color-success-soft: color-mix(in srgb, var(--rp-foam) 16%, var(--rp-surface)) !important;
+  --color-success-default: var(--rp-foam) !important;
+  --color-success-hover: var(--rp-pine) !important;
+  --color-success-pressed: var(--rp-pine) !important;
+  --color-warning-soft: color-mix(in srgb, var(--rp-gold) 16%, var(--rp-surface)) !important;
+  --color-warning-default: var(--rp-gold) !important;
+  --color-warning-hover: var(--rp-gold) !important;
+  --color-warning-pressed: var(--rp-rose) !important;
+  --color-critical-soft: color-mix(in srgb, var(--rp-love) 16%, var(--rp-surface)) !important;
+  --color-critical-default: var(--rp-love) !important;
+  --color-critical-hover: var(--rp-rose) !important;
+  --color-critical-pressed: var(--rp-love) !important;
+
+  /* --- Thunderbird Layout Hierarchy Tokens --- */
+  --layout-background-0: var(--rp-base) !important;
+  --layout-background-1: var(--rp-surface) !important;
+  --layout-background-2: var(--rp-base) !important;
+  --layout-background-3: var(--rp-overlay) !important;
+  --layout-background-4: var(--rp-highlight-med) !important;
+
+  --layout-color-0: var(--rp-text) !important;
+  --layout-color-1: var(--rp-text) !important;
+  --layout-color-2: var(--rp-subtle) !important;
+  --layout-color-3: var(--rp-muted) !important;
+
+  --layout-border-0: var(--rp-highlight-med) !important;
+  --layout-border-1: var(--rp-highlight-med) !important;
+  --layout-border-2: var(--rp-highlight-high) !important;
+
+  /* --- Toolkit Design System & Selection Tokens --- */
+  --background-color-canvas: var(--rp-base) !important;
+  --background-color-box: var(--rp-surface) !important;
+  --background-color-box-info: var(--rp-overlay) !important;
+  --text-color: var(--rp-text) !important;
+  --text-color-deemphasized: var(--rp-subtle) !important;
+  --text-color-disabled: var(--rp-muted) !important;
+  --text-color-error: var(--rp-love) !important;
+  --border-color: var(--rp-highlight-med) !important;
+  --border-color-deemphasized: var(--rp-highlight-med) !important;
+  --chrome-content-separator-color: var(--rp-highlight-med) !important;
+
+  --selected-item-color: var(--rp-iris) !important;
+  --selected-item-text-color: var(--rp-base) !important;
+  --primary: var(--rp-iris) !important;
+  --color-accent-primary: var(--rp-iris) !important;
+  --color-accent-primary-hover: var(--rp-rose) !important;
+  --color-accent-primary-active: var(--rp-love) !important;
+  --focus-outline-color: var(--rp-iris) !important;
+  --link-color: var(--rp-iris) !important;
+  --link-color-hover: var(--rp-rose) !important;
+  --link-color-active: var(--rp-love) !important;
+  --link-color-visited: var(--rp-iris) !important;
+  --tabline-color: var(--rp-iris) !important;
+  --item-focus-selected-border-color: var(--rp-iris) !important;
+  accent-color: var(--rp-iris) !important;
+
+  /* --- Window Chrome, Toolbars & Sidebars --- */
+  --toolbox-background-color: var(--rp-base) !important;
+  --toolbox-background-color-inactive: var(--rp-base) !important;
+  --toolbox-text-color: var(--rp-text) !important;
+  --toolbox-text-color-inactive: var(--rp-subtle) !important;
+  --toolbar-background-color: var(--rp-base) !important;
+  --toolbar-text-color: var(--rp-text) !important;
+  --toolbarseparator-color: var(--rp-highlight-med) !important;
+  --lwt-accent-color: var(--rp-base) !important;
+  --lwt-accent-color-inactive: var(--rp-base) !important;
+  --lwt-text-color: var(--rp-text) !important;
+
+  --sidebar-background-color: var(--rp-base) !important;
+  --sidebar-text-color: var(--rp-text) !important;
+  --sidebar-border-color: var(--rp-highlight-med) !important;
+  --sidebar-background: var(--rp-base) !important;
+  --sidebar-color: var(--rp-text) !important;
+  --sidebar-border: var(--rp-highlight-med) !important;
+
+  --tabs-toolbar-background-color: var(--rp-base) !important;
+  --tabs-toolbar-box-shadow: none !important;
+
+  /* --- Spaces Toolbar (Vertical Left Rail) --- */
+  --spaces-bg-color: var(--rp-base) !important;
+  --spaces-bg-image: none !important;
+  --spaces-button-text-color: var(--rp-subtle) !important;
+  --spaces-button-active-bg-color: var(--rp-iris) !important;
+  --spaces-button-active-text-color: var(--rp-base) !important;
+  --spaces-button-badge-bg-color: var(--rp-love) !important;
+  --spaces-button-badge-text-color: var(--rp-base) !important;
+
+  /* --- Buttons & Inputs --- */
+  --button-border-radius: 8px !important;
+  --button-background-color: var(--rp-overlay) !important;
+  --button-hover-background-color: var(--rp-highlight-med) !important;
+  --button-background-color-hover: var(--rp-highlight-med) !important;
+  --button-active-background-color: var(--rp-highlight-high) !important;
+  --button-background-color-active: var(--rp-highlight-high) !important;
+  --button-border-color: var(--rp-highlight-med) !important;
+  --button-text-color: var(--rp-text) !important;
+  --button-hover-text-color: var(--rp-text) !important;
+
+  --button-primary-background-color: var(--rp-iris) !important;
+  --button-primary-hover-background-color: var(--rp-rose) !important;
+  --button-primary-active-background-color: var(--rp-love) !important;
+  --button-primary-text-color: var(--rp-base) !important;
+  --button-primary-border-color: transparent !important;
+  --button-primary-shadow: none !important;
+  --button-primary-hover-shadow: none !important;
+
+  --primary-button-background: var(--rp-iris) !important;
+  --primary-button-background-hover: var(--rp-rose) !important;
+  --primary-button-background-active: var(--rp-love) !important;
+  --primary-button-color: var(--rp-base) !important;
+  --primary-button-border: transparent !important;
+
+  --secondary-button-background: var(--rp-overlay) !important;
+  --secondary-button-background-hover: var(--rp-highlight-med) !important;
+  --secondary-button-background-active: var(--rp-highlight-high) !important;
+  --secondary-button-color: var(--rp-text) !important;
+  --secondary-button-border: var(--rp-highlight-med) !important;
+
+  --button-destructive-background-color: var(--rp-love) !important;
+  --button-destructive-hover-background-color: var(--rp-rose) !important;
+  --button-destructive-text-color: var(--rp-base) !important;
+  --button-destructive-border-color: transparent !important;
+
+  --toolbar-button-hover-background-color: var(--rp-overlay) !important;
+  --toolbar-button-hover-border-color: var(--rp-highlight-med) !important;
+  --toolbar-button-active-background-color: var(--rp-highlight-med) !important;
+  --toolbar-button-active-border-color: var(--rp-highlight-high) !important;
+  --toolbarbutton-background-color-hover: var(--rp-overlay) !important;
+  --toolbarbutton-background-color-active: var(--rp-highlight-med) !important;
+  --toolbarbutton-hover-bordercolor: var(--rp-highlight-med) !important;
+  --toolbarbutton-header-bordercolor: var(--rp-highlight-med) !important;
+  --toolbarbutton-active-bordercolor: var(--rp-highlight-high) !important;
+  --toolbarbutton-checked-background: color-mix(in srgb, var(--rp-iris) 20%, var(--rp-surface)) !important;
+
+  --search-bar-background: var(--rp-surface) !important;
+  --search-bar-focus-background: var(--rp-surface) !important;
+  --search-bar-border-color: var(--rp-highlight-med) !important;
+  --search-bar-color: var(--rp-text) !important;
+  --search-field-placeholder: var(--rp-muted) !important;
+  --toolbar-field-background-color: var(--rp-surface) !important;
+  --toolbar-field-color: var(--rp-text) !important;
+  --toolbar-field-border-color: var(--rp-highlight-med) !important;
+  --toolbar-field-focus-border-color: var(--rp-iris) !important;
+  --input-border-color: var(--rp-highlight-med) !important;
+  --input-text-border-radius: 8px !important;
+
+  /* --- Semantic Folder & Message Status Colors (Rosé Pine) --- */
+  --folder-color-inbox: var(--rp-iris) !important;
+  --folder-color-draft: var(--rp-rose) !important;
+  --folder-color-sent: var(--rp-foam) !important;
+  --folder-color-archive: var(--rp-gold) !important;
+  --folder-color-spam: var(--rp-love) !important;
+  --folder-color-trash: var(--rp-subtle) !important;
+  --folder-color-template: var(--rp-pine) !important;
+  --folder-color-newsletter: var(--rp-subtle) !important;
+  --folder-color-rss: var(--rp-gold) !important;
+  --folder-color-outbox: var(--rp-pine) !important;
+  --folder-color-folder: var(--rp-gold) !important;
+  --folder-color-folder-filter: var(--rp-rose) !important;
+  --folder-color-warning: var(--rp-love) !important;
+
+  --folderpane-unread-count-background: var(--rp-overlay) !important;
+  --folderpane-unread-count-text: var(--rp-text) !important;
+  --folderpane-total-count-background: var(--rp-highlight-low) !important;
+  --folderpane-total-count-text: var(--rp-subtle) !important;
+  --folderpane-unread-new-count-background: var(--rp-iris) !important;
+
+  --new-folder-color: var(--rp-iris) !important;
+  --new-subject-color: var(--rp-iris) !important;
+  --new-color: var(--rp-iris) !important;
+  --unread-color: var(--rp-text) !important;
+  --unread-indicator-fill: var(--rp-foam) !important;
+  --unread-indicator-stroke: var(--rp-pine) !important;
+  --thread-line-color: var(--rp-highlight-high) !important;
+  --thread-pane-flag-fill: var(--rp-gold) !important;
+  --thread-pane-flag-stroke: var(--rp-gold) !important;
+  --thread-pane-spam-fill: var(--rp-love) !important;
+  --thread-pane-spam-stroke: var(--rp-love) !important;
+  --tree-row-delete-button-color: var(--rp-love) !important;
+
+  /* --- Tree, Folder & Thread Card Selection Tokens --- */
+  --listbox-border-radius: 8px !important;
+  --tree-view-bg: var(--rp-base) !important;
+  --tree-view-color: var(--rp-text) !important;
+  --tree-card-background: var(--rp-base) !important;
+  --tree-card-border: color-mix(in srgb, var(--rp-highlight-med) 75%, transparent) !important;
+  --tree-card-border-hover: color-mix(in srgb, var(--rp-iris) 65%, transparent) !important;
+  --tree-card-border-focus: var(--rp-iris) !important;
+  --tree-card-background-current: color-mix(in srgb, var(--rp-iris) 14%, var(--rp-surface)) !important;
+  --tree-card-background-selected: color-mix(in srgb, var(--rp-iris) 16%, var(--rp-surface)) !important;
+  --tree-card-background-selected-current: color-mix(in srgb, var(--rp-iris) 22%, var(--rp-surface)) !important;
+  --tree-card-border-selected: color-mix(in srgb, var(--rp-iris) 45%, transparent) !important;
+  --tree-card-background-current-unfocused: var(--rp-overlay) !important;
+  --tree-card-background-selected-unfocused: var(--rp-overlay) !important;
+  --tree-card-background-selected-current-unfocused: var(--rp-overlay) !important;
+  --tree-card-background-selected-current-unfocused-hover: var(--rp-highlight-med) !important;
+  --tree-card-border-selected-unfocused: var(--rp-highlight-high) !important;
+
+  --list-container-border: transparent !important;
+  --list-container-background-hover: color-mix(in srgb, var(--rp-iris) 12%, transparent) !important;
+  --list-container-border-hover: transparent !important;
+  --list-container-background-selected: var(--rp-overlay) !important;
+  --list-container-border-selected: var(--rp-highlight-med) !important;
+  --list-container-background-selected-current: var(--rp-overlay) !important;
+  --list-container-border-selected-current: var(--rp-highlight-med) !important;
+  --list-container-background-selected-focused: color-mix(in srgb, var(--rp-iris) 14%, var(--rp-surface)) !important;
+  --list-container-border-selected-focused: color-mix(in srgb, var(--rp-iris) 45%, transparent) !important;
+  --list-container-background-selected-current-focused: color-mix(in srgb, var(--rp-iris) 18%, var(--rp-surface)) !important;
+  --list-container-border-selected-current-focused: var(--rp-iris) !important;
+
+  --listbox-selected-bg: var(--rp-overlay) !important;
+  --listbox-focused-selected-bg: var(--rp-iris) !important;
+  --listbox-selected-color: var(--rp-base) !important;
+  --listbox-focused-selected-color: var(--rp-base) !important;
+  --listbox-hover: color-mix(in srgb, var(--rp-iris) 12%, transparent) !important;
+
+  /* --- Message Header & Avatars --- */
+  --recipient-avatar-color: var(--rp-iris) !important;
+  --recipient-avatar-background-color: var(--rp-overlay) !important;
+
+  /* --- Calendar & Today Pane Tokens --- */
+  --viewColor: var(--rp-text) !important;
+  --viewBackground: var(--rp-base) !important;
+  --viewBorderColor: var(--rp-highlight-med) !important;
+  --viewCalendarHeaderBackground: var(--rp-surface) !important;
+  --viewHighlightBorderColor: var(--rp-iris) !important;
+  --viewTodayBackground: var(--rp-surface) !important;
+  --viewTodayLabelColor: var(--rp-base) !important;
+  --viewTodayLabelBackground: var(--rp-iris) !important;
+  --viewTodayDayLabelBackground: color-mix(in srgb, var(--rp-iris) 20%, transparent) !important;
+  --viewWeekendBackground: var(--rp-highlight-low) !important;
+  --viewMonthOtherBackground: var(--rp-highlight-low) !important;
+  --viewMonthWeekLabelBackground: var(--rp-overlay) !important;
+  --viewTimeBoxColor: var(--rp-subtle) !important;
+  --viewDayLabelSelectedBackground: var(--rp-iris) !important;
+  --viewDragboxBackground: var(--rp-iris) !important;
+  --viewDropshadowBackground: var(--rp-iris) !important;
+
+  /* --- Panels, Popups & Menus --- */
+  --panel-background-color: var(--rp-surface) !important;
+  --panel-text-color: var(--rp-text) !important;
+  --panel-border-color: var(--rp-highlight-med) !important;
+  --panel-border-radius: 12px !important;
+  --panel-separator-color: var(--rp-highlight-med) !important;
+  --arrowpanel-background: var(--rp-surface) !important;
+  --arrowpanel-color: var(--rp-text) !important;
+  --arrowpanel-border-color: var(--rp-highlight-med) !important;
+  --popup-background-color: var(--rp-surface) !important;
+  --popup-border-color: var(--rp-highlight-med) !important;
+  --popup-border-radius: 12px !important;
+
+  /* --- System Font & Thin Scrollbars (matches Firefox & Noctalia v5) --- */
+  scrollbar-color: var(--rp-highlight-high) transparent !important;
+  scrollbar-width: thin !important;
+  font-family: "Inter", sans-serif !important;
+}
+
+/* ==========================================================================
+ * Unified Chrome Frame & Titlebar (override GTK -moz-headerbar / ActiveCaption)
+ * ========================================================================== */
+#navigation-toolbox,
+:root:not([lwtheme]) #navigation-toolbox,
+:root[customtitlebar]:not([lwtheme]) #navigation-toolbox,
+:root:not([lwtheme]) #navigation-toolbox:-moz-window-inactive,
+:root[customtitlebar]:not([lwtheme]) #navigation-toolbox:-moz-window-inactive,
+#titlebar,
+#unifiedToolbarContainer,
+#unifiedToolbar,
+#toolbar-menubar,
+#tabs-toolbar {
+  background-color: var(--rp-base) !important;
+  background-image: none !important;
+  color: var(--rp-text) !important;
+  box-shadow: none !important;
+}
+
+unified-toolbar {
+  border-block-end: 1px solid var(--rp-highlight-med) !important;
+}
+
+/* Window control buttons */
+.titlebar-button > .toolbarbutton-icon {
+  background-color: transparent !important;
+  color: var(--rp-subtle) !important;
+  border-radius: 8px !important;
+  transition: background-color 120ms ease, color 120ms ease !important;
+}
+
+.titlebar-button:hover > .toolbarbutton-icon {
+  background-color: var(--rp-overlay) !important;
+  color: var(--rp-text) !important;
+}
+
+.titlebar-close:hover > .toolbarbutton-icon {
+  background-color: var(--rp-love) !important;
+  color: var(--rp-base) !important;
+}
+
+/* Global search bar inside Unified Toolbar */
+.search-bar,
+global-search-bar {
+  border-radius: 10px !important;
+}
+
+.search-bar {
+  background-color: var(--rp-surface) !important;
+  border: 1px solid var(--rp-highlight-med) !important;
+  border-radius: 10px !important;
+  transition: border-color 150ms ease, box-shadow 150ms ease !important;
+}
+
+.search-bar:hover {
+  border-color: var(--rp-highlight-high) !important;
+}
+
+.search-bar:focus-within {
+  border-color: var(--rp-iris) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rp-iris) 22%, transparent) !important;
+}
+
+/* ==========================================================================
+ * Spaces Toolbar (Vertical Left Navigation Rail)
+ * ========================================================================== */
+.spaces-toolbar:not([hidden]) {
+  background-color: var(--rp-base) !important;
+  background-image: none !important;
+  border-inline-end: 1px solid var(--rp-highlight-med) !important;
+}
+
+.spaces-toolbar-button {
+  border-radius: 8px !important;
+}
+
+.spaces-toolbar-button:hover:not(.current) {
+  background-color: var(--rp-overlay) !important;
+  color: var(--rp-text) !important;
+}
+
+.spaces-toolbar-button.current {
+  background-color: var(--rp-iris) !important;
+  color: var(--rp-base) !important;
+  box-shadow: 0 2px 8px light-dark(rgba(144, 122, 169, 0.25), rgba(0, 0, 0, 0.35)) !important;
+}
+
+/* ==========================================================================
+ * Tab Strip (when multiple tabs are open)
+ * ========================================================================== */
+.tabmail-tab {
+  border-radius: 8px 8px 0 0 !important;
+  color: var(--rp-subtle) !important;
+}
+
+.tabmail-tab[selected] {
+  color: var(--rp-text) !important;
+  box-shadow: none !important;
+}
+
+.tabmail-tab .tab-background {
+  border-radius: 8px 8px 0 0 !important;
+  transition: background-color 140ms ease !important;
+}
+
+.tabmail-tab .tab-background[selected] {
+  background-color: var(--rp-surface) !important;
+  border: 1px solid var(--rp-highlight-med) !important;
+  border-bottom: none !important;
+}
+
+.tabmail-tab:hover .tab-background:not([selected]) {
+  background-color: var(--rp-overlay) !important;
+}
+
+.tab-line[selected] {
+  background-color: var(--rp-iris) !important;
+}
+
+button.tab-close-button {
+  border-radius: 6px !important;
+}
+
+button.tab-close-button:hover {
+  background-color: color-mix(in srgb, var(--rp-love) 22%, transparent) !important;
+  color: var(--rp-love) !important;
+}
+
+/* ==========================================================================
+ * Folder Pane & Tree Polish
+ * ========================================================================== */
+#folderPane,
+#folderPaneHeaderBar {
+  background-color: var(--rp-base) !important;
+  color: var(--rp-text) !important;
+}
+
+#folderPaneHeaderBar {
+  border-block-end: 1px solid color-mix(in srgb, var(--rp-highlight-med) 60%, transparent) !important;
+}
+
+#folderTree .container {
+  border-radius: 8px !important;
+  margin-inline: 6px !important;
+  margin-block: 1px !important;
+}
+
+#folderTree li.new-messages > .container > .unread-count {
+  background-color: var(--rp-iris) !important;
+  color: var(--rp-base) !important;
+}
+
+#folderTree li.selected.current > .container {
+  position: relative !important;
+}
+
+#folderTree:focus-within li.selected.current > .container::before {
+  content: "" !important;
+  position: absolute !important;
+  inset-block: 5px !important;
+  inset-inline-start: 0 !important;
+  width: 3px !important;
+  border-radius: 0 3px 3px 0 !important;
+  background-color: var(--rp-iris) !important;
+}
+
+/* ==========================================================================
+ * Thread Pane, Cards View & Quick Filter Bar
+ * ========================================================================== */
+#threadPane,
+#threadPaneHeaderBar,
+#threadTree,
+.tree-view-scrollable-container {
+  background-color: var(--rp-base) !important;
+  color: var(--rp-text) !important;
+}
+
+#threadPaneHeaderBar {
+  background-color: var(--rp-base) !important;
+  border-block-end: 1px solid var(--rp-highlight-med) !important;
+}
+
+#quick-filter-bar {
+  background-color: var(--rp-surface) !important;
+  border-block-end: 1px solid var(--rp-highlight-med) !important;
+  color: var(--rp-text) !important;
+}
+
+#qfb-qs-textbox {
+  border-radius: 8px !important;
+}
+
+/* Cards View rounded elevated cards */
+#threadTree[rows="thread-card"] > tbody > .card-layout > td {
+  padding: 2px 6px !important;
+}
+
+#threadTree[rows="thread-card"] > tbody > .card-layout > td > .card-container {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+#threadTree[rows="thread-card"] .card-layout[data-properties~="unread"]:not(.selected, :hover, :focus, :focus-within) .card-container {
+  background-color: var(--rp-surface) !important;
+  border-color: var(--rp-highlight-med) !important;
+  box-shadow: 0 1px 3px light-dark(rgba(87, 82, 121, 0.06), rgba(0, 0, 0, 0.22)) !important;
+}
+
+#threadTree[rows="thread-card"] .card-layout .date {
+  color: var(--rp-subtle) !important;
+  opacity: 1 !important;
+}
+
+/* ==========================================================================
+ * Message Pane, Message Header & Splitters
+ * ========================================================================== */
+#messagePane,
+#messagepanebox,
+#msgHeaderView,
+#messageHeader,
+#attachmentBar {
+  background-color: var(--rp-surface) !important;
+  color: var(--rp-text) !important;
+}
+
+#msgHeaderView {
+  border-block-end: 1px solid var(--rp-highlight-med) !important;
+}
+
+.message-header-view-button {
+  border-radius: 8px !important;
+}
+
+.message-header-label {
+  color: var(--rp-subtle) !important;
+}
+
+hr[is="pane-splitter"],
+splitter {
+  border-color: var(--rp-highlight-med) !important;
+  transition: background-color 140ms ease, border-color 140ms ease !important;
+}
+
+hr[is="pane-splitter"]:hover,
+splitter:hover {
+  background-color: var(--rp-iris) !important;
+  border-color: var(--rp-iris) !important;
+}
+
+/* ==========================================================================
+ * Compose Window & Address Book
+ * ========================================================================== */
+#compose-toolbox,
+#MsgHeadersToolbar,
+#FormatToolbar,
+#composeContentBox,
+#attachmentBucket,
+#status-bar {
+  background-color: var(--rp-base) !important;
+  color: var(--rp-text) !important;
+  border-color: var(--rp-highlight-med) !important;
+}
+
+#MsgHeadersToolbar .address-container,
+#msgSubject,
+#msgIdentity {
+  background-color: var(--rp-surface) !important;
+  color: var(--rp-text) !important;
+  border-color: var(--rp-highlight-med) !important;
+  border-radius: 8px !important;
+}
+
+#MsgHeadersToolbar .address-container:focus-within,
+#msgSubject:focus {
+  border-color: var(--rp-iris) !important;
+}
+
+#status-bar {
+  border-block-start: 1px solid var(--rp-highlight-med) !important;
+  color: var(--rp-subtle) !important;
+}
+
+/* ==========================================================================
+ * Context Menus, Dropdowns & Arrow Panels (explicit Linux Menu/MenuText fix)
+ * ========================================================================== */
+:is(menupopup, panel) {
+  --panel-background-color: var(--rp-surface) !important;
+  --panel-text-color: var(--rp-text) !important;
+  --panel-border-color: var(--rp-highlight-med) !important;
+  --panel-border-radius: 10px !important;
+  --panel-separator-color: var(--rp-highlight-med) !important;
+  --menuitem-border-radius: 6px !important;
+}
+
+menupopup menu,
+menupopup menuitem {
+  color: var(--rp-text) !important;
+  border-radius: 6px !important;
+}
+
+menupopup menu:not([disabled])[_moz-menuactive="true"],
+menupopup menuitem:not([disabled])[_moz-menuactive="true"] {
+  background-color: var(--rp-overlay) !important;
+  color: var(--rp-text) !important;
+}
+
+menupopup menu[disabled],
+menupopup menuitem[disabled] {
+  color: var(--rp-muted) !important;
+}
+
+panel-list {
+  background-color: var(--rp-surface) !important;
+  color: var(--rp-text) !important;
+  border: 1px solid var(--rp-highlight-med) !important;
+  border-radius: 10px !important;
+}
