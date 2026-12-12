@@ -48,6 +48,21 @@ output "DVI-D-1" {
     position x=2560 y=111
 }
 
+// --- Named workspaces ---
+// DP-1: workspace 1 = Firefox ("browser"), workspace 2 = clean empty workspace focused at startup
+workspace "browser" {
+    open-on-output "DP-1"
+}
+
+// DVI-D-1: workspace 1 = Discord, workspace 2 = Spotify
+workspace "discord" {
+    open-on-output "DVI-D-1"
+}
+
+workspace "spotify" {
+    open-on-output "DVI-D-1"
+}
+
 // --- Cursor ---
 cursor {
     xcursor-theme "BreezeX-RosePine-Linux"
@@ -72,6 +87,16 @@ environment {
 // --- Startup ---
 spawn-at-startup "noctalia"
 spawn-at-startup "solaar" "--window=hide"
+
+// Land on a clean empty workspace 2 on DP-1 while Firefox starts in workspace 1 ("browser")
+spawn-sh-at-startup "niri msg action focus-workspace browser && niri msg action focus-workspace 2"
+spawn-at-startup "firefox"
+spawn-at-startup "discord-phoenix"
+spawn-at-startup "spotify"
+
+// Background tray apps (wait for Noctalia's StatusNotifierWatcher so tray icons & --start-minimized always work)
+spawn-sh-at-startup "for _ in $(seq 1 50); do busctl --user status org.kde.StatusNotifierWatcher >/dev/null 2>&1 && break; sleep 0.2; done; exec steam -silent"
+spawn-sh-at-startup "for _ in $(seq 1 50); do busctl --user status org.kde.StatusNotifierWatcher >/dev/null 2>&1 && break; sleep 0.2; done; exec protonvpn-app --start-minimized"
 
 prefer-no-csd
 
@@ -195,11 +220,24 @@ window-rule {
     shadow { off; }
 }
 
+// Steam client: open floating on whichever monitor/workspace is currently focused
+window-rule {
+    match app-id=r#"(?i)^steam$"#
+    exclude title=r#"^Steam Big Picture Mode$"#
+    open-floating true
+}
+
 // Steam notification toasts: keep bottom-right and never steal focus mid-game (official Niri fix)
 window-rule {
     match app-id=r#"^steam$"# title=r#"^notificationtoasts_\d+_desktop$"#
     default-floating-position x=10 y=10 relative-to="bottom-right"
     open-focused false
+}
+
+// Proton VPN: open floating on whichever monitor/workspace is currently focused
+window-rule {
+    match app-id=r#"^(proton\.vpn\.app\.gtk|\.?protonvpn-app(-wrapped)?)$"#
+    open-floating true
 }
 
 // OBS Studio minimum width fix under prefer-no-csd (official Niri recommendation)
@@ -228,10 +266,31 @@ window-rule {
     open-floating true
 }
 
-// Communication & music: open Discord (Phoenix / classic) and Spotify on secondary monitor (DVI-D-1)
+// Firefox: start on DP-1 workspace 1 ("browser") without pulling focus away from clean workspace 2
 window-rule {
-    match app-id=r#"(?i)^(spotify|discord(-phoenix|development)?|com\.discord\.(libdiscord|discord))$"#
-    open-on-output "DVI-D-1"
+    match app-id=r#"^firefox$"# at-startup=true
+    exclude title=r#"^(Picture-in-Picture|Incrustation vidéo)$"#
+    open-on-workspace "browser"
+    open-focused false
+}
+
+// Communication & music on secondary monitor (DVI-D-1), each maximized on its own workspace
+window-rule {
+    match app-id=r#"(?i)^(discord(-phoenix|development)?|com\.discord\.(libdiscord|discord))$"#
+    open-on-workspace "discord"
+    open-maximized true
+}
+
+window-rule {
+    match app-id=r#"(?i)^spotify$"#
+    open-on-workspace "spotify"
+    open-maximized true
+}
+
+// At startup, let Discord (ws 1) & Spotify (ws 2) open on DVI-D-1 without stealing focus from DP-1
+window-rule {
+    match app-id=r#"(?i)^(spotify|discord(-phoenix|development)?|com\.discord\.(libdiscord|discord))$"# at-startup=true
+    open-focused false
 }
 
 // --- Keybindings (AZERTY FR + vim navigation + Noctalia v5 IPC) ---
