@@ -8,8 +8,8 @@ let
     # Backport of https://github.com/NixOS/nixpkgs/pull/599792 (unfree; kept out of flake `packages` so `nix flake check` stays pure)
     discord-phoenix = final.callPackage ../pkgs/discord-phoenix { };
 
-    # Fix Faugus Launcher Discord RPC on native Discord clients ($XDG_RUNTIME_DIR/discord-ipc-*)
-    # and match Discord detectable apps by title when their executables list is empty.
+    # Match Discord detectable apps by title when their executables list is empty
+    # (native Discord IPC socket discovery is upstream since faugus-launcher 2.6.3).
     faugus-launcher = prev.faugus-launcher.overridePythonAttrs (old: {
       patches = (old.patches or [ ]) ++ [ ./faugus-discord-rpc.patch ];
     });

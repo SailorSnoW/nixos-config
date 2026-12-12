@@ -1,4 +1,6 @@
 {
+  config,
+  lib,
   outputs,
   ...
 }:
@@ -90,5 +92,17 @@ in
     };
   };
 
-  home.file."Pictures/fastfetch_logos/logo.jpg".source = outputs.lib.constants.assets.fastfetchLogo;
+  home = {
+    file."Pictures/fastfetch_logos/logo.jpg".source = outputs.lib.constants.assets.fastfetchLogo;
+
+    # Migrate legacy `xdg.configFile."fastfetch"` directory symlink to a real directory
+    # so `programs.fastfetch.settings` can link `fastfetch/config.jsonc` inside it cleanly.
+    activation.migrateFastfetchDirSymlink =
+      lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ]
+        ''
+          if [ -L "${config.xdg.configHome}/fastfetch" ]; then
+            run rm -f "${config.xdg.configHome}/fastfetch"
+          fi
+        '';
+  };
 }

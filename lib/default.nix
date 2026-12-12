@@ -61,7 +61,7 @@ let
       home-manager = {
         useUserPackages = true;
         useGlobalPkgs = true;
-        backupFileExtension = ".backn";
+        backupFileExtension = "backn";
         extraSpecialArgs = { inherit inputs outputs; };
         users.${username} = homeModule;
       };
