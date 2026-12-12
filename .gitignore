@@ -1,0 +1,10 @@
+# macOS metadata
+.DS_Store
+._*
+
+# Nix build results
+result
+result-*
+
+# direnv
+.direnv/

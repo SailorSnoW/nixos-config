@@ -7,12 +7,16 @@
     nixpkgs-ghidra.url = "github:nixos/nixpkgs/3ec636362e1816bc2f0888fa0fa2c69f1bc9e504";
 
     # Home Manager
-    home-manager.url = "github:nix-community/home-manager";
-    home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # nix-darwin (macOS)
-    nix-darwin.url = "github:nix-darwin/nix-darwin";
-    nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Lanzaboote (Secure Boot for NixOS)
     lanzaboote = {
@@ -34,75 +38,93 @@
     {
       self,
       nixpkgs,
-      home-manager,
-      nix-darwin,
-      lanzaboote,
       ...
     }@inputs:
     let
       inherit (self) outputs;
-      systems = [
-        "aarch64-darwin"
-        "x86_64-linux"
-      ];
-      forAllSystems = nixpkgs.lib.genAttrs systems;
+      flakeLib = import ./lib { inherit inputs outputs; };
+      inherit (flakeLib) forAllSystems mkDarwinSystem mkNixosSystem;
+
+      nixSource = nixpkgs.lib.fileset.toSource {
+        root = ./.;
+        fileset = nixpkgs.lib.fileset.fileFilter (file: file.hasExt "nix") ./.;
+      };
     in
     {
+      # Shared flake helpers and cross-system constants
+      lib = flakeLib;
+
       # Custom packages, accessible through 'nix build', 'nix shell', etc.
       packages = forAllSystems (system: import ./pkgs nixpkgs.legacyPackages.${system});
 
       # Formatter for 'nix fmt'
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
+      # Automated formatting and static analysis checks for 'nix flake check'
+      checks = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          formatting = pkgs.runCommand "check-nixfmt" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
+            nixfmt --check ${nixSource}
+            touch $out
+          '';
+
+          statix = pkgs.runCommand "check-statix" { nativeBuildInputs = [ pkgs.statix ]; } ''
+            statix check ${nixSource}
+            touch $out
+          '';
+
+          deadnix = pkgs.runCommand "check-deadnix" { nativeBuildInputs = [ pkgs.deadnix ]; } ''
+            deadnix --fail ${nixSource}
+            touch $out
+          '';
+        }
+      );
+
+      # Development shell for editing and checking this repository
+      devShells = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          default = pkgs.mkShellNoCC {
+            packages = with pkgs; [
+              nixfmt-tree
+              statix
+              deadnix
+              nixd
+            ];
+          };
+        }
+      );
+
       # Custom packages and modifications, exported as overlays
       overlays = import ./overlays { inherit inputs; };
 
-      # Reusable NixOS modules
+      # Reusable system and Home Manager modules
       nixosModules = import ./modules/nixos;
-
-      # Reusable Home Manager modules
+      darwinModules = import ./modules/darwin;
       homeModules = import ./modules/home-manager;
 
       # nix-darwin configuration entrypoints
       # Available through 'sudo darwin-rebuild switch --flake .#darwin'
       darwinConfigurations = {
-        darwin = nix-darwin.lib.darwinSystem {
-          specialArgs = { inherit inputs outputs; };
-          modules = [
-            ./hosts/darwin
-            home-manager.darwinModules.home-manager
-            {
-              home-manager = {
-                useUserPackages = true;
-                useGlobalPkgs = true;
-                backupFileExtension = ".backn";
-                extraSpecialArgs = { inherit inputs outputs; };
-                users.snow = import ./home-manager/darwin.nix;
-              };
-            }
-          ];
+        darwin = mkDarwinSystem {
+          hostname = "darwin";
+          system = "aarch64-darwin";
         };
       };
 
       # NixOS configuration entrypoints
       # Available through 'sudo nixos-rebuild switch --flake .#desktop'
       nixosConfigurations = {
-        desktop = nixpkgs.lib.nixosSystem {
-          specialArgs = { inherit inputs outputs; };
-          modules = [
-            ./hosts/desktop
-            lanzaboote.nixosModules.lanzaboote
-            home-manager.nixosModules.home-manager
-            {
-              home-manager = {
-                useUserPackages = true;
-                useGlobalPkgs = true;
-                backupFileExtension = ".backn";
-                extraSpecialArgs = { inherit inputs outputs; };
-                users.snow = import ./home-manager/nixos.nix;
-              };
-            }
-          ];
+        desktop = mkNixosSystem {
+          hostname = "desktop";
+          system = "x86_64-linux";
         };
       };
     };

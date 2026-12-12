@@ -11,17 +11,23 @@ sudo darwin-rebuild switch --flake .#darwin
 # Rebuild NixOS desktop system
 sudo nixos-rebuild switch --flake .#desktop
 
-# Check flake syntax and evaluate
+# Check flake syntax, formatting, statix, deadnix, and evaluate
 nix flake check
+
+# Evaluate all systems (including aarch64-darwin from Linux and vice versa)
+nix flake check --all-systems --no-build
 
 # Build macOS system closure without switching (dry run)
 nix build .#darwinConfigurations.darwin.system
 
-# Evaluate NixOS desktop system closure (works from macOS)
-nix eval .#nixosConfigurations.desktop.config.system.build.toplevel.drvPath
+# Build NixOS desktop system closure without switching
+nix build .#nixosConfigurations.desktop.config.system.build.toplevel
 
 # Format Nix files
 nix fmt
+
+# Enter dev shell (nixfmt-tree, statix, deadnix, nixd)
+nix develop
 
 # Update all flake inputs
 nix flake update
@@ -38,21 +44,24 @@ This is a multi-system Nix Flakes configuration managing both macOS (`aarch64-da
 
 ### Key Directories
 
-- `flake.nix` - Multi-system flake entry point defining `darwinConfigurations.darwin`, `nixosConfigurations.desktop`, `nixosModules`, `homeModules`, overlays, custom packages, and formatter (`nixfmt-tree`) for `aarch64-darwin` and `x86_64-linux`
-- `hosts/darwin/` - `nix-darwin` system configuration (Nix daemon/GC settings, macOS `system.defaults`, keyboard remapping, Touch ID sudo, SSH PQ KEX, fonts, Homebrew taps/brews/casks, and `masApps`)
-- `hosts/desktop/` - NixOS workstation configuration (`default.nix` + `hardware-configuration.nix`): Niri Wayland + Noctalia v5 + SDDM Wayland, NVIDIA open driver, Intel Z390, Btrfs + swapfile/zram, Lanzaboote Secure Boot toggle (`custom.secureBoot.enable`), and Windows dual-boot helper (`reboot-to-windows`)
-- `modules/nixos/` - Reusable NixOS modules:
-  - Phase 1 foundation: `core.nix`, `boot.nix`, `audio.nix`, `networking.nix`, `hardware/intel-z390.nix`, `hardware/nvidia.nix`, `desktop/niri.nix`
-  - Phase 2 stack: `peripherals.nix`, `gaming.nix`, `virtualisation.nix`, `dev.nix`, `remote.nix`
-- `home-manager/` - Split user configurations (`common.nix` shared base, `darwin.nix` macOS-specific packages/Keychain/targets, `nixos.nix` NixOS desktop overrides) and assets (`assets/fastfetch/`, `assets/avatar.jpg`, `assets/wallpapers/`)
-- `modules/home-manager/` - Reusable cross-platform Home Manager modules:
-  - Terminal/CLI tools: `zsh.nix`, `neovim/`, `btop.nix`, `yazi.nix`, `fastfetch.nix`
-  - GUI applications in `gui/`: `ghostty.nix` (Darwin/Linux keybindings & font sizes) and desktop packages (Ghidra + `ghidra-mcp` common, macOS-only apps guarded with `isDarwin`)
-  - Desktop (Linux): `rose-pine.nix` (`darkman` astronomical day/night sync for `btop`, GTK/dconf & Noctalia), `niri/` (Niri 26.04 KDL config + declarative Noctalia v5 shell)
-- `overlays/` - Nixpkgs overlays (`additions` for `pkgs/`, `modifications` pinning `ghidra` from `nixpkgs-ghidra`)
-- `pkgs/` - Custom packages (`ghidra-mcp`, `ghidra-mcp-bridge`, `tentrackule`)
-- `dotfiles/` - Raw config files linked via Home Manager (`fastfetch/`)
-
-### Neovim
-
-Neovim is configured using `mnw` (Minimal Neovim Wrapper) in `modules/home-manager/neovim/default.nix`, with Lua configuration and `lz.n` lazy-loaded plugin specs in `modules/home-manager/neovim/lua/`.
+- `flake.nix` — Multi-system flake entry point exporting `lib`, `packages`, `formatter` (`nixfmt-tree`), `checks` (`formatting`, `statix`, `deadnix`), `devShells`, `overlays` (`additions`, `modifications`, `default`), `nixosModules`, `darwinModules`, `homeModules`, `darwinConfigurations.darwin`, and `nixosConfigurations.desktop`
+- `lib/default.nix` — Shared host constructors (`mkNixosSystem`, `mkDarwinSystem`), `forAllSystems`, and centralized cross-system constants (`user`, `location`, `theme`, `ssh`, `assets`)
+- `assets/` — Shared static assets (`avatar.jpg`, `fastfetch/logo.jpg`, `wallpapers/anime-{dark.jpg,pastel.png}`)
+- `hosts/` — Thin host entry points (system + Home Manager profiles co-located per host):
+  - `hosts/darwin/` — `default.nix` (composes `darwinModules`) + `home.nix` (macOS CLI & GUI apps)
+  - `hosts/desktop/` — `default.nix` (composes `nixosModules`, Lanzaboote toggle, Tailscale-only SSH, swapfile, Windows archive mount), `hardware-configuration.nix`, and `home.nix` (desktop apps & SSH commit signing)
+- `modules/common/` — System modules shared identically by both NixOS and `nix-darwin`:
+  - `default.nix` (`custom.user` options, Zsh, base CLI packages), `nix.nix` (Nix settings, optimise/GC, nixpkgs `allowUnfree` & overlay), `fonts.nix` (shared font stack)
+- `modules/darwin/` — Reusable `nix-darwin` modules (`core.nix`, `defaults.nix`, `homebrew.nix`)
+- `modules/nixos/` — Reusable NixOS modules:
+  - System & foundation: `core.nix`, `boot.nix` (self-contained Lanzaboote + Plymouth silent boot), `storage.nix` (TRIM, Btrfs scrub, ZRAM), `audio.nix`, `networking.nix` (Cloudflare DoT)
+  - Hardware: `hardware/intel.nix`, `hardware/nvidia.nix` (open driver, VA-API, conditional Niri VRAM profile)
+  - Desktop & workloads: `desktop/sddm.nix` (Rosé Pine SDDM Wayland), `desktop/niri.nix`, `mail.nix` (Thunderbird + Proton Mail Bridge), `peripherals.nix`, `gaming.nix`, `virtualisation.nix`, `dev.nix`, `remote.nix`
+- `modules/home-manager/` — Cross-platform and Linux Home Manager modules:
+  - `common.nix` — Shared user baseline, common packages, and default cross-platform imports
+  - `cli/` — `zsh.nix` (Zsh, Starship, direnv, eza, zoxide), `git.nix` (Git, lazygit, gh), `ssh.nix`, `btop.nix`, `yazi.nix`, `fastfetch.nix` (declarative `programs.fastfetch.settings`)
+  - `editors/neovim/` — `mnw` (Minimal Neovim Wrapper) with `lz.n` lazy-loaded Lua plugin specs in `lua/`
+  - `apps/` — `ghostty.nix` (Darwin/Linux keybindings & font sizes), `firefox/` (policies, profile, Rosé Pine CSS), `reverse-engineering.nix` (Ghidra + `ghidra-mcp` + `ghidra-mcp-bridge`)
+  - `desktop/` — `gtk.nix` (dconf fonts/cursor & `.face` avatar), `rose-pine.nix` (`darkman` astronomical day/night sync), `niri/` (Niri KDL config + declarative Noctalia v5 shell)
+- `overlays/` — Nixpkgs overlays (`additions`, `modifications` pinning `ghidra`, backporting `discord-phoenix`, patching `faugus-launcher`, and composed `default`)
+- `pkgs/` — Custom packages (`ghidra-mcp`, `ghidra-mcp-bridge`, `tentrackule`, and unfree `discord-phoenix` backport)

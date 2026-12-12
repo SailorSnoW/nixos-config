@@ -1,18 +1,17 @@
-# Add your reusable NixOS modules to this directory, on their own file (https://nixos.wiki/wiki/Module).
 {
-  # Phase 1 - Core & Desktop foundation
-  core = import ./core.nix;
-  boot = import ./boot.nix;
-  audio = import ./audio.nix;
-  networking = import ./networking.nix;
-  hardware-intel-z390 = import ./hardware/intel-z390.nix;
-  hardware-nvidia = import ./hardware/nvidia.nix;
-  desktop-niri = import ./desktop/niri.nix;
-
-  # Phase 2 - Gaming, Peripherals, Dev/RE, Virtualisation, Remote
-  peripherals = import ./peripherals.nix;
-  gaming = import ./gaming.nix;
-  virtualisation = import ./virtualisation.nix;
-  dev = import ./dev.nix;
-  remote = import ./remote.nix;
+  core = ./core.nix;
+  boot = ./boot.nix;
+  audio = ./audio.nix;
+  networking = ./networking.nix;
+  storage = ./storage.nix;
+  peripherals = ./peripherals.nix;
+  gaming = ./gaming.nix;
+  virtualisation = ./virtualisation.nix;
+  dev = ./dev.nix;
+  remote = ./remote.nix;
+  mail = ./mail.nix;
+  hardware-intel = ./hardware/intel.nix;
+  hardware-nvidia = ./hardware/nvidia.nix;
+  desktop-niri = ./desktop/niri.nix;
+  desktop-sddm = ./desktop/sddm.nix;
 }

@@ -1,5 +1,7 @@
 {
+  config,
   inputs,
+  lib,
   pkgs,
   ...
 }:
@@ -117,61 +119,65 @@ let
   };
 in
 {
-  programs.steam = {
-    enable = true;
-    gamescopeSession.enable = true;
-    remotePlay.openFirewall = true;
-    localNetworkGameTransfers.openFirewall = true;
-    extraCompatPackages = [ pkgs.proton-ge-bin ];
-  };
+  programs = {
+    steam = {
+      enable = true;
+      gamescopeSession.enable = true;
+      remotePlay.openFirewall = true;
+      localNetworkGameTransfers.openFirewall = true;
+      extraCompatPackages = [ pkgs.proton-ge-bin ];
+    };
 
-  programs.gamemode = {
-    enable = true;
-    enableRenice = true;
-    settings = {
-      general = {
-        renice = 10;
-        ioprio = 0;
-        inhibit_screensaver = 1;
+    gamemode = {
+      enable = true;
+      enableRenice = true;
+      settings = {
+        general = {
+          renice = 10;
+          ioprio = 0;
+          inhibit_screensaver = 1;
+        };
+        custom = {
+          start = "${lib.getExe gamingMode} gamemode-start";
+          end = "${lib.getExe gamingMode} gamemode-end";
+        };
       };
-      custom = {
-        start = "${gamingMode}/bin/gaming-mode gamemode-start";
-        end = "${gamingMode}/bin/gaming-mode gamemode-end";
-      };
+    };
+
+    gamescope.enable = true;
+
+    obs-studio = {
+      enable = true;
+      plugins = [ pkgs.obs-studio-plugins.obs-vkcapture ];
     };
   };
 
   # Required by GameMode's polkit rules (cpugovctl / procsys-helper without password prompts)
-  users.users.snow.extraGroups = [ "gamemode" ];
+  users.users.${config.custom.user.name}.extraGroups = [ "gamemode" ];
 
-  programs.gamescope.enable = true;
+  environment = {
+    # Prevent NVIDIA shader disk cache eviction & recompilation stutters across games
+    sessionVariables = {
+      __GL_SHADER_DISK_CACHE = "1";
+      __GL_SHADER_DISK_CACHE_SIZE = "10737418240";
+      __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1";
+    };
 
-  programs.obs-studio = {
-    enable = true;
-    plugins = [ pkgs.obs-studio-plugins.obs-vkcapture ];
+    systemPackages = with pkgs; [
+      gamingMode
+      mangohud
+      protonplus
+      faugus-launcher
+      umu-launcher
+      protontricks
+      winetricks
+      osu-lazer-bin
+      cemu
+      dolphin-emu
+      eden
+      obs-studio-plugins.obs-vkcapture
+      vlc
+      stremio-linux-shell
+    ];
   };
-
-  # Prevent NVIDIA shader disk cache eviction & recompilation stutters across games
-  environment.sessionVariables = {
-    __GL_SHADER_DISK_CACHE = "1";
-    __GL_SHADER_DISK_CACHE_SIZE = "10737418240";
-    __GL_SHADER_DISK_CACHE_SKIP_CLEANUP = "1";
-  };
-
-  environment.systemPackages = with pkgs; [
-    gamingMode
-    mangohud
-    protonplus
-    faugus-launcher
-    umu-launcher
-    protontricks
-    winetricks
-    osu-lazer-bin
-    cemu
-    dolphin-emu
-    eden
-    obs-studio-plugins.obs-vkcapture
-    vlc
-    stremio-linux-shell
-  ];
 }

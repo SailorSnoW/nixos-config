@@ -1,17 +1,24 @@
-# Add your reusable home-manager modules to this directory, on their own file (https://nixos.wiki/wiki/Module).
-# These should be stuff you would like to share with others, not your personal configurations.
 {
-  fastfetch = import ./fastfetch.nix;
-  neovim = import ./neovim;
-  yazi = import ./yazi.nix;
-  zsh = import ./zsh.nix;
-  btop = import ./btop.nix;
+  common = ./common.nix;
 
-  # GUI applications
-  gui = import ./gui;
-  firefox = import ./firefox;
+  # CLI & shell
+  btop = ./cli/btop.nix;
+  fastfetch = ./cli/fastfetch.nix;
+  git = ./cli/git.nix;
+  ssh = ./cli/ssh.nix;
+  yazi = ./cli/yazi.nix;
+  zsh = ./cli/zsh.nix;
 
-  # Desktop environments & theming (Linux)
-  rose-pine = import ./rose-pine.nix;
-  niri = import ./niri;
+  # Editors
+  neovim = ./editors/neovim;
+
+  # Applications
+  firefox = ./apps/firefox;
+  ghostty = ./apps/ghostty.nix;
+  reverse-engineering = ./apps/reverse-engineering.nix;
+
+  # Linux desktop & theming
+  gtk = ./desktop/gtk.nix;
+  niri = ./desktop/niri;
+  rose-pine = ./desktop/rose-pine.nix;
 }

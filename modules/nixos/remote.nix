@@ -13,15 +13,13 @@
     allowedUDPPorts = [ config.services.tailscale.port ];
   };
 
-  # Wireshark packet capture (non-root for `snow`)
+  # Wireshark packet capture (non-root for primary user)
   programs.wireshark = {
     enable = true;
     package = pkgs.wireshark;
   };
 
-  users.users.snow.extraGroups = [
-    "wireshark"
-  ];
+  users.users.${config.custom.user.name}.extraGroups = [ "wireshark" ];
 
   environment.systemPackages = with pkgs; [
     proton-vpn

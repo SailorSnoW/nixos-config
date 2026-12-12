@@ -1,18 +1,22 @@
 {
-  virtualisation.docker.enable = true;
+  config,
+  ...
+}:
+{
+  virtualisation = {
+    docker.enable = true;
 
-  virtualisation.libvirtd = {
-    enable = true;
-    qemu = {
-      swtpm.enable = true;
+    libvirtd = {
+      enable = true;
+      qemu.swtpm.enable = true;
     };
-  };
 
-  virtualisation.spiceUSBRedirection.enable = true;
+    spiceUSBRedirection.enable = true;
+  };
 
   programs.virt-manager.enable = true;
 
-  users.users.snow.extraGroups = [
+  users.users.${config.custom.user.name}.extraGroups = [
     "docker"
     "libvirtd"
   ];

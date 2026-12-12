@@ -2,31 +2,49 @@
   config,
   inputs,
   lib,
+  outputs,
   pkgs,
   ...
 }:
 let
-  wallpapersDir = "${config.home.homeDirectory}/Pictures/Wallpapers";
-  animeDir = "${wallpapersDir}/anime";
-  animeLightWallpaper = ../../../home-manager/assets/wallpapers/anime-pastel.png;
-  animeDarkWallpaper = ../../../home-manager/assets/wallpapers/anime-dark.jpg;
+  inherit (outputs.lib) constants;
+  inherit (constants.theme) wallpapers;
+
+  # Sync Noctalia theme mode and matching anime wallpaper with darkman right after startup
+  syncNoctaliaTheme = pkgs.writeShellApplication {
+    name = "noctalia-sync-theme";
+    runtimeInputs = [
+      pkgs.darkman
+      config.programs.noctalia.package
+    ];
+    text = ''
+      mode=$(darkman get 2>/dev/null) || exit 0
+      noctalia msg theme-mode-set "$mode"
+      if [ "$mode" = "light" ]; then
+        noctalia msg wallpaper-set "$HOME/${wallpapers.lightRel}"
+      else
+        noctalia msg wallpaper-set "$HOME/${wallpapers.darkRel}"
+      fi
+    '';
+  };
 in
 {
   imports = [
     inputs.noctalia.homeModules.default
   ];
 
-  # Declarative day (light) and night (dark) anime wallpapers
-  home.file = {
-    "Pictures/Wallpapers/anime/light/anime-pastel.png".source = animeLightWallpaper;
-    "Pictures/Wallpapers/anime/dark/anime-dark.jpg".source = animeDarkWallpaper;
-  };
+  home = {
+    # Declarative day (light) and night (dark) anime wallpapers
+    file = {
+      ${wallpapers.lightRel}.source = constants.assets.wallpapers.light;
+      ${wallpapers.darkRel}.source = constants.assets.wallpapers.dark;
+    };
 
-  # Ensure anime wallpaper & screenshots folders exist (ready for any additional wallpapers)
-  home.activation.initAnimeWallpaperDirs = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    mkdir -p "${animeDir}/dark" "${animeDir}/light" "${config.home.homeDirectory}/Pictures/Screenshots"
-    rm -f "${animeDir}/dark/default-fallback.jpg" "${animeDir}/dark/default-fallback.png" "${animeDir}/light/default-fallback.png"
-  '';
+    # Ensure screenshots directory exists
+    activation.initDesktopDirs = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      mkdir -p "${config.home.homeDirectory}/Pictures/Screenshots"
+    '';
+  };
 
   programs.noctalia = {
     enable = true;
@@ -118,9 +136,9 @@ in
 
       location = {
         auto_locate = false;
-        address = "Paris, France";
-        latitude = 48.86;
-        longitude = 2.35;
+        inherit (constants.location) address;
+        latitude = constants.location.lat;
+        longitude = constants.location.lng;
       };
 
       weather = {
@@ -139,7 +157,7 @@ in
 
         templates = {
           enable_builtin_templates = true;
-          # Option A: Noctalia + Niri focus-ring/tabs + GTK3/GTK4 follow anime wallpaper Material 3;
+          # Noctalia + Niri focus-ring/tabs + GTK3/GTK4 follow anime wallpaper Material 3;
           # Ghostty / Neovim / btop stay on Rosé Pine (coherent with macOS).
           builtin_ids = [
             "niri"
@@ -161,7 +179,7 @@ in
         directory = "~/Pictures/Wallpapers/anime";
         directory_dark = "~/Pictures/Wallpapers/anime/dark";
         directory_light = "~/Pictures/Wallpapers/anime/light";
-        default.path = "~/Pictures/Wallpapers/anime/dark/anime-dark.jpg";
+        default.path = "~/${wallpapers.darkRel}";
       };
 
       bar.default = {
@@ -265,12 +283,7 @@ in
         };
       };
 
-      hooks = {
-        # Sync Noctalia theme mode and matching anime wallpaper with darkman right after startup
-        started = [
-          ''sh -c 'mode=$(darkman get 2>/dev/null) || exit 0; noctalia msg theme-mode-set "$mode"; if [ "$mode" = "light" ]; then noctalia msg wallpaper-set "$HOME/Pictures/Wallpapers/anime/light/anime-pastel.png"; else noctalia msg wallpaper-set "$HOME/Pictures/Wallpapers/anime/dark/anime-dark.jpg"; fi' ''
-        ];
-      };
+      hooks.started = [ (lib.getExe syncNoctaliaTheme) ];
     };
   };
 }

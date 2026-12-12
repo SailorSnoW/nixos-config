@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   ...
 }:
@@ -7,6 +8,10 @@ let
   cfg = config.custom.secureBoot;
 in
 {
+  imports = [
+    inputs.lanzaboote.nixosModules.lanzaboote
+  ];
+
   options.custom.secureBoot.enable = lib.mkEnableOption "Lanzaboote UEFI Secure Boot";
 
   config = lib.mkMerge [
@@ -33,7 +38,7 @@ in
       };
     }
 
-    # Phase 1a: standard systemd-boot (before enrolling Secure Boot keys)
+    # Standard systemd-boot (before enrolling Secure Boot keys)
     (lib.mkIf (!cfg.enable) {
       boot.loader.systemd-boot = {
         enable = true;
@@ -42,13 +47,15 @@ in
       };
     })
 
-    # Phase 1b: Lanzaboote (after `sudo sbctl create-keys` and `sudo sbctl enroll-keys --microsoft`)
+    # Lanzaboote (after `sudo sbctl create-keys` and `sudo sbctl enroll-keys --microsoft`)
     (lib.mkIf cfg.enable {
-      boot.loader.systemd-boot.enable = lib.mkForce false;
-      boot.lanzaboote = {
-        enable = true;
-        pkiBundle = "/var/lib/sbctl";
-        configurationLimit = 10;
+      boot = {
+        loader.systemd-boot.enable = lib.mkForce false;
+        lanzaboote = {
+          enable = true;
+          pkiBundle = "/var/lib/sbctl";
+          configurationLimit = 10;
+        };
       };
     })
   ];

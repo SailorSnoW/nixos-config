@@ -1,5 +1,5 @@
 {
-  lib,
+  config,
   outputs,
   ...
 }:
@@ -7,16 +7,21 @@
   imports = [
     ./hardware-configuration.nix
 
-    # Phase 1: Core foundation + Niri + NVIDIA + Lanzaboote
+    # Foundation
     outputs.nixosModules.core
     outputs.nixosModules.boot
-    outputs.nixosModules.hardware-intel-z390
-    outputs.nixosModules.hardware-nvidia
-    outputs.nixosModules.desktop-niri
+    outputs.nixosModules.storage
     outputs.nixosModules.audio
     outputs.nixosModules.networking
 
-    # Phase 2: Gaming, Peripherals, Dev/RE, Virtualisation, Remote
+    # Hardware
+    outputs.nixosModules.hardware-intel
+    outputs.nixosModules.hardware-nvidia
+
+    # Desktop & applications
+    outputs.nixosModules.desktop-sddm
+    outputs.nixosModules.desktop-niri
+    outputs.nixosModules.mail
     outputs.nixosModules.peripherals
     outputs.nixosModules.gaming
     outputs.nixosModules.virtualisation
@@ -24,10 +29,8 @@
     outputs.nixosModules.remote
   ];
 
-  nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   networking.hostName = "desktop";
 
-  # Phase 1b: Lanzaboote Secure Boot enabled
   custom.secureBoot.enable = true;
 
   # Hardened SSH server (key-only auth, reachable only via Tailscale `tailscale0`)
@@ -41,7 +44,7 @@
     };
   };
 
-  users.users.snow.openssh.authorizedKeys.keys = [
+  users.users.${config.custom.user.name}.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIACSnmC8Fw+zwhuRzilAaQm0qXuQ0t78GoawL3JzU2mo snow@MacBook-Pro-de-Lois.local"
   ];
 
