@@ -11,7 +11,26 @@ in
 
   config = lib.mkMerge [
     {
-      boot.loader.efi.canTouchEfiVariables = true;
+      boot = {
+        loader.efi.canTouchEfiVariables = true;
+
+        # Graphical boot splash (UEFI BGRT vendor logo + spinner + NixOS watermark)
+        # Press Esc during boot to toggle verbose logs; `boot.plymouth.enable` appends `splash`.
+        plymouth = {
+          enable = true;
+          theme = "bgrt";
+        };
+
+        # Silent boot: restrict console messages to errors while surfacing failing units automatically
+        consoleLogLevel = 3;
+        kernelParams = [
+          "quiet"
+          "rd.systemd.show_status=auto"
+          "udev.log_level=3"
+          "rd.udev.log_level=3"
+          "vt.global_cursor_default=0"
+        ];
+      };
     }
 
     # Phase 1a: standard systemd-boot (before enrolling Secure Boot keys)
