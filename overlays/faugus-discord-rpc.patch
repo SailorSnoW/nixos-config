@@ -1,0 +1,55 @@
+--- a/faugus/runner.py
++++ b/faugus/runner.py
+@@ -92,6 +92,7 @@
+ DISCORD_DETECTABLE_URL = "https://discord.com/api/v10/applications/detectable"
+ DISCORD_DETECTABLE_CACHE = os.path.join(FAUGUS_LAUNCHER_SHARE_DIR, "discord-detectable.json")
+ DISCORD_IPC_DIRS = (
++    "",
+     "app/com.discordapp.Discord",
+     "app/com.discordapp.DiscordCanary",
+     "app/dev.vencord.Vesktop",
+@@ -134,7 +135,9 @@
+     try:
+         if time.time() - os.path.getmtime(DISCORD_DETECTABLE_CACHE) < 7 * 86400:
+             with open(DISCORD_DETECTABLE_CACHE, encoding="utf-8") as f:
+-                return json.load(f)
++                cached = json.load(f)
++            if "__titles__/" in cached:
++                return cached
+     except (OSError, ValueError):
+         pass
+     try:
+@@ -149,7 +152,15 @@
+         except (OSError, ValueError):
+             return {}
+     index = {}
++    titles = {}
++    title_scores = {}
+     for app in apps:
++        for is_primary, candidate in [(True, app.get("name", ""))] + [(False, alias) for alias in app.get("aliases", [])]:
++            norm = re.sub(r"[^a-z0-9]", "", candidate.lower())
++            score = (is_primary, bool(app.get("icon_hash")), bool(app.get("executables")))
++            if norm and score > title_scores.get(norm, (-1, -1, -1)):
++                titles[norm] = app["id"]
++                title_scores[norm] = score
+         for exe in app.get("executables", []):
+             if exe.get("os") not in ("win32", "linux"):
+                 continue
+@@ -157,6 +168,7 @@
+             index.setdefault(name.rsplit("/", 1)[-1], []).append(
+                 [name, app["id"], app["name"], bool(exe.get("is_launcher"))]
+             )
++    index["__titles__/"] = titles
+     try:
+         with open(DISCORD_DETECTABLE_CACHE, "w", encoding="utf-8") as f:
+             json.dump(index, f)
+@@ -754,6 +766,9 @@
+                 matches.append((name != title, app_id))
+         if matches:
+             return min(matches)[1], {}
++        title_id = title and index.get("__titles__/", {}).get(title)
++        if title_id:
++            return title_id, {}
+         if any(gameid != self.gameid for gameid in load_json_file(RUNNING_GAMES, {})):
+             return None
+         activity = {"details": self.title, "status_display_type": 2}
