@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imap-draft-mcp"
+version = "0.1.0"
+description = "Read-only + draft-only IMAP MCP server (Proton Mail Bridge & multi-alias support)"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.0,<3.0",
+]
+
+[project.scripts]
+imap-draft-mcp = "imap_draft_mcp.server:main"
+
+[tool.setuptools.packages.find]
+include = ["imap_draft_mcp*"]

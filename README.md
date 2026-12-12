@@ -87,7 +87,7 @@ This repository contains my personal multi-system Nix Flakes configuration for:
   - `apps/`: `ghostty`, `firefox`, `thunderbird`, `reverse-engineering` (Ghidra + MCP)
   - `desktop/`: `gtk`, `rose-pine` (`darkman` day/night sync), `niri` (Niri KDL + Noctalia v5)
 - `overlays/`: Nixpkgs overlays (`additions`, `modifications`, composed `default`)
-- `pkgs/`: Custom packages (`ghidra-mcp`, `ghidra-mcp-bridge`, `tentrackule`, `discord-phoenix`)
+- `pkgs/`: Custom packages (`ghidra-mcp`, `ghidra-mcp-bridge`, `imap-draft-mcp`, `tentrackule`, `discord-phoenix`)
 
 ---
 

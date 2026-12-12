@@ -26,10 +26,11 @@
       lazydocker
       uv
 
-      # AI CLIs
+      # AI CLIs & MCP servers
       claude-code
       antigravity-cli
       mistral-vibe
+      imap-draft-mcp
     ];
 
     sessionVariables = {
