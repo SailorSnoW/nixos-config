@@ -61,6 +61,7 @@ _RE_PREFIX_RE = re.compile(r"^\s*re\s*:", re.IGNORECASE)
 MAX_TOTAL_ATTACHMENT_BYTES = 25 * 1024 * 1024
 MAX_DOWNLOAD_ATTACHMENT_BYTES = 50 * 1024 * 1024
 DOWNLOAD_DIR_ENV_VAR = "IMAP_DRAFT_MCP_DOWNLOAD_DIR"
+ALLOWED_ATTACHMENT_DIRS_ENV_VAR = "IMAP_DRAFT_MCP_ALLOWED_ATTACHMENT_DIRS"
 
 
 class ImapClientError(RuntimeError):
@@ -439,20 +440,9 @@ def resolve_default_download_dir() -> Path:
     if env_dir and env_dir.strip():
         return Path(env_dir.strip()).expanduser()
 
-    user_dirs = Path("~/.config/user-dirs.dirs").expanduser()
-    if user_dirs.is_file():
-        try:
-            for line in user_dirs.read_text(encoding="utf-8", errors="replace").splitlines():
-                line = line.strip()
-                if not line.startswith("XDG_DOWNLOAD_DIR="):
-                    continue
-                raw_val = line.split("=", 1)[1].strip().strip('"').strip("'")
-                raw_val = raw_val.replace("$HOME", str(Path.home()))
-                candidate = Path(raw_val).expanduser()
-                if candidate.is_dir():
-                    return candidate / "mail-attachments"
-        except OSError:
-            pass
+    user_dirs = _read_xdg_user_dirs()
+    if "XDG_DOWNLOAD_DIR" in user_dirs and user_dirs["XDG_DOWNLOAD_DIR"].is_dir():
+        return user_dirs["XDG_DOWNLOAD_DIR"] / "mail-attachments"
 
     for dirname in ("Téléchargements", "Downloads"):
         candidate = Path.home() / dirname
@@ -460,6 +450,87 @@ def resolve_default_download_dir() -> Path:
             return candidate / "mail-attachments"
 
     return Path("~/.cache/imap-draft-mcp/attachments").expanduser()
+
+
+def _read_xdg_user_dirs() -> dict[str, Path]:
+    """Parse XDG user directory entries from ~/.config/user-dirs.dirs if available."""
+    result: dict[str, Path] = {}
+    user_dirs = Path("~/.config/user-dirs.dirs").expanduser()
+    if not user_dirs.is_file():
+        return result
+    try:
+        for line in user_dirs.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, raw_val = line.split("=", 1)
+            key = key.strip()
+            val = raw_val.strip().strip('"').strip("'").replace("$HOME", str(Path.home()))
+            if val:
+                result[key] = Path(val).expanduser()
+    except OSError:
+        pass
+    return result
+
+
+def resolve_allowed_attachment_dirs(
+    configured_dirs: tuple[Path, ...] | None = None,
+) -> tuple[Path, ...]:
+    """Return resolved directories allowed for attachment reads (drafts) and writes (downloads)."""
+    candidates: list[Path] = []
+    auto_discovered = False
+    if configured_dirs is not None:
+        candidates.extend(configured_dirs)
+    else:
+        env_raw = os.environ.get(ALLOWED_ATTACHMENT_DIRS_ENV_VAR, "").strip()
+        if env_raw:
+            candidates.extend(
+                Path(part.strip()).expanduser()
+                for part in env_raw.split(os.pathsep)
+                if part.strip()
+            )
+        else:
+            auto_discovered = True
+            xdg = _read_xdg_user_dirs()
+            for key in ("XDG_DOCUMENTS_DIR", "XDG_DOWNLOAD_DIR"):
+                if key in xdg:
+                    candidates.append(xdg[key])
+            for dirname in ("Documents", "Téléchargements", "Downloads"):
+                candidates.append(Path.home() / dirname)
+            candidates.append(resolve_default_download_dir())
+
+    home_resolved = Path.home().resolve()
+    root_resolved = Path("/").resolve()
+    resolved: list[Path] = []
+    seen: set[Path] = set()
+    for path in candidates:
+        norm = path.expanduser().resolve()
+        # Never silently allow all of $HOME or / via malformed/reset XDG user-dirs entries.
+        if auto_discovered and norm in (home_resolved, root_resolved):
+            continue
+        if norm not in seen:
+            seen.add(norm)
+            resolved.append(norm)
+    return tuple(resolved)
+
+
+def _assert_path_in_allowed_dirs(
+    resolved_path: Path,
+    allowed_dirs: tuple[Path, ...],
+    *,
+    action: str,
+) -> None:
+    """Ensure resolved_path (after symlink resolution) lies inside an allowlisted directory."""
+    if not allowed_dirs:
+        raise ImapClientError(f"No allowed attachment directories configured for {action}")
+    for allowed in allowed_dirs:
+        if resolved_path == allowed or resolved_path.is_relative_to(allowed):
+            return
+    allowed_str = ", ".join(str(d) for d in allowed_dirs)
+    raise ImapClientError(
+        f"Blocked {action} outside allowed attachment directories: {resolved_path}. "
+        f"Allowed directories: {allowed_str}"
+    )
 
 
 def _unique_destination(target_dir: Path, safe_name: str, *, overwrite: bool) -> Path:
@@ -655,22 +726,31 @@ def _attach_files(
     attachment_paths: list[str] | None,
     *,
     max_total_bytes: int = MAX_TOTAL_ATTACHMENT_BYTES,
+    allowed_attachment_dirs: tuple[Path, ...] | None = None,
 ) -> list[AttachmentMeta]:
     """Validate and attach local files onto an EmailMessage."""
     if not attachment_paths:
         return []
 
+    allowed_dirs = resolve_allowed_attachment_dirs(allowed_attachment_dirs)
     resolved: list[tuple[Path, int]] = []
     total_size = 0
 
     for raw_path in attachment_paths:
         if not isinstance(raw_path, str) or not raw_path.strip():
             raise ImapClientError("Attachment path must be a non-empty string")
-        path = Path(raw_path.strip()).expanduser()
+        raw = Path(raw_path.strip()).expanduser()
+        # Enforce allowlist before strict resolution/stat to avoid probing file existence outside it.
+        _assert_path_in_allowed_dirs(
+            raw.resolve(strict=False), allowed_dirs, action="attachment read"
+        )
         try:
+            path = raw.resolve(strict=True)
             st = path.stat()
         except OSError as exc:
-            raise ImapClientError(f"Attachment not accessible: {path} ({exc})") from exc
+            raise ImapClientError(f"Attachment not accessible: {raw} ({exc})") from exc
+
+        _assert_path_in_allowed_dirs(path, allowed_dirs, action="attachment read")
 
         if not stat.S_ISREG(st.st_mode):
             raise ImapClientError(f"Attachment must be a regular file: {path}")
@@ -721,6 +801,7 @@ def build_draft_message(
     from_address: str | None = None,
     cc: list[str] | None = None,
     attachments: list[str] | None = None,
+    allowed_attachment_dirs: tuple[Path, ...] | None = None,
     in_reply_to: str | None = None,
     references: str | None = None,
 ) -> EmailMessage:
@@ -761,7 +842,7 @@ def build_draft_message(
         msg["References"] = _sanitize_header_value(references, "References")
 
     msg.set_content(body, subtype="plain", charset="utf-8")
-    _attach_files(msg, attachments)
+    _attach_files(msg, attachments, allowed_attachment_dirs=allowed_attachment_dirs)
     return msg
 
 
@@ -775,6 +856,7 @@ def build_reply_draft_message(
     include_quote: bool = True,
     extra_cc: list[str] | None = None,
     attachments: list[str] | None = None,
+    allowed_attachment_dirs: tuple[Path, ...] | None = None,
 ) -> EmailMessage:
     """Construct a threaded reply draft from an original MessageDetail."""
     identity = select_reply_identity(account, original, explicit_from=from_address)
@@ -838,6 +920,7 @@ def build_reply_draft_message(
         body=full_body,
         from_address=identity.address,
         attachments=attachments,
+        allowed_attachment_dirs=allowed_attachment_dirs,
         in_reply_to=orig_msg_id,
         references=references_header,
     )
@@ -846,8 +929,14 @@ def build_reply_draft_message(
 class ImapDraftClient:
     """Short-lived IMAP client supporting only read operations and draft creation."""
 
-    def __init__(self, account: AccountConfig) -> None:
+    def __init__(
+        self,
+        account: AccountConfig,
+        *,
+        allowed_attachment_dirs: tuple[Path, ...] | None = None,
+    ) -> None:
         self.account = account
+        self.allowed_attachment_dirs = allowed_attachment_dirs
 
     @contextmanager
     def _connect(self) -> Iterator[imaplib.IMAP4]:
@@ -1309,10 +1398,15 @@ class ImapDraftClient:
             if output_dir and output_dir.strip()
             else resolve_default_download_dir()
         )
-        target_dir.mkdir(parents=True, exist_ok=True)
+        allowed_dirs = resolve_allowed_attachment_dirs(self.allowed_attachment_dirs)
+        resolved_target = target_dir.resolve()
+        _assert_path_in_allowed_dirs(
+            resolved_target, allowed_dirs, action="attachment download"
+        )
+        resolved_target.mkdir(parents=True, exist_ok=True)
 
         safe_name = sanitize_attachment_filename(meta.filename, fallback_index=selected_idx)
-        dest = _unique_destination(target_dir, safe_name, overwrite=overwrite)
+        dest = _unique_destination(resolved_target, safe_name, overwrite=overwrite)
         dest.write_bytes(payload)
         os.chmod(dest, stat.S_IRUSR | stat.S_IWUSR)
 
@@ -1389,6 +1483,7 @@ class ImapDraftClient:
             from_address=from_address,
             cc=cc,
             attachments=attachments,
+            allowed_attachment_dirs=self.allowed_attachment_dirs,
         )
         with self._connect() as conn:
             return self._append_draft_on(conn, msg)
@@ -1418,5 +1513,6 @@ class ImapDraftClient:
                 include_quote=include_quote,
                 extra_cc=cc,
                 attachments=attachments,
+                allowed_attachment_dirs=self.allowed_attachment_dirs,
             )
             return self._append_draft_on(conn, msg)

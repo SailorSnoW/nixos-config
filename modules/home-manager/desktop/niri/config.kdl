@@ -93,6 +93,7 @@ environment {
 // --- Startup ---
 spawn-at-startup "noctalia"
 spawn-at-startup "solaar" "--window=hide"
+spawn-at-startup "usbguard-notifier"
 
 // Land on a clean empty workspace 2 on DP-1 while Firefox starts in workspace 1 ("browser")
 spawn-sh-at-startup "niri msg action focus-workspace browser && niri msg action focus-workspace 2"

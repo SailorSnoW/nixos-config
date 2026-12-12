@@ -69,7 +69,7 @@ in
         avatar_path = "~/.face";
         circular_avatar = true;
         clipboard_enabled = true;
-        clipboard_keep_from_closed_apps = true;
+        clipboard_keep_from_closed_apps = false;
         settings_window_translucent = true;
         # Native Niri Overview integration: start typing in Overview to search/launch apps
         niri_overview_type_to_launch_enabled = true;
@@ -271,12 +271,12 @@ in
         behavior = {
           lock = {
             enabled = true;
-            timeout = 600.0;
+            timeout = 300.0;
             action = "lock";
           };
           screen_off = {
             enabled = true;
-            timeout = 900.0;
+            timeout = 600.0;
             locked_timeout = 60.0;
             action = "screen_off";
           };

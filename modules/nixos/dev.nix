@@ -3,9 +3,9 @@
   ...
 }:
 {
-  # Run dynamically linked non-Nix binaries (Python wheels, RE targets, etc.)
-  programs.nix-ld.enable = true;
-
+  # Keep `programs.nix-ld` disabled globally so generic dynamically-linked Linux ELF
+  # binaries/malware cannot run directly on the host (use `nix develop`, `steam-run`,
+  # Podman, or an isolated VM for non-Nix/RE targets).
   environment.systemPackages = with pkgs; [
     # C/C++ & build toolchains
     gcc

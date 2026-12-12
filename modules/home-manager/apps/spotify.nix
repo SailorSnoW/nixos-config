@@ -1,10 +1,26 @@
 {
+  config,
   inputs,
+  outputs,
   pkgs,
   ...
 }:
 let
   spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+
+  spotifySandboxed = outputs.lib.mkGuiSandbox {
+    inherit pkgs;
+    pkg = config.programs.spicetify.spicedSpotify;
+    binName = "spotify";
+    rwHomePaths = [
+      ".config/spotify"
+      ".cache/spotify"
+      ".local/share/spotify"
+    ];
+    dbusOwn = [
+      "org.mpris.MediaPlayer2.spotify"
+    ];
+  };
 in
 {
   imports = [
@@ -12,7 +28,9 @@ in
   ];
 
   programs.spicetify = {
-    enable = true;
+    # Keep `enable = false` so spicetify-nix builds `spicedSpotify` without installing
+    # the unsandboxed binary; we install `spotifySandboxed` below via home.packages.
+    enable = false;
 
     # Comfy theme with built-in Rosé Pine Moon palette (matches Ghostty, Neovim & btop)
     theme = spicePkgs.themes.comfy;
@@ -29,4 +47,6 @@ in
       lyricsPlus # Synchronized lyrics view with clean Comfy theme integration
     ];
   };
+
+  home.packages = [ spotifySandboxed ];
 }

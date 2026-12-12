@@ -67,6 +67,9 @@ let
     # Note: Keep Thunderbird's built-in password manager enabled because it stores
     # the local Proton Mail Bridge IMAP/SMTP credentials in the profile keystore.
     "mailnews.message_display.disable_remote_image" = true; # Block remote tracking pixels
+    "mailnews.display.html_as" = 3; # Sanitized Simple HTML (reduces HTML/CSS exploit surface)
+    "mailnews.message_display.allow_plugins" = false;
+    "rss.display.disallow_mime_handlers" = 3;
     "mail.phishing.detection.enabled" = true;
     "mail.phishing.detection.disallow_form_actions" = true;
     "mailnews.headers.sendUserAgent" = false; # Avoid leaking OS/client in outgoing headers

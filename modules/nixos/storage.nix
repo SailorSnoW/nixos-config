@@ -9,7 +9,7 @@
     };
   };
 
-  # ZRAM swap (priority 100, preferred over Btrfs swapfile at priority 10)
+  # ZRAM swap (RAM-only; no unencrypted disk swap)
   zramSwap = {
     enable = true;
     memoryPercent = 50;

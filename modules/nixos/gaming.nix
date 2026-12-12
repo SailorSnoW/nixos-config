@@ -2,11 +2,32 @@
   config,
   inputs,
   lib,
+  outputs,
   pkgs,
   ...
 }:
 let
   noctaliaPkg = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+  stremioSandboxed = outputs.lib.mkGuiSandbox {
+    inherit pkgs;
+    pkg = pkgs.stremio-linux-shell;
+    binName = "stremio";
+    rwHomePaths = [
+      ".stremio-server"
+      ".config/stremio"
+      ".cache/stremio"
+      ".cache/com.stremio.Stremio"
+      ".local/share/stremio"
+      ".local/share/com.stremio.Stremio"
+      ".local/share/Smart Code ltd"
+    ];
+    dbusOwn = [
+      "com.stremio.Stremio"
+      "org.mpris.MediaPlayer2.stremio"
+      "org.mpris.MediaPlayer2.stremio.*"
+    ];
+  };
 
   # Coordinates Noctalia (Performance profile, Caffeine idle-inhibit for controllers, DND)
   # between manual toggle (`Mod+Shift+G` / `gaming-mode toggle`) and Feral GameMode hooks.
@@ -123,8 +144,8 @@ in
     steam = {
       enable = true;
       gamescopeSession.enable = true;
-      remotePlay.openFirewall = true;
-      localNetworkGameTransfers.openFirewall = true;
+      remotePlay.openFirewall = false;
+      localNetworkGameTransfers.openFirewall = false;
       extraCompatPackages = [ pkgs.proton-ge-bin ];
     };
 
@@ -177,7 +198,7 @@ in
       eden
       obs-studio-plugins.obs-vkcapture
       vlc
-      stremio-linux-shell
+      stremioSandboxed
     ];
   };
 }

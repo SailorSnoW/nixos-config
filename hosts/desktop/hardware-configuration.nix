@@ -48,6 +48,8 @@ in
         "subvol=@home"
         "compress=zstd"
         "noatime"
+        "nosuid"
+        "nodev"
       ];
     };
 

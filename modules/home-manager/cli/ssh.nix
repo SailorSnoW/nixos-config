@@ -16,6 +16,8 @@
       };
       "*" = {
         AddKeysToAgent = "yes";
+        ForwardAgent = "no";
+        HashKnownHosts = "yes";
       }
       // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         UseKeychain = "yes";

@@ -22,10 +22,8 @@
 
   hardware.bluetooth = {
     enable = true;
-    powerOnBoot = true;
-    settings.General = {
-      Experimental = true;
-      FastConnectable = true;
-    };
+    # Keep Bluetooth radio off at boot to minimize RF proximity attack surface
+    # (toggle on demand from Noctalia Control Center when needed).
+    powerOnBoot = false;
   };
 }

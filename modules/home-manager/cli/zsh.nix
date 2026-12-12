@@ -39,6 +39,11 @@
           ''
         ))
         ''
+          # Append user-writable bin directories AFTER system wrappers (/run/wrappers/bin)
+          # to prevent local PATH hijacking of privileged binaries like sudo/ssh.
+          typeset -U path
+          path+=("$HOME/.local/bin" "$HOME/.cargo/bin")
+
           if [[ -t 1 ]] && command -v fastfetch >/dev/null 2>&1; then
             fastfetch
           fi

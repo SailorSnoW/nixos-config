@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   outputs,
   ...
 }:
@@ -10,6 +11,8 @@
     # Foundation
     outputs.nixosModules.core
     outputs.nixosModules.boot
+    outputs.nixosModules.hardening
+    outputs.nixosModules.sandbox
     outputs.nixosModules.storage
     outputs.nixosModules.audio
     outputs.nixosModules.networking
@@ -33,14 +36,24 @@
 
   custom.secureBoot.enable = true;
 
-  # Hardened SSH server (key-only auth, reachable only via Tailscale `tailscale0`)
+  # Hardened SSH server (declarative key-only auth, reachable only via Tailscale `tailscale0`)
   services.openssh = {
     enable = true;
     openFirewall = false;
+    # Block user-writable ~/.ssh/authorized_keys so malware cannot persist via SSH
+    authorizedKeysFiles = lib.mkForce [ "/etc/ssh/authorized_keys.d/%u" ];
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
       PermitRootLogin = "no";
+      AllowUsers = [ config.custom.user.name ];
+      AllowTcpForwarding = "no";
+      AllowAgentForwarding = "no";
+      X11Forwarding = false;
+      MaxAuthTries = 3;
+      LoginGraceTime = 30;
+      ClientAliveInterval = 300;
+      ClientAliveCountMax = 2;
     };
   };
 
@@ -48,24 +61,23 @@
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIACSnmC8Fw+zwhuRzilAaQm0qXuQ0t78GoawL3JzU2mo snow@MacBook-Pro-de-Lois.local"
   ];
 
-  # Btrfs swapfile (16 Go on @swap subvolume; lower priority than zramSwap)
-  swapDevices = [
-    {
-      device = "/swap/swapfile";
-      priority = 10;
-    }
-  ];
+  # Avoid plaintext RAM leakage to unencrypted disk swap; rely strictly on RAM-only zramSwap
+  swapDevices = [ ];
 
-  # Windows E: (Archives HDD "Stock") mounted in RW via ntfs3; C: and D: stay isolated.
+  # Windows E: (Archives HDD "Stock") mounted read-only & non-executable by default to protect
+  # against Linux ransomware and cross-OS contamination (`sudo mount -o remount,rw /mnt/archives` when needed).
   fileSystems."/mnt/archives" = {
     device = "/dev/disk/by-uuid/9C7E683F7E681474";
     fsType = "ntfs3";
     options = [
-      "rw"
+      "ro"
+      "nosuid"
+      "nodev"
+      "noexec"
       "uid=1000"
       "gid=100"
-      "dmask=022"
-      "fmask=133"
+      "dmask=027"
+      "fmask=137"
       "nofail"
       "x-systemd.device-timeout=5s"
     ];

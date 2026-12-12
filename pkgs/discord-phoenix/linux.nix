@@ -4,6 +4,7 @@
   pkgs,
   buildFHSEnv,
   brotli,
+  coreutils,
   autoPatchelfHook,
   addDriverRunpath,
   wrapGAppsHook3,
@@ -11,6 +12,7 @@
   makeShellWrapper,
   mesa,
   runCommand,
+  xdg-dbus-proxy,
   pname,
   version,
   src,
@@ -129,15 +131,137 @@ if useFHSEnv then
     common
     // {
       runScript = "${payload}/DiscordDevelopment";
+      chdirToPwd = false;
+      unsharePid = true;
+      unshareUts = true;
+      privateTmp = true;
       targetPkgs =
         p:
         let
           runtime = runtimeFor p;
         in
         runtime.linked ++ runtime.dlopen ++ runtime.gstPlugins ++ runtime.tools ++ [ p.mesa ];
+      extraPreBwrapCmds = ''
+        # Hide sensitive host mount trees from Discord's FHS namespace
+        ignored+=(/mnt /boot /swap)
+
+        ${coreutils}/bin/mkdir -p \
+          "$HOME/.local/state/discord-phoenix" \
+          "$HOME/.local/share/discord-phoenix" \
+          "$HOME/.cache/discord-phoenix"
+
+        discord_sandbox_args=(
+          --new-session
+          --chdir "$HOME"
+          --unsetenv SSH_AUTH_SOCK
+          --unsetenv NIRI_SOCKET
+          --tmpfs "$HOME"
+          --bind "$HOME/.local/state/discord-phoenix" "$HOME/.local/state/discord-phoenix"
+          --bind "$HOME/.local/share/discord-phoenix" "$HOME/.local/share/discord-phoenix"
+          --bind "$HOME/.cache/discord-phoenix" "$HOME/.cache/discord-phoenix"
+        )
+
+        for ro_rel in \
+          .config/fontconfig \
+          .config/gtk-3.0 \
+          .config/gtk-4.0 \
+          .config/dconf \
+          .local/share/fonts \
+          .local/share/icons \
+          .local/share/themes \
+          .icons; do
+          [ -e "$HOME/$ro_rel" ] && discord_sandbox_args+=(--ro-bind "$HOME/$ro_rel" "$HOME/$ro_rel")
+        done
+
+        # Replace $XDG_RUNTIME_DIR with a dedicated directory (strict whitelist) so Discord
+        # cannot reach Niri, systemd/private, pipewire-0-manager, Proton, Podman, or Keyring,
+        # while still exposing discord-ipc-0 to host games via $runtime_dir/app/com.discordapp.Discord.
+        runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$(${coreutils}/bin/id -u)}"
+        if [ -d "$runtime_dir" ]; then
+          rpc_dir="$runtime_dir/app/com.discordapp.Discord"
+          ${coreutils}/bin/install -d -m 0700 "$rpc_dir"
+          for entry in "''${WAYLAND_DISPLAY:-}" pipewire-0 pulse doc bus; do
+            [ -n "$entry" ] && [ -L "$rpc_dir/$entry" ] && ${coreutils}/bin/rm -f "$rpc_dir/$entry"
+          done
+          if [ ! -e "$runtime_dir/discord-ipc-0" ] || [ -L "$runtime_dir/discord-ipc-0" ]; then
+            ${coreutils}/bin/ln -sfn "app/com.discordapp.Discord/discord-ipc-0" "$runtime_dir/discord-ipc-0"
+          fi
+
+          discord_sandbox_args+=(
+            --bind "$rpc_dir" "$runtime_dir"
+            --setenv XDG_RUNTIME_DIR "$runtime_dir"
+          )
+          if [ -n "''${WAYLAND_DISPLAY:-}" ] && [ -S "$runtime_dir/$WAYLAND_DISPLAY" ]; then
+            discord_sandbox_args+=(--bind "$runtime_dir/$WAYLAND_DISPLAY" "$runtime_dir/$WAYLAND_DISPLAY")
+          fi
+          for sock in pipewire-0 pulse doc; do
+            [ -e "$runtime_dir/$sock" ] && discord_sandbox_args+=(--bind "$runtime_dir/$sock" "$runtime_dir/$sock")
+          done
+          if [ -n "''${DISCORD_DBUS_PROXY_SOCK:-}" ] && [ -S "$DISCORD_DBUS_PROXY_SOCK" ]; then
+            discord_sandbox_args+=(
+              --bind "$DISCORD_DBUS_PROXY_SOCK" "$runtime_dir/bus"
+              --setenv DBUS_SESSION_BUS_ADDRESS "unix:path=$runtime_dir/bus"
+              --unsetenv DISCORD_DBUS_PROXY_SOCK
+            )
+          else
+            discord_sandbox_args+=(--unsetenv DBUS_SESSION_BUS_ADDRESS)
+          fi
+        else
+          discord_sandbox_args+=(
+            --unsetenv DBUS_SESSION_BUS_ADDRESS
+            --unsetenv DISCORD_DBUS_PROXY_SOCK
+          )
+        fi
+      '';
+      extraBwrapArgs = [ ''"''${discord_sandbox_args[@]}"'' ];
       extraInstallCommands = ''
         app=${payload}
         ${installDesktop}
+
+        mkdir -p "$out/libexec"
+        mv "$out/bin/${pname}" "$out/libexec/${pname}-fhs"
+        cat > "$out/bin/${pname}" <<'EOF'
+        #!${pkgs.bash}/bin/bash
+        set -euo pipefail
+
+        proxy_dir=""
+        proxy_pid=""
+        cleanup() {
+          if [ -n "$proxy_pid" ]; then
+            kill "$proxy_pid" 2>/dev/null || true
+          fi
+          if [ -n "$proxy_dir" ] && [ -d "$proxy_dir" ]; then
+            ${coreutils}/bin/rm -rf "$proxy_dir"
+          fi
+        }
+        trap cleanup EXIT
+        trap 'exit 130' INT
+        trap 'exit 143' TERM
+
+        runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$(${coreutils}/bin/id -u)}"
+        if [ -n "''${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -d "$runtime_dir" ]; then
+          proxy_dir="$(${coreutils}/bin/mktemp -d "$runtime_dir/bwrap-dbus-${pname}.XXXXXX")"
+          proxy_sock="$proxy_dir/bus"
+          ${xdg-dbus-proxy}/bin/xdg-dbus-proxy "$DBUS_SESSION_BUS_ADDRESS" "$proxy_sock" \
+            --filter \
+            --talk=org.freedesktop.portal.Desktop \
+            --talk=org.freedesktop.portal.Documents \
+            --talk=org.freedesktop.Notifications \
+            --talk=org.kde.StatusNotifierWatcher \
+            --own=org.mpris.MediaPlayer2.chromium.* >/dev/null 2>&1 &
+          proxy_pid=$!
+          for _ in $(${coreutils}/bin/seq 1 40); do
+            [ -S "$proxy_sock" ] && break
+            kill -0 "$proxy_pid" 2>/dev/null || break
+            ${coreutils}/bin/sleep 0.05
+          done
+          export DISCORD_DBUS_PROXY_SOCK="$proxy_sock"
+        fi
+
+        self_dir="$(${coreutils}/bin/dirname "$(${coreutils}/bin/readlink -f "$0")")"
+        "$self_dir/../libexec/${pname}-fhs" "$@"
+        EOF
+        chmod +x "$out/bin/${pname}"
       '';
     }
   )

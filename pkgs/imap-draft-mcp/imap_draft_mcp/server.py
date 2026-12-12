@@ -33,7 +33,10 @@ def build_mcp_server(config_path: str | Path | None = None) -> MCPServer[Any]:
 
     def _client(account: str | None) -> ImapDraftClient:
         cfg = _load()
-        return ImapDraftClient(cfg.get_account(account))
+        return ImapDraftClient(
+            cfg.get_account(account),
+            allowed_attachment_dirs=cfg.allowed_attachment_dirs,
+        )
 
     @mcp.tool()
     def list_accounts() -> dict[str, Any]:

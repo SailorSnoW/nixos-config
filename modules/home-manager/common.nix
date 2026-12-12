@@ -36,11 +36,6 @@
     sessionVariables = {
       EDITOR = "nvim";
     };
-
-    sessionPath = [
-      "$HOME/.local/bin"
-      "$HOME/.cargo/bin"
-    ];
   };
 
   # Let Home Manager install and manage itself.

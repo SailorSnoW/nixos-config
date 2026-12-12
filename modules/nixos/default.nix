@@ -1,6 +1,8 @@
 {
   core = ./core.nix;
   boot = ./boot.nix;
+  hardening = ./hardening.nix;
+  sandbox = ./sandbox.nix;
   audio = ./audio.nix;
   networking = ./networking.nix;
   storage = ./storage.nix;

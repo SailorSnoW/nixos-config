@@ -25,9 +25,6 @@
   services.xserver.videoDrivers = [ "nvidia" ];
 
   environment = {
-    # Required by nvidia-vaapi-driver so Firefox's RDD process can access NVDEC
-    sessionVariables.MOZ_DISABLE_RDD_SANDBOX = "1";
-
     # Official Niri + NVIDIA mitigation: prevent EGL/GBM free buffer pool from bloating VRAM on RTX 2060 (6 Go)
     etc."nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json" =
       lib.mkIf config.programs.niri.enable {

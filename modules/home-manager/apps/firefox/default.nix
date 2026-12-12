@@ -176,10 +176,9 @@
         "browser.bookmarks.openInTabClosesMenu" = false;
         "browser.aboutConfig.showWarning" = false;
         "browser.download.useDownloadDir" = true;
-        "browser.download.always_ask_before_handling_new_types" = false;
+        "browser.download.always_ask_before_handling_new_types" = true;
         "middlemouse.paste" = false;
         "general.autoScroll" = true;
-        "full-screen-api.warning.timeout" = 0;
         "media.videocontrols.picture-in-picture.video-toggle.enabled" = true;
 
         # New Tab cleanup (mirrors FirefoxHome policy in user.js)
@@ -197,11 +196,14 @@
 
         # --- Privacy, Debloat & Proton Pass Integration ---
         "dom.security.https_only_mode" = true;
+        "browser.contentblocking.category" = "strict";
         "privacy.globalprivacycontrol.enabled" = true;
         "privacy.trackingprotection.enabled" = true;
         "privacy.trackingprotection.socialtracking.enabled" = true;
         "privacy.query_stripping.enabled" = true;
         "privacy.query_stripping.enabled.pbmode" = true;
+        "media.peerconnection.ice.default_address_only" = true;
+        "media.peerconnection.ice.no_host" = true;
 
         "signon.rememberSignons" = false;
         "signon.autofillForms" = false;
@@ -237,14 +239,9 @@
         "breakpad.reportURL" = "";
         "browser.tabs.crashReporting.sendReport" = false;
 
-        # --- Wayland, XDG Portals & NVIDIA RTX 2060 VA-API ---
+        # --- Wayland, XDG Portals & GPU WebRender (sandboxed CPU video decode) ---
         "gfx.webrender.all" = true;
         "widget.dmabuf.force-enabled" = true;
-        "media.hardware-video-decoding.force-enabled" = true;
-        "media.ffmpeg.vaapi.enabled" = true;
-        "media.rdd-ffmpeg.enabled" = true;
-        # Turing (RTX 2060) lacks hardware AV1 decode: prefer hardware-accelerated VP9/H.264
-        "media.av1.enabled" = false;
 
         # Spring-based smooth scrolling (great on 165Hz DP-1)
         "general.smoothScroll" = true;

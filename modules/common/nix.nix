@@ -10,7 +10,8 @@
         "nix-command"
         "flakes"
       ];
-      trusted-users = [
+      trusted-users = [ "root" ];
+      allowed-users = [
         "root"
         config.custom.user.name
       ];

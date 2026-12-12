@@ -5,6 +5,7 @@
 let
   inherit (inputs) nixpkgs nix-darwin home-manager;
   inherit (nixpkgs) lib;
+  inherit (import ./sandbox.nix { inherit lib; }) mkGuiSandbox;
 
   systems = [
     "aarch64-darwin"
@@ -122,6 +123,7 @@ in
     systems
     forAllSystems
     constants
+    mkGuiSandbox
     mkNixosSystem
     mkDarwinSystem
     ;

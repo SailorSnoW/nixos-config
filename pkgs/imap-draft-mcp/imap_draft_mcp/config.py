@@ -29,6 +29,9 @@ EXAMPLE_CONFIG = """\
 #   password_cmd = ["security", "find-generic-password", "-a", "you@pm.me", "-s", "imap-draft-mcp-proton", "-w"]
 
 default_account = "proton"
+# Optional: restrict attachment reads (drafts) & writes (downloads) to these directories.
+# Defaults to your XDG Documents and Downloads/Téléchargements folders when omitted.
+# allowed_attachment_dirs = ["~/Documents", "~/Téléchargements", "~/Downloads"]
 
 [accounts.proton]
 host = "127.0.0.1"
@@ -227,6 +230,7 @@ class AppConfig:
 
     accounts: dict[str, AccountConfig]
     default_account: str
+    allowed_attachment_dirs: tuple[Path, ...] | None = None
 
     def get_account(self, name: str | None = None) -> AccountConfig:
         target = name or self.default_account
@@ -494,4 +498,23 @@ def load_config(path: str | Path | None = None) -> AppConfig:
             f"{config_path}: default_account '{default_account}' is not defined in [accounts]"
         )
 
-    return AppConfig(accounts=accounts, default_account=default_account)
+    allowed_dirs_raw = raw.get("allowed_attachment_dirs")
+    allowed_attachment_dirs: tuple[Path, ...] | None = None
+    if allowed_dirs_raw is not None:
+        if (
+            not isinstance(allowed_dirs_raw, list)
+            or not allowed_dirs_raw
+            or not all(isinstance(item, str) and item.strip() for item in allowed_dirs_raw)
+        ):
+            raise ConfigError(
+                f"{config_path}: 'allowed_attachment_dirs' must be a non-empty list of directory paths"
+            )
+        allowed_attachment_dirs = tuple(
+            Path(item.strip()).expanduser() for item in allowed_dirs_raw
+        )
+
+    return AppConfig(
+        accounts=accounts,
+        default_account=default_account,
+        allowed_attachment_dirs=allowed_attachment_dirs,
+    )

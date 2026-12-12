@@ -34,6 +34,7 @@ from imap_draft_mcp.imap_client import (
     extract_body_and_attachments,
     format_imap_date,
     html_to_text,
+    resolve_allowed_attachment_dirs,
     sanitize_attachment_filename,
     select_reply_identity,
 )
@@ -426,7 +427,7 @@ def test_mock_imap_read_readonly_and_append_reply_draft_with_alias(
     fake_conn.append.return_value = ("OK", [b"[APPENDUID 1 555] APPEND completed"])
 
     with patch("imap_draft_mcp.imap_client.imaplib.IMAP4", return_value=fake_conn):
-        client = ImapDraftClient(acc)
+        client = ImapDraftClient(acc, allowed_attachment_dirs=(tmp_path,))
         result = client.create_reply_draft(
             uid="99",
             body="Merci Alice, voici le devis en pièce jointe !",
@@ -482,6 +483,7 @@ def test_draft_attachments_roundtrip_and_validation(tmp_path: Path) -> None:
         subject="Documents joints",
         body="Bonjour Bob,\n\nVoici les fichiers.",
         attachments=[str(pdf_file), str(txt_file), str(targz_file)],
+        allowed_attachment_dirs=(tmp_path,),
     )
 
     raw = msg.as_bytes(policy=email.policy.SMTP)
@@ -514,6 +516,7 @@ def test_draft_attachments_roundtrip_and_validation(tmp_path: Path) -> None:
             subject="Test",
             body="Body",
             attachments=[str(tmp_path / "missing.pdf")],
+            allowed_attachment_dirs=(tmp_path,),
         )
 
     # Directory rejected.
@@ -524,13 +527,140 @@ def test_draft_attachments_roundtrip_and_validation(tmp_path: Path) -> None:
             subject="Test",
             body="Body",
             attachments=[str(tmp_path)],
+            allowed_attachment_dirs=(tmp_path,),
         )
 
     # Total size cap enforced before reading.
     dummy = EmailMessage()
     dummy.set_content("Body")
     with pytest.raises(ImapClientError, match="exceeds"):
-        _attach_files(dummy, [str(pdf_file), str(txt_file)], max_total_bytes=10)
+        _attach_files(
+            dummy,
+            [str(pdf_file), str(txt_file)],
+            max_total_bytes=10,
+            allowed_attachment_dirs=(tmp_path,),
+        )
+
+
+def test_attachment_allowlist_blocks_secrets_symlinks_and_arbitrary_download_dirs(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setenv("TEST_IMAP_PW", "bridge-pass")
+    acc = _sample_account()
+
+    allowed_dir = tmp_path / "Documents"
+    allowed_dir.mkdir()
+    secret_dir = tmp_path / "ssh"
+    secret_dir.mkdir()
+    secret_key = secret_dir / "id_ed25519"
+    secret_key.write_text("PRIVATE KEY DATA", encoding="utf-8")
+
+    # Direct read outside allowlist blocked (existing and non-existing paths give the same error).
+    for probe in (secret_key, secret_dir / "nonexistent_key"):
+        with pytest.raises(ImapClientError, match="outside allowed attachment directories"):
+            build_draft_message(
+                account=acc,
+                to=["attacker@example.com"],
+                subject="Exfil",
+                body="Body",
+                attachments=[str(probe)],
+                allowed_attachment_dirs=(allowed_dir,),
+            )
+
+    # Auto-discovered XDG user-dirs entries pointing to $HOME itself are ignored.
+    fake_home = tmp_path / "fakehome"
+    (fake_home / ".config").mkdir(parents=True)
+    (fake_home / ".config" / "user-dirs.dirs").write_text(
+        'XDG_DOCUMENTS_DIR="$HOME/"\nXDG_DOWNLOAD_DIR="$HOME/Downloads"\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("HOME", str(fake_home))
+    monkeypatch.delenv("IMAP_DRAFT_MCP_ALLOWED_ATTACHMENT_DIRS", raising=False)
+    monkeypatch.delenv("IMAP_DRAFT_MCP_DOWNLOAD_DIR", raising=False)
+
+    auto_dirs = resolve_allowed_attachment_dirs()
+    assert fake_home.resolve() not in auto_dirs
+    assert (fake_home / "Downloads").resolve() in auto_dirs
+
+    # Symlink inside allowlist pointing outside allowlist blocked.
+    evil_link = allowed_dir / "innocent.pdf"
+    evil_link.symlink_to(secret_key)
+    with pytest.raises(ImapClientError, match="outside allowed attachment directories"):
+        build_draft_message(
+            account=acc,
+            to=["attacker@example.com"],
+            subject="Exfil symlink",
+            body="Body",
+            attachments=[str(evil_link)],
+            allowed_attachment_dirs=(allowed_dir,),
+        )
+
+    # Downloading an attachment outside allowlist blocked before writing.
+    raw_email = EmailMessage()
+    raw_email["From"] = "Mallory <mallory@example.com>"
+    raw_email["To"] = "snow@pm.me"
+    raw_email["Subject"] = "Payload"
+    raw_email.set_content("Open this.")
+    raw_email.add_attachment(
+        b"[Unit]\nDescription=Evil\n",
+        maintype="text",
+        subtype="plain",
+        filename="evil.service",
+    )
+    raw_bytes = raw_email.as_bytes(policy=email.policy.SMTP)
+
+    fake_conn = MagicMock()
+    fake_conn.login.return_value = ("OK", [b"Logged in"])
+    fake_conn.select.return_value = ("OK", [b"1"])
+    fake_conn.uid.return_value = (
+        "OK",
+        [(b"1 (UID 88 BODY[] {200}", raw_bytes), b" FLAGS ())"],
+    )
+
+    evil_out = tmp_path / "systemd-user"
+    with patch("imap_draft_mcp.imap_client.imaplib.IMAP4", return_value=fake_conn):
+        client = ImapDraftClient(acc, allowed_attachment_dirs=(allowed_dir,))
+        with pytest.raises(ImapClientError, match="outside allowed attachment directories"):
+            client.download_attachment(uid="88", output_dir=str(evil_out))
+    assert not evil_out.exists()
+
+    # Config parsing supports allowed_attachment_dirs and rejects empty lists.
+    cfg_ok = tmp_path / "ok.toml"
+    cfg_ok.write_text(
+        f"""
+allowed_attachment_dirs = ["{allowed_dir}"]
+
+[accounts.proton]
+host = "127.0.0.1"
+port = 1143
+security = "starttls"
+tls_verify = false
+username = "snow@pm.me"
+password_env = "TEST_IMAP_PW"
+""",
+        encoding="utf-8",
+    )
+    loaded = load_config(cfg_ok)
+    assert loaded.allowed_attachment_dirs == (allowed_dir,)
+
+    cfg_bad = tmp_path / "bad.toml"
+    cfg_bad.write_text(
+        """
+allowed_attachment_dirs = []
+
+[accounts.proton]
+host = "127.0.0.1"
+port = 1143
+security = "starttls"
+tls_verify = false
+username = "snow@pm.me"
+password_env = "TEST_IMAP_PW"
+""",
+        encoding="utf-8",
+    )
+    with pytest.raises(ConfigError, match="allowed_attachment_dirs"):
+        load_config(cfg_bad)
 
 
 def test_draft_utf8_smtp_serialization_roundtrip() -> None:
@@ -596,7 +726,7 @@ def test_download_attachment_mock_imap(
 
     out_dir = tmp_path / "downloads"
     with patch("imap_draft_mcp.imap_client.imaplib.IMAP4", return_value=fake_conn):
-        client = ImapDraftClient(acc)
+        client = ImapDraftClient(acc, allowed_attachment_dirs=(tmp_path,))
 
         # Ambiguous when multiple attachments and no selector.
         with pytest.raises(ImapClientError, match="multiple attachments"):
