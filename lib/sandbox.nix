@@ -136,6 +136,17 @@
             [ -e "$dev" ] && bwrap_args+=(--dev-bind "$dev" "$dev")
           done
 
+          # Bind the resolved `/etc/resolv.conf` target (e.g. `/run/systemd/resolve/stub-resolv.conf`
+          # on NixOS with systemd-resolved) so DNS works inside `--ro-bind /etc /etc` without exposing
+          # `/run/systemd/resolve/io.systemd.Resolve.Monitor` (host-wide DNS query monitoring).
+          if [ -r /etc/resolv.conf ]; then
+            resolv_real="$(realpath /etc/resolv.conf)"
+            case "$resolv_real" in
+              /etc/* | /nix/store/*) ;;
+              *) bwrap_args+=(--ro-bind-try "$resolv_real" "$resolv_real") ;;
+            esac
+          fi
+
           ${x11Cmd}
 
           # Minimal XDG_RUNTIME_DIR: Wayland, PipeWire/Pulse, and filtered D-Bus only
