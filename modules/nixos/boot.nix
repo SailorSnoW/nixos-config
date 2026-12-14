@@ -21,9 +21,15 @@ in
 
         # Graphical boot splash (UEFI BGRT vendor logo + spinner + NixOS watermark)
         # Press Esc during boot to toggle verbose logs; `boot.plymouth.enable` appends `splash`.
+        # `UseSimpledrm=1` (integer parsed by `ply_key_file_get_ulong`) lets Plymouth render
+        # immediately on `simpledrm` in initrd instead of waiting `DeviceTimeout` for stage-2
+        # `nvidia-drm`, without bloating Lanzaboote UKIs with ~112 MB of NVIDIA open modules + GSP firmware.
         plymouth = {
           enable = true;
           theme = "bgrt";
+          extraConfig = ''
+            UseSimpledrm=1
+          '';
         };
 
         # Silent boot: restrict console messages to errors while surfacing failing units automatically

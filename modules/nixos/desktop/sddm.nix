@@ -1,10 +1,38 @@
 {
+  config,
+  lib,
   outputs,
   pkgs,
   ...
 }:
 let
   inherit (outputs.lib.constants.theme) cursor;
+  inherit (config.services.xserver) xkb;
+  libinputMouse = config.services.libinput.mouse;
+
+  # Custom Weston config for SDDM Wayland kiosk shell:
+  # RTX 2060 enumerates DVI-D-1 (connector 139) before DP-1 (connector 146), causing Weston to bind
+  # input and SDDM's initial login view to DVI-D-1. Disabling DVI-D-1 during greeter keeps the login
+  # screen and focus on DP-1 (2560x1440); Niri re-enables both monitors immediately after login.
+  westonIni = pkgs.writeText "weston.ini" ''
+    [keyboard]
+    keymap_model=${xkb.model}
+    keymap_layout=${xkb.layout}
+    keymap_variant=${xkb.variant}
+    keymap_options=${xkb.options}
+
+    [libinput]
+    enable-tap=${lib.boolToString libinputMouse.tapping}
+    left-handed=${lib.boolToString libinputMouse.leftHanded}
+
+    [output]
+    name=DP-1
+    mode=preferred
+
+    [output]
+    name=DVI-D-1
+    mode=off
+  '';
 
   wallpaperMoon = pkgs.fetchurl {
     url = "https://raw.githubusercontent.com/rose-pine/wallpapers/5231136a4c03c027bad61f9a9d775f23feb1e5d9/illustration/leafy-moon.png";
@@ -96,9 +124,12 @@ in
     wayland.enable = true;
     theme = "sddm-astronaut-theme";
     extraPackages = [ sddmRosePine ];
-    settings.Theme = {
-      CursorTheme = cursor.name;
-      CursorSize = cursor.size;
+    settings = {
+      Theme = {
+        CursorTheme = cursor.name;
+        CursorSize = cursor.size;
+      };
+      Wayland.CompositorCommand = "${lib.getExe pkgs.weston} --shell=kiosk -c ${westonIni}";
     };
   };
 
