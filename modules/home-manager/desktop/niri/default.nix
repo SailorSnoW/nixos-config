@@ -1,8 +1,33 @@
 {
+  lib,
   pkgs,
   ...
 }:
 let
+  # Switch Logitech PRO X 2 DPI to 0.6x (1200 -> 720 DPI) only while osu! is focused in Niri,
+  # keeping osu!lazer's High precision mouse disabled (1.0x) and Solaar's config.yaml untouched.
+  osuDpiWatcher = pkgs.writeShellApplication {
+    name = "osu-dpi-watcher";
+    runtimeInputs = [
+      pkgs.niri
+      (pkgs.python3.withPackages (
+        ps: with ps; [
+          pyudev
+          pyyaml
+          typing-extensions
+        ]
+      ))
+    ];
+    runtimeEnv = {
+      PYTHONPATH = "${pkgs.solaar}/${pkgs.python3.sitePackages}";
+      OSU_APP_ID = "osu!";
+      OSU_DPI_MULTIPLIER = "0.6";
+    };
+    text = ''
+      exec python3 ${./osu-dpi-watcher.py}
+    '';
+  };
+
   # Toggle Spotify as a centered floating popup on the active workspace,
   # or park it back on the dedicated "spotify" workspace without stealing focus.
   spotifyToggle = pkgs.writeShellApplication {
@@ -108,8 +133,24 @@ in
   ];
 
   home.packages = [
+    osuDpiWatcher
     spotifyToggle
   ];
+
+  # Dynamically drop mouse DPI to 0.6x only while osu! is focused (and Overview is closed)
+  systemd.user.services.osu-dpi-watcher = {
+    Unit = {
+      Description = "Switch Logitech mouse DPI while osu! is focused in Niri";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = lib.getExe osuDpiWatcher;
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
 
   wayland.windowManager.niri = {
     enable = true;
