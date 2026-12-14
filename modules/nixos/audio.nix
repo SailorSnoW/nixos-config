@@ -14,6 +14,82 @@
         support32Bit = true;
       };
       pulse.enable = true;
+
+      # Low-latency PipeWire tuning (osu! / Focusrite Scarlett Solo 4th Gen):
+      # - Keep clock locked at 48 kHz so mixing 44.1 kHz (osu!, Spotify) and 48 kHz (Discord, Firefox)
+      #   never triggers a Scarlett DAC sample-rate resync click/mute.
+      # - Lower default quantum from 1024 (~21.3 ms) to 128 (~2.67 ms), with 32..1024 dynamic range.
+      extraConfig = {
+        pipewire."92-low-latency" = {
+          "context.properties" = {
+            "clock.power-of-two-quantum" = true;
+            "default.clock.rate" = 48000;
+            "default.clock.allowed-rates" = [ 48000 ];
+            "default.clock.quantum" = 128;
+            "default.clock.min-quantum" = 32;
+            "default.clock.max-quantum" = 1024;
+          };
+        };
+
+        pipewire-pulse."92-low-latency" = {
+          "pulse.properties" = {
+            "pulse.min.req" = "128/48000";
+            "pulse.default.req" = "256/48000";
+            "pulse.min.frag" = "128/48000";
+            "pulse.min.quantum" = "128/48000";
+          };
+        };
+
+        # Non-FHS ALSA/PipeWire osu! clients (e.g. Wine/osu! stable); osu-lazer-bin runs in a
+        # buildFHSEnv sandbox that does not mount /etc/pipewire and is wrapped in gaming.nix.
+        client."92-low-latency" = {
+          "stream.rules" = [
+            {
+              matches = [
+                { "node.name" = "alsa_playback.osu!"; }
+                { "application.name" = "~.*osu!.*"; }
+              ];
+              actions.update-props = {
+                "node.latency" = "64/48000";
+              };
+            }
+          ];
+        };
+      };
+
+      # Focusrite Scarlett Solo 4th Gen (USB1235:8218, High-Speed 125 us UAC2):
+      # Keep the default ALSA UCM HiFi profile (preserving the split mono XLR Mic1 source for Discord),
+      # shrink the USB batch ALSA period-size (default 1024 -> 512 period / 512 headroom / ~27 ms total
+      # kernel delay) to 128, and disable playback idle-suspend to prevent wake-up pops/latency spikes.
+      wireplumber.extraConfig."51-scarlett-low-latency" = {
+        "monitor.alsa.rules" = [
+          {
+            matches = [
+              {
+                "alsa.components" = "USB1235:8218";
+                "media.class" = "Audio/Sink";
+              }
+            ];
+            actions.update-props = {
+              "api.alsa.period-size" = 128;
+              "api.alsa.headroom" = 0;
+              "session.suspend-timeout-seconds" = 0;
+            };
+          }
+          {
+            matches = [
+              {
+                "alsa.components" = "USB1235:8218";
+                "node.name" = "~alsa_input\\..*";
+              }
+            ];
+            actions.update-props = {
+              "api.alsa.period-size" = 128;
+              "api.alsa.headroom" = 0;
+            };
+          }
+        ];
+      };
     };
   };
 

@@ -29,6 +29,20 @@ let
     ];
   };
 
+  # osu-lazer-bin runs in a buildFHSEnv bubblewrap sandbox that does not bind /etc/pipewire,
+  # so inject a 64-sample (~1.33 ms) default PipeWire quantum via wrapper (still overridable).
+  osuLazerLowLatency = pkgs.symlinkJoin {
+    name = "osu-lazer-bin-${pkgs.osu-lazer-bin.version}";
+    paths = [ pkgs.osu-lazer-bin ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      rm "$out/bin/osu!"
+      makeWrapper "${pkgs.osu-lazer-bin}/bin/osu!" "$out/bin/osu!" \
+        --set-default PIPEWIRE_LATENCY "64/48000"
+    '';
+    inherit (pkgs.osu-lazer-bin) meta;
+  };
+
   # Coordinates Noctalia (Performance profile, Caffeine idle-inhibit for controllers, DND)
   # between manual toggle (`Mod+Shift+G` / `gaming-mode toggle`) and Feral GameMode hooks.
   gamingMode = pkgs.writeShellApplication {
@@ -192,7 +206,7 @@ in
       umu-launcher
       protontricks
       winetricks
-      osu-lazer-bin
+      osuLazerLowLatency
       cemu
       dolphin-emu
       eden
