@@ -271,12 +271,12 @@ in
         behavior = {
           lock = {
             enabled = true;
-            timeout = 300.0;
+            timeout = 900.0;
             action = "lock";
           };
           screen_off = {
             enabled = true;
-            timeout = 600.0;
+            timeout = 1200.0;
             locked_timeout = 60.0;
             action = "screen_off";
           };
