@@ -1,6 +1,36 @@
 {
+  lib,
+  pkgs,
+  ...
+}:
+let
+  # Resolve NVIDIA Vulkan & EGL ICD JSONs to canonical /nix/store paths exclusively for Firefox.
+  # Firefox 162's sandboxed RDD process allows /nix/store and VK_DRIVER_FILES, but blocks
+  # /run/opengl-driver/share; setting these lets native Vulkan Video decoding run inside the
+  # active RDD seccomp sandbox without needing MOZ_DISABLE_RDD_SANDBOX=1.
+  wrapVulkanIcd =
+    drv:
+    (drv.overrideAttrs (old: {
+      makeWrapperArgs = (old.makeWrapperArgs or [ ]) ++ [
+        "--run"
+        ''
+          if [ -z "''${VK_DRIVER_FILES:-}" ] && [ -e /run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json ]; then
+            export VK_DRIVER_FILES="$(${pkgs.coreutils}/bin/realpath /run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json)"
+          fi
+          if [ -z "''${__EGL_VENDOR_LIBRARY_FILENAMES:-}" ] && [ -e /run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json ]; then
+            export __EGL_VENDOR_LIBRARY_FILENAMES="$(${pkgs.coreutils}/bin/realpath /run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json)"
+          fi
+        ''
+      ];
+    }))
+    // {
+      override = lib.mirrorFunctionArgs drv.override (args: wrapVulkanIcd (drv.override args));
+    };
+in
+{
   programs.firefox = {
     enable = true;
+    package = wrapVulkanIcd pkgs.firefox;
 
     # French UI language pack (matches system fr_FR.UTF-8 locale)
     languagePacks = [ "fr" ];
@@ -239,9 +269,19 @@
         "breakpad.reportURL" = "";
         "browser.tabs.crashReporting.sendReport" = false;
 
-        # --- Wayland, XDG Portals & GPU WebRender (sandboxed CPU video decode) ---
+        # --- Wayland, XDG Portals, GPU WebRender & sandboxed Vulkan Video (RTX 2060) ---
         "gfx.webrender.all" = true;
         "widget.dmabuf.force-enabled" = true;
+        # Explicitly disable legacy VA-API force-enable (nvidia-vaapi-driver requires disabling
+        # the RDD sandbox) so stale prefs.js values do not trigger blocked VA-API init attempts.
+        "media.hardware-video-decoding.force-enabled" = false;
+        # Native Vulkan Video decoding (Firefox 153+, NVIDIA 595+, FFmpeg 9) runs inside the
+        # active RDD seccomp sandbox (H.264 for Twitch, VP9 for YouTube, HEVC on RTX 2060).
+        "media.hardware-video-decoding-vulkan.enabled" = true;
+        "media.hardware-video-decoding-vulkan.force-enabled" = true;
+        "media.hardware-video-decoding-vulkan.direct-export.enabled" = true;
+        # Turing (RTX 2060) lacks hardware AV1 decode: prefer hardware-decoded VP9/H.264
+        "media.av1.enabled" = false;
 
         # Spring-based smooth scrolling (great on 165Hz DP-1)
         "general.smoothScroll" = true;
