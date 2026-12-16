@@ -17,18 +17,25 @@ in
   config = lib.mkMerge [
     {
       boot = {
-        loader.efi.canTouchEfiVariables = true;
+        loader = {
+          efi.canTouchEfiVariables = true;
+          # Use the highest UEFI GOP console mode (also inherited by Lanzaboote's `loader.conf`)
+          # so AMI/MSI UEFI does not drop to 800x600/1024x768 in the boot menu and SimpleDRM
+          # stays aligned with the native-resolution UEFI BGRT logo.
+          systemd-boot.consoleMode = "max";
+        };
 
         # Graphical boot splash (UEFI BGRT vendor logo + spinner + NixOS watermark)
         # Press Esc during boot to toggle verbose logs; `boot.plymouth.enable` appends `splash`.
-        # `UseSimpledrm=1` (integer parsed by `ply_key_file_get_ulong`) lets Plymouth render
-        # immediately on `simpledrm` in initrd instead of waiting `DeviceTimeout` for stage-2
-        # `nvidia-drm`, without bloating Lanzaboote UKIs with ~112 MB of NVIDIA open modules + GSP firmware.
+        # `UseSimpledrm=2` (integer parsed by `ply_key_file_get_ulong`) enables SimpleDRM in initrd
+        # and sets the force flag (`0x20`) to bypass `drm.so`'s `check_simpledrm_resolution()`
+        # filter (which skips 640x480/800x600/1024x768 GOP modes under `UseSimpledrm=1`), without
+        # bloating Lanzaboote UKIs with ~112 MB of NVIDIA open modules + GSP firmware.
         plymouth = {
           enable = true;
           theme = "bgrt";
           extraConfig = ''
-            UseSimpledrm=1
+            UseSimpledrm=2
           '';
         };
 
