@@ -132,7 +132,12 @@ if useFHSEnv then
     // {
       runScript = "${payload}/DiscordDevelopment";
       chdirToPwd = false;
-      unsharePid = true;
+      # Share the host PID namespace so Discord can read /proc/<pid>/{cmdline,comm} for
+      # game detection (Steam, Proton, Wine, emulators). Explicit `unshareUser = true`
+      # keeps a child user namespace so the kernel blocks /proc/<pid>/{root,cwd,fd/*,environ,exe,mem},
+      # preventing mount-namespace escapes to ~/.ssh, browser/mail profiles, or $XDG_RUNTIME_DIR.
+      unshareUser = true;
+      unsharePid = false;
       unshareUts = true;
       privateTmp = true;
       targetPkgs =
@@ -258,8 +263,25 @@ if useFHSEnv then
           export DISCORD_DBUS_PROXY_SOCK="$proxy_sock"
         fi
 
+        # Keep `org.freedesktop.secrets` blocked so Discord cannot read host GNOME Keyring
+        # secrets (Proton Mail Bridge, VPN, etc.); persist Discord's token in its own
+        # sandboxed 0600 `secrets.json` unless the caller explicitly overrides `--secrets`.
+        has_secrets_flag=0
+        for arg in "$@"; do
+          case "$arg" in
+            --secrets|--secrets=*)
+              has_secrets_flag=1
+              break
+              ;;
+          esac
+        done
+
         self_dir="$(${coreutils}/bin/dirname "$(${coreutils}/bin/readlink -f "$0")")"
-        "$self_dir/../libexec/${pname}-fhs" "$@"
+        if [ "$has_secrets_flag" -eq 1 ]; then
+          "$self_dir/../libexec/${pname}-fhs" "$@"
+        else
+          "$self_dir/../libexec/${pname}-fhs" --secrets file "$@"
+        fi
         EOF
         chmod +x "$out/bin/${pname}"
       '';
