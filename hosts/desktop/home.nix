@@ -10,9 +10,11 @@ in
   imports = [
     outputs.homeModules.common
     outputs.homeModules.firefox
+    outputs.homeModules.mpv
     outputs.homeModules.spotify
     outputs.homeModules.thunderbird
     outputs.homeModules.gtk
+    outputs.homeModules.mime
     outputs.homeModules.rose-pine
     outputs.homeModules.niri
   ];

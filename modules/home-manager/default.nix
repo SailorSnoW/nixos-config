@@ -15,12 +15,14 @@
   # Applications
   firefox = ./apps/firefox;
   ghostty = ./apps/ghostty.nix;
+  mpv = ./apps/mpv.nix;
   reverse-engineering = ./apps/reverse-engineering.nix;
   spotify = ./apps/spotify.nix;
   thunderbird = ./apps/thunderbird;
 
   # Linux desktop & theming
   gtk = ./desktop/gtk.nix;
+  mime = ./desktop/mime.nix;
   niri = ./desktop/niri;
   rose-pine = ./desktop/rose-pine.nix;
 }

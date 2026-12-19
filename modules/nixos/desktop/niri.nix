@@ -25,8 +25,11 @@
 
     dconf.enable = true;
 
-    # Enable GTK applications to load SVG icons (e.g. rose-pine-icon-theme)
-    gdk-pixbuf.modulePackages = [ pkgs.librsvg ];
+    # Enable GTK applications to load SVG & WebP images (e.g. rose-pine-icon-theme, previews)
+    gdk-pixbuf.modulePackages = [
+      pkgs.librsvg
+      pkgs.webp-pixbuf-loader
+    ];
   };
 
   xdg = {
@@ -44,8 +47,11 @@
   ];
 
   environment = {
-    # Ensure GTK themes (adw-gtk3 / adw-gtk3-dark) are exposed under /run/current-system/sw/share/themes
-    pathsToLink = [ "/share/themes" ];
+    # Ensure GTK themes & desktop thumbnailers are exposed under /run/current-system/sw/share
+    pathsToLink = [
+      "/share/themes"
+      "/share/thumbnailers"
+    ];
 
     # Native Wayland for Electron / Chromium apps (clean fractional scaling)
     sessionVariables.NIXOS_OZONE_WL = "1";
@@ -57,8 +63,13 @@
       # Wayland clipboard utilities (wl-copy / wl-paste)
       wl-clipboard
 
-      # GUI file manager (GTK4/libadwaita; follows Noctalia Material 3 + darkman)
+      # GUI file manager & image viewer (GTK4/libadwaita; follow Noctalia Material 3 + darkman)
       nautilus
+      loupe
+
+      # Desktop thumbnailers for Nautilus (sandboxed Rust/Glycin images + FFmpeg video & audio cover art)
+      glycin-thumbnailer
+      ffmpegthumbnailer
 
       # Required by Noctalia v5 GTK3/GTK4 built-in templates (adw-gtk3 & adw-gtk3-dark)
       adw-gtk3

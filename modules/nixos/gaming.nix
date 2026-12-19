@@ -211,7 +211,6 @@ in
       dolphin-emu
       eden
       obs-studio-plugins.obs-vkcapture
-      vlc
       stremioSandboxed
     ];
   };
