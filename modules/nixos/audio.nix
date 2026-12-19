@@ -40,6 +40,25 @@
           };
         };
 
+        # Discord Phoenix (`soundshare/src/linux.rs`, PulseAudio client `discord_capture`)
+        # passes `attr = NULL` to `pa_stream_connect_record` on PipeWire, causing `pipewire-pulse`
+        # to fall back to `pulse.default.frag = 96000/48000` (2 s bursts of 200 x 10 ms blocks)
+        # that overflow Discord's bounded soundshare ringbuffer (~30% dropped blocks / cyclic cuts).
+        # Clamp its default record fragment to 20 ms (1 Opus frame = 2 x 10 ms blocks).
+        pipewire-pulse."93-discord-soundshare" = {
+          "pulse.rules" = [
+            {
+              matches = [
+                { "application.name" = "discord_capture"; }
+                { "application.process.binary" = "discord_media"; }
+              ];
+              actions.update-props = {
+                "pulse.default.frag" = "960/48000";
+              };
+            }
+          ];
+        };
+
         # Non-FHS ALSA/PipeWire osu! clients (e.g. Wine/osu! stable); osu-lazer-bin runs in a
         # buildFHSEnv sandbox that does not mount /etc/pipewire and is wrapped in gaming.nix.
         client."92-low-latency" = {
