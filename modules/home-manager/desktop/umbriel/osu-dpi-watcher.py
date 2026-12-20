@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Switch Logitech HERO 2 mouse DPI automatically while osu! is focused in Niri.
+"""Switch Logitech HERO 2 mouse DPI automatically while osu! is focused in Umbriel.
 
 Reads the desktop DPI & LOD from Solaar's config (~/.config/solaar/config.yaml)
 without modifying it, and applies `desktop_dpi * OSU_DPI_MULTIPLIER` directly
-over HID++ 2.0 (feature 0x2202 EXTENDED_ADJUSTABLE_DPI) whenever osu! has focus
-and Niri's Overview is closed.
+over HID++ 2.0 (feature 0x2202 EXTENDED_ADJUSTABLE_DPI) whenever osu! has
+seat-global focus (`active == True`) and Umbriel's Overview is closed.
 """
 
 from __future__ import annotations
@@ -167,14 +167,13 @@ class MouseController:
 
 def main() -> int:
     mouse = MouseController()
-    windows: dict[int, str | None] = {}
-    focused_id: int | None = None
+    active_app_id: str | None = None
     overview_open = False
     active_osu = False
     desktop_profile = read_solaar_dpi()
 
     proc = subprocess.Popen(
-        ["niri", "msg", "-j", "event-stream"],
+        ["umbriel", "subscribe", "windows,overview"],
         stdout=subprocess.PIPE,
         text=True,
         bufsize=1,
@@ -216,44 +215,26 @@ def main() -> int:
             if not line:
                 continue
             try:
-                event = json.loads(line)
+                msg = json.loads(line)
             except json.JSONDecodeError:
                 continue
 
-            if "WindowsChanged" in event:
-                windows.clear()
-                focused_id = None
-                for win in event["WindowsChanged"].get("windows", ()):
-                    wid = win["id"]
-                    windows[wid] = win.get("app_id")
-                    if win.get("is_focused"):
-                        focused_id = wid
-            elif "WindowOpenedOrChanged" in event:
-                win = event["WindowOpenedOrChanged"].get("window")
-                if isinstance(win, dict):
-                    wid = win["id"]
-                    windows[wid] = win.get("app_id")
-                    if win.get("is_focused"):
-                        focused_id = wid
-                    elif focused_id == wid:
-                        focused_id = None
-            elif "WindowClosed" in event:
-                wid = event["WindowClosed"].get("id")
-                windows.pop(wid, None)
-                if focused_id == wid:
-                    focused_id = None
-            elif "WindowFocusChanged" in event:
-                focused_id = event["WindowFocusChanged"].get("id")
-            elif "OverviewOpenedOrClosed" in event:
-                overview_open = bool(event["OverviewOpenedOrClosed"].get("is_open", False))
+            event_type = msg.get("event")
+            data = msg.get("data")
+
+            if event_type == "windows" and isinstance(data, list):
+                # Umbriel emits full snapshots; `active` is seat-global focus (`focused` is workspace-local).
+                active_app_id = None
+                for win in data:
+                    if isinstance(win, dict) and win.get("active"):
+                        active_app_id = win.get("app_id")
+                        break
+            elif event_type == "overview" and isinstance(data, dict):
+                overview_open = bool(data.get("open", False))
             else:
                 continue
 
-            want_osu = (
-                not overview_open
-                and focused_id is not None
-                and windows.get(focused_id) == TARGET_APP_ID
-            )
+            want_osu = not overview_open and active_app_id == TARGET_APP_ID
             apply_state(want_osu)
     finally:
         if active_osu:

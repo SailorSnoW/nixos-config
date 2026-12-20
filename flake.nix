@@ -38,6 +38,11 @@
       url = "github:noctalia-dev/noctalia";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Umbriel (native C++ / wlroots Wayland compositor by Noctalia)
+    # Track the `cachix` branch without `nixpkgs.follows` so prebuilt binaries from
+    # `noctalia.cachix.org` match store hashes without local C++/wlroots builds.
+    umbriel.url = "github:noctalia-dev/umbriel/cachix";
   };
 
   outputs =

@@ -5,7 +5,7 @@
  *   - Dark  -> Rosé Pine Moon (#232136 / #2a273f / #393552 / #c4a7e7)
  *   - Light -> Rosé Pine Dawn (#faf4ed / #fffaf3 / #f2e9e1 / #907aa9)
  *
- * Tuned for Niri (rounded 12px aesthetic, prefer-no-csd), Noctalia v5,
+ * Tuned for Umbriel (rounded 12px aesthetic, prefer-no-csd), Noctalia v5,
  * native vertical tabs, and Inter / FiraCode system typography.
  * ========================================================================== */
 
@@ -224,7 +224,7 @@
 }
 
 /* ==========================================================================
- * Unified Chrome Frame & Rounded Content Viewport (Noctalia / Niri 12px)
+ * Unified Chrome Frame & Rounded Content Viewport (Noctalia / Umbriel 12px)
  * ========================================================================== */
 body,
 #navigator-toolbox,

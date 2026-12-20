@@ -2,7 +2,7 @@
 
 This repository contains my personal multi-system Nix Flakes configuration for:
 - **`darwin`** (`aarch64-darwin`): Apple Silicon macOS managed with [nix-darwin](https://github.com/nix-darwin/nix-darwin) and [Home Manager](https://github.com/nix-community/home-manager)
-- **`desktop`** (`x86_64-linux`): NixOS gaming & dev/RE workstation (Niri with Noctalia v5 + SDDM Wayland, NVIDIA open kernel modules, Btrfs, [Lanzaboote](https://github.com/nix-community/lanzaboote) Secure Boot dual-boot with Windows 11) and Home Manager
+- **`desktop`** (`x86_64-linux`): NixOS gaming & dev/RE workstation (Umbriel with Noctalia v5 + SDDM Wayland, NVIDIA open kernel modules, Btrfs, [Lanzaboote](https://github.com/nix-community/lanzaboote) Secure Boot dual-boot with Windows 11) and Home Manager
 
 ---
 
@@ -79,13 +79,13 @@ This repository contains my personal multi-system Nix Flakes configuration for:
   - `hosts/desktop/`: `default.nix` + `hardware-configuration.nix` + `home.nix`
 - `modules/common/`: Cross-OS system modules shared by NixOS and `nix-darwin` (`nix`, `fonts`, base packages, `custom.user` options)
 - `modules/darwin/`: Reusable `nix-darwin` modules (`core`, `defaults`, `homebrew`)
-- `modules/nixos/`: Reusable NixOS modules (`core`, `boot`, `storage`, `audio`, `networking`, `hardware/{intel,nvidia}`, `desktop/{sddm,niri}`, `mail`, `peripherals`, `gaming`, `virtualisation`, `dev`, `remote`)
+- `modules/nixos/`: Reusable NixOS modules (`core`, `boot`, `storage`, `audio`, `networking`, `hardware/{intel,nvidia}`, `desktop/{sddm,umbriel}`, `mail`, `peripherals`, `gaming`, `virtualisation`, `dev`, `remote`)
 - `modules/home-manager/`: Reusable Home Manager modules:
   - `common.nix`: Shared cross-platform user baseline and common packages
   - `cli/`: `zsh` (Oh My Zsh + Starship + direnv + eza + zoxide), `git` (Git + lazygit + gh), `ssh`, `btop`, `yazi`, `fastfetch`
   - `editors/neovim/`: Neovim via `mnw` + `lz.n` Lua specs
   - `apps/`: `ghostty`, `firefox`, `thunderbird`, `reverse-engineering` (Ghidra + MCP)
-  - `desktop/`: `gtk`, `rose-pine` (`darkman` day/night sync), `niri` (Niri KDL + Noctalia v5)
+  - `desktop/`: `gtk`, `rose-pine` (`darkman` day/night sync), `umbriel` (Umbriel TOML + Noctalia v5)
 - `overlays/`: Nixpkgs overlays (`additions`, `modifications`, composed `default`)
 - `pkgs/`: Custom packages (`ghidra-mcp`, `ghidra-mcp-bridge`, `imap-draft-mcp`, `tentrackule`, `discord-phoenix`)
 
@@ -95,6 +95,6 @@ This repository contains my personal multi-system Nix Flakes configuration for:
 
 - **Shell & Terminal**: Zsh (Oh My Zsh + Starship + zoxide + eza + direnv) with Ghostty (Rose Pine Dawn/Moon)
 - **Editor**: Neovim managed via [`mnw`](https://github.com/Gerg-L/mnw) with lazy-loaded Lua plugin configs (`lz.n`) and bundled LSPs/formatters/linters
-- **NixOS Desktop**: Niri Wayland + Noctalia v5 + SDDM Wayland (Rosé Pine theme), NVIDIA `open = true`, Linux LTS, PipeWire + rtkit, XKB Caps Lock → Escape, Lanzaboote Secure Boot, and `reboot-to-windows` dual-boot helper
+- **NixOS Desktop**: Umbriel Wayland + Noctalia v5 + SDDM Wayland (Rosé Pine theme), NVIDIA `open = true`, Linux LTS, PipeWire + rtkit, XKB Caps Lock → Escape, Lanzaboote Secure Boot, and `reboot-to-windows` dual-boot helper
 - **macOS Defaults & Homebrew**: Declarative Dock, Finder, Trackpad, Keyboard, Homebrew (`cleanup = "zap"`), and MAS apps
 - **Reverse Engineering**: Pinned Ghidra with `ghidra-mcp` extension and `ghidra-mcp-bridge`

@@ -6,7 +6,7 @@
   # Guarantees:
   # - Ephemeral tmpfs $HOME exposing ONLY `rwHomePaths` (+ read-only theme/font dirs)
   # - No access to ~/.ssh, Firefox/Thunderbird/ProtonMail profiles, Keyring, or /mnt/archives
-  # - No access to SSH_AUTH_SOCK, NIRI_SOCKET, gcr-ssh-agent, pipewire-0-manager,
+  # - No access to SSH_AUTH_SOCK, UMBRIEL_SOCKET, gcr-ssh-agent, pipewire-0-manager,
   #   org.freedesktop.secrets, or org.freedesktop.systemd1
   # - Preserves Wayland (XWayland opt-in via `allowX11`), PipeWire audio, GPU (NVIDIA/DRI),
   #   XDG Desktop Portals, Notifications, Tray icons, and MPRIS media controls.
@@ -128,7 +128,7 @@
             --tmpfs "$HOME"
             --chdir "$HOME"
             --unsetenv SSH_AUTH_SOCK
-            --unsetenv NIRI_SOCKET
+            --unsetenv UMBRIEL_SOCKET
           )
 
           # Bind NVIDIA GPU device nodes if present

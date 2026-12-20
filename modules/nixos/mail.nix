@@ -4,7 +4,7 @@
 }:
 {
   # Headless Proton Mail Bridge user service for local IMAP/SMTP (`127.0.0.1:1143` / `1025`).
-  # Uses GNOME Keyring enabled by `programs.niri` and unlocked automatically by SDDM via PAM `login`.
+  # Uses GNOME Keyring enabled in `desktop/umbriel.nix` and unlocked automatically by SDDM via PAM `login`.
   # Thunderbird itself is managed declaratively via Home Manager (`outputs.homeModules.thunderbird`)
   # so user policies, extensions, and Rosé Pine CSS stay self-contained without
   # `/etc/thunderbird/policies/policies.json` shadowing Home Manager's wrapped policies.

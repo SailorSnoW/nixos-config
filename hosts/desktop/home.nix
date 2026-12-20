@@ -16,7 +16,7 @@ in
     outputs.homeModules.gtk
     outputs.homeModules.mime
     outputs.homeModules.rose-pine
-    outputs.homeModules.niri
+    outputs.homeModules.umbriel
   ];
 
   # Sign Git commits with this machine's Ed25519 SSH key (verified on GitHub & locally)

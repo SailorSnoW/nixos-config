@@ -14,6 +14,6 @@
   mail = ./mail.nix;
   hardware-intel = ./hardware/intel.nix;
   hardware-nvidia = ./hardware/nvidia.nix;
-  desktop-niri = ./desktop/niri.nix;
+  desktop-umbriel = ./desktop/umbriel.nix;
   desktop-sddm = ./desktop/sddm.nix;
 }

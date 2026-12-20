@@ -44,7 +44,7 @@ let
       dconf write /org/gnome/desktop/interface/gtk-theme "'$gtk_theme'" 2>/dev/null || true
       dconf write /org/gnome/desktop/interface/icon-theme "'$icon_theme'" 2>/dev/null || true
 
-      # 3. Niri + Noctalia v5 (probe Noctalia IPC socket; Nix wraps the binary as .noctalia-wrapped_)
+      # 3. Umbriel + Noctalia v5 (probe Noctalia IPC socket; Nix wraps the binary as .noctalia-wrapped_)
       ${lib.optionalString noctaliaEnabled ''
         runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
         noctalia_display=""

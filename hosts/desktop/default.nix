@@ -23,7 +23,7 @@
 
     # Desktop & applications
     outputs.nixosModules.desktop-sddm
-    outputs.nixosModules.desktop-niri
+    outputs.nixosModules.desktop-umbriel
     outputs.nixosModules.mail
     outputs.nixosModules.peripherals
     outputs.nixosModules.gaming

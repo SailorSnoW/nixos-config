@@ -13,7 +13,7 @@ let
   # Custom Weston config for SDDM Wayland kiosk shell:
   # RTX 2060 enumerates DVI-D-1 (connector 139) before DP-1 (connector 146), causing Weston to bind
   # input and SDDM's initial login view to DVI-D-1. Disabling DVI-D-1 during greeter keeps the login
-  # screen and focus on DP-1 (2560x1440); Niri re-enables both monitors immediately after login.
+  # screen and focus on DP-1 (2560x1440); Umbriel re-enables both monitors immediately after login.
   westonIni = pkgs.writeText "weston.ini" ''
     [keyboard]
     keymap_model=${xkb.model}

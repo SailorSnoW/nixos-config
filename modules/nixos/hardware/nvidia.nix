@@ -25,15 +25,23 @@
   services.xserver.videoDrivers = [ "nvidia" ];
 
   environment = {
-    # Official Niri + NVIDIA mitigation: prevent EGL/GBM free buffer pool from bloating VRAM on RTX 2060 (6 Go)
+    # Wayland compositor + NVIDIA mitigation: prevent EGL/GBM free buffer pool from bloating VRAM on RTX 2060 (6 Go).
+    # Match both `umbriel` and `.umbriel-wrapped` because the Nix package uses `makeBinaryWrapper`.
     etc."nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json" =
-      lib.mkIf config.programs.niri.enable {
+      lib.mkIf config.programs.umbriel.enable {
         text = builtins.toJSON {
           rules = [
             {
               pattern = {
                 feature = "procname";
-                matches = "niri";
+                matches = "umbriel";
+              };
+              profile = "Limit Free Buffer Pool On Wayland Compositors";
+            }
+            {
+              pattern = {
+                feature = "procname";
+                matches = ".umbriel-wrapped";
               };
               profile = "Limit Free Buffer Pool On Wayland Compositors";
             }

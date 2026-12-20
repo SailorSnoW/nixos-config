@@ -55,13 +55,13 @@ This is a multi-system Nix Flakes configuration managing both macOS (`aarch64-da
 - `modules/darwin/` — Reusable `nix-darwin` modules (`core.nix`, `defaults.nix`, `homebrew.nix`)
 - `modules/nixos/` — Reusable NixOS modules:
   - System & foundation: `core.nix`, `boot.nix` (self-contained Lanzaboote + Plymouth silent boot), `storage.nix` (TRIM, Btrfs scrub, ZRAM), `audio.nix`, `networking.nix` (Cloudflare DoT)
-  - Hardware: `hardware/intel.nix`, `hardware/nvidia.nix` (open driver, VA-API, conditional Niri VRAM profile)
-  - Desktop & workloads: `desktop/sddm.nix` (Rosé Pine SDDM Wayland), `desktop/niri.nix`, `mail.nix` (Proton Mail Bridge user service), `peripherals.nix`, `gaming.nix`, `virtualisation.nix`, `dev.nix`, `remote.nix`
+  - Hardware: `hardware/intel.nix`, `hardware/nvidia.nix` (open driver, VA-API, conditional Umbriel VRAM profile)
+  - Desktop & workloads: `desktop/sddm.nix` (Rosé Pine SDDM Wayland), `desktop/umbriel.nix`, `mail.nix` (Proton Mail Bridge user service), `peripherals.nix`, `gaming.nix`, `virtualisation.nix`, `dev.nix`, `remote.nix`
 - `modules/home-manager/` — Cross-platform and Linux Home Manager modules:
   - `common.nix` — Shared user baseline, common packages, and default cross-platform imports
   - `cli/` — `zsh.nix` (Zsh, Starship, direnv, eza, zoxide), `git.nix` (Git, lazygit, gh), `ssh.nix`, `btop.nix`, `yazi.nix`, `fastfetch.nix` (declarative `programs.fastfetch.settings`)
   - `editors/neovim/` — `mnw` (Minimal Neovim Wrapper) with `lz.n` lazy-loaded Lua plugin specs in `lua/`
   - `apps/` — `ghostty.nix` (Darwin/Linux keybindings & font sizes), `firefox/` (policies, profile, Rosé Pine CSS), `thunderbird/` (policies, XDG profile, Rosé Pine CSS), `reverse-engineering.nix` (Ghidra + `ghidra-mcp` + `ghidra-mcp-bridge`)
-  - `desktop/` — `gtk.nix` (dconf fonts/cursor & `.face` avatar), `rose-pine.nix` (`darkman` astronomical day/night sync), `niri/` (Niri KDL config + declarative Noctalia v5 shell)
+  - `desktop/` — `gtk.nix` (dconf fonts/cursor & `.face` avatar), `rose-pine.nix` (`darkman` astronomical day/night sync), `umbriel/` (Umbriel TOML config + declarative Noctalia v5 shell)
 - `overlays/` — Nixpkgs overlays (`additions`, `modifications` pinning `ghidra`, backporting `discord-phoenix`, patching `faugus-launcher`, and composed `default`)
 - `pkgs/` — Custom packages (`ghidra-mcp`, `ghidra-mcp-bridge`, `tentrackule`, and unfree `discord-phoenix` backport)

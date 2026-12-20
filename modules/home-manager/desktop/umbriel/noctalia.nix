@@ -48,15 +48,17 @@ in
 
   programs.noctalia = {
     enable = true;
-    # Started by Niri (`spawn-at-startup "noctalia"`)
+    # Started by Umbriel (`[general] autostart = [ "noctalia" ... ]`)
     systemd.enable = false;
     checkConfig = true;
 
-    # Ensure Noctalia hooks and template scripts always have required tools on PATH
+    # Ensure Noctalia hooks and template scripts (`umbriel/apply.sh`) always have required tools on PATH
     extraPackages = with pkgs; [
       bash
       darkman
       dconf
+      diffutils
+      gawk
       gnugrep
     ];
 
@@ -71,9 +73,9 @@ in
         clipboard_enabled = true;
         clipboard_keep_from_closed_apps = false;
         settings_window_translucent = true;
-        # Native Niri Overview integration: start typing in Overview to search/launch apps
-        niri_overview_type_to_launch_enabled = true;
-        niri_overview_close_on_launch_enabled = true;
+        # Native Umbriel Overview integration: start typing in Overview to search/launch apps
+        umbriel_overview_type_to_launch_enabled = true;
+        umbriel_overview_close_on_launch_enabled = true;
 
         panel = {
           transparency_mode = "glass";
@@ -127,12 +129,9 @@ in
         disk_poll_seconds = 30.0;
       };
 
-      # Blurred anime wallpaper backdrop placed inside Niri's Overview background
-      backdrop = {
-        enabled = true;
-        blur_intensity = 0.55;
-        tint_intensity = 0.2;
-      };
+      # Disabled on Umbriel: `[overview] background_blur = true` + `workspace_wallpaper = true`
+      # blurs the live wallpaper natively behind the Overview without needing a Niri backdrop layer.
+      backdrop.enabled = false;
 
       location = {
         auto_locate = false;
@@ -157,10 +156,10 @@ in
 
         templates = {
           enable_builtin_templates = true;
-          # Noctalia + Niri focus-ring/tabs + GTK3/GTK4 follow anime wallpaper Material 3;
+          # Noctalia + Umbriel borders/scratchpads/tabs/overview + GTK3/GTK4 follow anime wallpaper Material 3;
           # Ghostty / Neovim / btop stay on Rosé Pine (coherent with macOS).
           builtin_ids = [
-            "niri"
+            "umbriel"
             "gtk3"
             "gtk4"
           ];

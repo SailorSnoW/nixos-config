@@ -23,6 +23,6 @@
   # Linux desktop & theming
   gtk = ./desktop/gtk.nix;
   mime = ./desktop/mime.nix;
-  niri = ./desktop/niri;
+  umbriel = ./desktop/umbriel;
   rose-pine = ./desktop/rose-pine.nix;
 }

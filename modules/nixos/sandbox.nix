@@ -106,7 +106,7 @@ let
         --tmpfs /tmp
         --tmpfs "$HOME"
         --unsetenv SSH_AUTH_SOCK
-        --unsetenv NIRI_SOCKET
+        --unsetenv UMBRIEL_SOCKET
         --unsetenv DBUS_SESSION_BUS_ADDRESS
         --unsetenv WAYLAND_DISPLAY
         --unsetenv DISPLAY
@@ -195,7 +195,7 @@ let
         --bind "$cwd" "$cwd"
         --chdir "$cwd"
         --unsetenv SSH_AUTH_SOCK
-        --unsetenv NIRI_SOCKET
+        --unsetenv UMBRIEL_SOCKET
         --unsetenv DBUS_SESSION_BUS_ADDRESS
         --unsetenv WAYLAND_DISPLAY
         --unsetenv DISPLAY

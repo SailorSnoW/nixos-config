@@ -38,7 +38,7 @@ let
 
     # --- Layout, Everyday UX & Notifications ---
     "mail.shell.checkDefaultClient" = false;
-    "mail.tabs.drawInTitlebar" = true; # Matches Niri `prefer-no-csd`
+    "mail.tabs.drawInTitlebar" = true; # Matches Umbriel `prefer-no-csd`
     "mail.tabs.autoHide" = true;
     "mail.pane_config.dynamic" = 2; # 3-column Vertical View
     "mail.threadpane.listview" = 0; # Modern Cards View

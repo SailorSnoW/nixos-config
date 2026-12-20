@@ -159,7 +159,7 @@ if useFHSEnv then
           --new-session
           --chdir "$HOME"
           --unsetenv SSH_AUTH_SOCK
-          --unsetenv NIRI_SOCKET
+          --unsetenv UMBRIEL_SOCKET
           --tmpfs "$HOME"
           --bind "$HOME/.local/state/discord-phoenix" "$HOME/.local/state/discord-phoenix"
           --bind "$HOME/.local/share/discord-phoenix" "$HOME/.local/share/discord-phoenix"
@@ -179,7 +179,7 @@ if useFHSEnv then
         done
 
         # Replace $XDG_RUNTIME_DIR with a dedicated directory (strict whitelist) so Discord
-        # cannot reach Niri, systemd/private, pipewire-0-manager, Proton, Podman, or Keyring,
+        # cannot reach Umbriel, systemd/private, pipewire-0-manager, Proton, Podman, or Keyring,
         # while still exposing discord-ipc-0 to host games via $runtime_dir/app/com.discordapp.Discord.
         runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$(${coreutils}/bin/id -u)}"
         if [ -d "$runtime_dir" ]; then

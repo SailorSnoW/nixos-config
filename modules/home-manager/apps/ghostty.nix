@@ -60,7 +60,7 @@
       (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         font-size = 11;
 
-        # Keybindings (avoiding Meta/Super conflicts with Niri)
+        # Keybindings (avoiding Meta/Super conflicts with Umbriel)
         keybind = [
           # Splits
           "ctrl+shift+d=new_split:right"

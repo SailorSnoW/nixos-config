@@ -1,0 +1,567 @@
+# Umbriel Wayland compositor configuration (validated via `umbriel config validate`)
+# Paired with Noctalia v5 (frosted glass, Material 3 anime theming, Overview type-to-launch)
+
+# ==============================================================================
+# Includes
+# Dynamic Material 3 colors (borders, scratchpads, tabs, overview) generated and
+# live-reloaded by Noctalia v5 into ~/.config/umbriel/noctalia.toml.
+# Kept in the exact single-line form Noctalia's `apply.sh` expects so the hook
+# does not try to rewrite this read-only Home Manager symlink.
+[include.optional]
+files = ["noctalia.toml"]
+
+# Optional bundled GLSL shaders (available after switch under /run/current-system/sw/share/umbriel/effects/):
+# [include]
+# files = [
+#   "/run/current-system/sw/share/umbriel/effects/border/pulse/effect.toml",
+#   "/run/current-system/sw/share/umbriel/effects/animation/workspace_wipe/effect.toml",
+# ]
+
+# ==============================================================================
+# General & Startup
+[general]
+autostart = [
+  "noctalia",
+  "solaar --window=hide",
+  "usbguard-notifier",
+  # Land on a clean empty workspace 2 on DP-1 while Firefox starts in workspace 1 ("browser")
+  "umbriel msg workspace-switch browser && umbriel msg workspace-switch --index 2 --output DP-1",
+  "firefox",
+  "discord-phoenix",
+  "spotify",
+  # Wait briefly for Proton Mail Bridge (127.0.0.1:1143) so Thunderbird connects cleanly on first sync
+  "bash -c 'for _ in $(seq 1 50); do (exec 3<>/dev/tcp/127.0.0.1/1143) 2>/dev/null && break; sleep 0.2; done; exec thunderbird'",
+  # Background tray apps (wait for Noctalia's StatusNotifierWatcher so tray icons & --start-minimized always work)
+  "for _ in $(seq 1 50); do busctl --user status org.kde.StatusNotifierWatcher >/dev/null 2>&1 && break; sleep 0.2; done; exec steam -silent",
+  "for _ in $(seq 1 50); do busctl --user status org.kde.StatusNotifierWatcher >/dev/null 2>&1 && break; sleep 0.2; done; exec protonvpn-app --start-minimized",
+]
+xwayland = true
+xwayland_xsettings = true
+xwayland_primary_output = "DP-1"
+nvidia_sync_workaround = true
+show_cheatsheet = false
+focus_on_activate = true
+attach_modal_dialogs = true
+honor_restored_maximize = false
+
+# ==============================================================================
+# Environment variables (RTX 2060 + Wayland native apps)
+[environment]
+LIBVA_DRIVER_NAME = "nvidia"
+GBM_BACKEND = "nvidia-drm"
+__GLX_VENDOR_LIBRARY_NAME = "nvidia"
+NVD_BACKEND = "direct"
+NIXOS_OZONE_WL = "1"
+ELECTRON_OZONE_PLATFORM_HINT = "auto"
+MOZ_ENABLE_WAYLAND = "1"
+QT_QPA_PLATFORM = "wayland;xcb"
+QT_WAYLAND_DISABLE_WINDOWDECORATION = "1"
+QT_ENABLE_HIGHDPI_SCALING = "1"
+QT_SCALE_FACTOR_ROUNDING_POLICY = "PassThrough"
+
+# ==============================================================================
+# Screenshot defaults (Noctalia IPC shortcuts handle region/fullscreen/annotate)
+[screenshot]
+path = "~/Pictures/Screenshots/Screenshot-%Y-%m-%d_%H-%M-%S.png"
+save_to_file = true
+copy_to_clipboard = true
+freeze_screen = true
+
+# ==============================================================================
+# Input (AZERTY FR + Caps Lock -> Escape, Logitech LIGHTSPEED flat 1:1)
+[input.keyboard]
+layout = "fr"
+options = "caps:escape"
+repeat_delay = 200
+repeat_rate = 35
+numlock_toggle = true
+
+[input.mouse]
+accel_profile = "flat"
+sensitivity = 0.0
+
+# Focus windows on hover without triggering unwanted horizontal scroll jumps
+[input.focus]
+follows_mouse = "sloppy"
+follows_mouse_max_scroll = 0.0
+
+[input.cursor]
+theme = "BreezeX-RosePine-Linux"
+size = 24
+hardware_cursor = true
+
+# Keep top-left hot corner off to avoid accidental Overview triggers in games (use Mod+O)
+[hot_corners.top_left]
+enabled = false
+
+# ==============================================================================
+# Dual-monitor layout (DP-1 27" 1440p @ 165Hz, DVI-D-1 23" 1080p @ 60Hz)
+# Explicit refresh rate is needed on DP-1 because the HP OMEN 27q EDID marks 59.951 Hz as preferred.
+[output."DP-1"]
+mode = "2560x1440@164.834"
+scale = 1.0
+position = [0, 0]
+vrr = "fullscreen"
+tearing = true
+direct_scanout = true
+focus_at_startup = true
+min_workspaces = 2
+
+[output."DVI-D-1"]
+mode = "1920x1080@60"
+scale = 1.0
+position = [2560, 111]
+
+# ==============================================================================
+# Named workspaces & Spotify scratchpad
+# DP-1: workspace 1 = Firefox ("browser"), workspace 2 = clean empty workspace focused at startup
+[[workspace]]
+name = "browser"
+home_output = "DP-1"
+order = 1
+
+# DVI-D-1: workspace 1 = Discord, workspace 2 = Thunderbird (Spotify lives in its native scratchpad)
+[[workspace]]
+name = "discord"
+home_output = "DVI-D-1"
+order = 1
+
+[[workspace]]
+name = "mail"
+home_output = "DVI-D-1"
+order = 2
+
+# Native scratchpad for Spotify (toggled on any monitor with Mod+S)
+[[scratchpad]]
+name = "spotify"
+spawn_when_empty = "spotify"
+hide_when_empty = true
+capture_launches = false
+proportional_size = true
+
+# ==============================================================================
+# Layout (100% scrolling by default; cycle other layouts on the fly via Mod+Alt+Space)
+[layout]
+mode = "scrolling"
+gap = 10
+extent_presets = [0.33333, 0.5, 0.66667]
+client_maximize = "column"
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+center_focused = "never"
+center_on_overview_select = true
+
+# ==============================================================================
+# Appearance & Blur (soft anime aesthetic; colors live-reloaded from noctalia.toml)
+[appearance]
+prefer_no_csd = true
+border_width = 2
+corner_radius = 12
+corner_shape = "smooth"
+drag_opacity = 0.85
+opaque_fullscreen = true
+
+[appearance.blur]
+enabled = true
+client_requests = true
+optimized = true
+passes = 2
+radius = 5
+noise = 0.02
+brightness = 0.92
+contrast = 0.95
+saturation = 1.25
+
+[appearance.shadow]
+enabled = true
+softness = 24
+offset_x = 0
+offset_y = 4
+
+[appearance.tab_bar]
+font = "Inter 9"
+height = 24
+corner_radius = 6
+
+# Only set shadow alpha here; other [colors.*] keys are provided by `noctalia.toml`
+# (included files merge before this file, so setting them here would shadow Noctalia's palette).
+[colors]
+shadow = "#19172466"
+
+# ==============================================================================
+# Overview (zoomed-out workspace ribbon with native blur & wallpaper mirroring)
+[overview]
+zoom = 0.5
+background_blur = true
+workspace_wallpaper = true
+# Noctalia owns keyboard input in Overview for type-to-launch
+shortcuts = false
+titles = true
+close_buttons = true
+
+# ==============================================================================
+# Animations (fluid spring curves + elastic drag physics)
+[animation]
+enabled = true
+duration_ms = 250
+curve = "easeout"
+
+[animation.windows_in]
+enabled = true
+curve = "spring:0.85,900"
+style = "popin"
+scale = 0.85
+
+[animation.windows_out]
+enabled = true
+curve = "spring:1,1300"
+style = "popin"
+scale = 0.88
+
+[animation.windows_move]
+enabled = true
+curve = "spring:0.9,850"
+
+[animation.windows_resize]
+enabled = true
+curve = "spring:1,950"
+
+[animation.windows_opacity]
+enabled = true
+curve = "spring:1,900"
+
+[animation.workspaces]
+enabled = true
+style = "slide"
+curve = "spring:0.92,850"
+
+[animation.overview]
+enabled = true
+curve = "spring:0.9,850"
+workspace_curve = "spring:1,1000"
+
+[animation.scratchpad]
+enabled = true
+curve = "spring:0.88,900"
+dim = 0.45
+blur = true
+blur_strength = 0.8
+
+[animation.dialogs]
+enabled = true
+dim = 0.3
+
+[animation.border]
+enabled = true
+curve = "spring:1,900"
+
+[animation.windows_drag]
+physics = true
+
+# Keep layer animations off so Noctalia v5 animates its own surfaces without glitches
+[animation.layers]
+enabled = false
+
+# ==============================================================================
+# Layer rules for Noctalia v5
+[[layer_rule]]
+match.namespace = '^noctalia-(bar-[^"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^"]*)$'
+blur = true
+blur_ignore_alpha = 0.4
+blur_popups = true
+
+# Live blur behind floating overlays (dock, panels, notifications, OSD); bar keeps cached blur
+[[layer_rule]]
+match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
+blur_optimized = false
+
+# Keep notification popups private during Discord / OBS screen sharing
+[[layer_rule]]
+match.namespace = "^noctalia-notification$"
+block_capture = true
+
+# ==============================================================================
+# Window rules (evaluated in order; later rules override earlier ones)
+
+# Cached wallpaper blur for translucent desktop windows (minimal GPU cost on RTX 2060)
+[[window_rule]]
+blur = true
+blur_optimized = true
+
+# Frosted glass behind Ghostty
+[[window_rule]]
+match.app_id = '^com\.mitchellh\.ghostty$'
+blur = true
+blur_optimized = true
+blur_ignore_alpha = 0.01
+
+# Gaming: pin fullscreen games to DP-1 (1440p VRR + tearing) with zero decorations for Direct Scanout
+[[window_rule]]
+match.app_id = '^(steam_app_.*|gamescope|osu!)$'
+default_output = "DP-1"
+default_fullscreen = true
+default_focused = true
+vrr = "fullscreen"
+tearing = true
+blur = false
+border_width = 0
+corner_radius = 0
+shadow = false
+
+# Emulators & non-Steam Wine/Proton/umu games: pin to DP-1 with VRR & tearing without forcing launchers fullscreen
+[[window_rule]]
+match.app_id = [
+  '^(umu-.*|info\.cemu\.Cemu|dolphin-emu|dev\.eden_emu\.eden|eden)$',
+  '\.[eE][xX][eE]$',
+]
+default_output = "DP-1"
+vrr = "fullscreen"
+tearing = true
+blur = false
+corner_radius = 0
+shadow = false
+
+# Steam client: open floating on whichever monitor/workspace is currently focused
+[[window_rule]]
+match.app_id = '^[sS]team$'
+match.title = '^(?!Steam Big Picture Mode$)'
+default_floating = true
+
+# Steam Big Picture Mode: fullscreen on DP-1 with clean Direct Scanout
+[[window_rule]]
+match.app_id = '^[sS]team$'
+match.title = '^Steam Big Picture Mode$'
+default_output = "DP-1"
+default_fullscreen = true
+vrr = "fullscreen"
+blur = false
+border_width = 0
+corner_radius = 0
+shadow = false
+
+# Steam notification toasts: keep bottom-right and never steal focus mid-game
+[[window_rule]]
+match.app_id = '^[sS]team$'
+match.title = '^notificationtoasts_[0-9]+_desktop$'
+default_floating = true
+default_position = { x = 10, y = 10, anchor = "bottom_right" }
+default_focused = false
+default_pinned = true
+focus_on_activate = false
+
+# Proton VPN: open floating on whichever monitor/workspace is currently focused
+[[window_rule]]
+match.app_id = '^(proton\.vpn\.app\.gtk|\.?protonvpn-app(-wrapped)?)$'
+default_floating = true
+
+# OBS Studio: keep rendering smoothly while on another workspace
+[[window_rule]]
+match.app_id = '^com\.obsproject\.Studio$'
+background_render = true
+
+# Floating Noctalia Settings & Umbriel portal dialogs
+[[window_rule]]
+match.app_id = '^dev\.noctalia\.Noctalia$'
+default_floating = true
+default_floating_size_px = { width = 1080, height = 920 }
+
+[[window_rule]]
+match.app_id = '^dev\.noctalia\.UmbrielSharePicker$'
+default_floating = true
+default_floating_size_px = { width = 800, height = 600 }
+
+[[window_rule]]
+match.app_id = '^dev\.noctalia\.UmbrielShortcuts$'
+default_floating = true
+default_floating_size_px = { width = 940, height = 640 }
+
+# Floating system & peripheral utilities
+[[window_rule]]
+match.app_id = '^(solaar|alsa-scarlett-gui|org\.pulseaudio\.pavucontrol|nm-connection-editor|xdg-desktop-portal-gtk)$'
+default_floating = true
+
+# Firefox: start on DP-1 workspace 1 ("browser") without pulling focus away from clean workspace 2
+[[window_rule]]
+match.app_id = '^firefox$'
+match.title = '^(?!(Picture-in-Picture|Incrustation vidéo)$)'
+match.at_startup = true
+default_workspace = "browser"
+default_focused = false
+
+# Firefox Picture-in-Picture (EN & FR titles)
+[[window_rule]]
+match.app_id = 'firefox$'
+match.title = '^(Picture-in-Picture|Incrustation vidéo)$'
+default_floating = true
+default_maximize = false
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+default_focused = false
+focus_on_activate = false
+
+# Communication on secondary monitor (DVI-D-1), maximized on its own workspace
+[[window_rule]]
+match.app_id = '^([dD]iscord(-phoenix|development)?|com\.discord\.(libdiscord|discord))$'
+default_workspace = "discord"
+default_maximize = true
+
+# Spotify: lives in its dedicated native scratchpad (toggled with Mod+S)
+[[window_rule]]
+match.app_id = '^[sS]potify$'
+default_scratchpad = "spotify"
+default_floating_size_px = { width = 1120, height = 760 }
+
+# Thunderbird: main window maximized on DVI-D-1 workspace 2 ("mail"); compose dialogs float
+[[window_rule]]
+match.app_id = '^thunderbird$'
+match.title = '^(?!(Rédaction|Write))'
+default_workspace = "mail"
+default_maximize = true
+
+[[window_rule]]
+match.app_id = '^thunderbird$'
+match.title = '^(Rédaction|Write)'
+default_floating = true
+default_maximize = false
+default_floating_size_px = { width = 1040, height = 760 }
+
+# At startup, let Discord & Thunderbird open on DVI-D-1 without stealing focus from DP-1
+[[window_rule]]
+match.app_id = '^([tT]hunderbird|[dD]iscord(-phoenix|development)?|com\.discord\.(libdiscord|discord))$'
+match.at_startup = true
+default_focused = false
+
+# ==============================================================================
+# Keybindings (AZERTY FR + vim navigation + Noctalia v5 IPC)
+# Defining [keybinds] replaces Umbriel's built-in defaults completely.
+[keybinds]
+"Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
+
+# Core applications
+"Mod+Return" = { action = "spawn ghostty", repeat = false }
+"Mod+B" = { action = "spawn firefox", repeat = false }
+"Mod+Shift+M" = { action = "spawn thunderbird", repeat = false }
+"Mod+E" = { action = "spawn ghostty -e yazi", repeat = false }
+"Mod+Shift+E" = { action = "spawn nautilus", repeat = false }
+"Mod+S" = "scratchpad-toggle spotify"
+
+# Noctalia v5 panels & actions
+"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+C" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false }
+"Mod+W" = { action = "spawn noctalia msg panel-toggle wallpaper", repeat = false }
+"Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+"Mod+X" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Mod+Alt+L" = { action = "spawn noctalia msg session lock", allow_when_locked = true, allow_when_inhibited = true, repeat = false }
+"Alt+Tab" = "spawn noctalia msg window-switcher hold"
+"Alt+Shift+Tab" = "spawn noctalia msg window-switcher hold reverse"
+
+# Gaming mode (Performance + Caffeine + DND)
+"Mod+Shift+G" = { action = "spawn gaming-mode toggle", allow_when_inhibited = true, repeat = false }
+
+# Umbriel Overview (type to search immediately in Noctalia launcher) & Spread Overview
+"Mod+O" = { action = "overview-toggle", repeat = false }
+"Mod+Shift+O" = { action = "overview-toggle spread", repeat = false }
+
+# Cycle layout mode on the active workspace (scrolling / dwindle / master / stacking)
+"Mod+Alt+Space" = { action = "workspace-set-layout toggle", repeat = false }
+
+# Screenshots, annotation, color picker & manual day/night switch
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Mod+Shift+S" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Shift+Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Mod+Shift+A" = { action = "spawn noctalia msg screenshot-annotate", repeat = false }
+"Mod+Shift+P" = { action = "spawn noctalia msg color-pick", repeat = false }
+"Mod+Shift+D" = { action = "spawn darkman toggle", repeat = false }
+
+# Window & column management
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-secondary-extent"
+"Mod+T" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+T" = { action = "column-toggle-tabbed", repeat = false }
+"Mod+G" = "column-center"
+"Mod+Comma" = "window-consume-or-expel-left"
+"Mod+Semicolon" = "window-consume-or-expel-right"
+
+# Vim & arrow navigation (columns horizontally, windows/workspaces vertically)
+"Mod+H" = "window-focus-left"
+"Mod+L" = "window-focus-right"
+"Mod+J" = "window-focus-or-workspace-down"
+"Mod+K" = "window-focus-or-workspace-up"
+"Mod+Left" = "window-focus-left"
+"Mod+Right" = "window-focus-right"
+"Mod+Down" = "window-focus-or-workspace-down"
+"Mod+Up" = "window-focus-or-workspace-up"
+
+# Move columns & windows
+"Mod+Shift+H" = "column-move-left"
+"Mod+Shift+L" = "column-move-right"
+"Mod+Shift+J" = "window-move-or-workspace-down"
+"Mod+Shift+K" = "window-move-or-workspace-up"
+"Mod+Shift+Left" = "column-move-left"
+"Mod+Shift+Right" = "column-move-right"
+"Mod+Shift+Down" = "window-move-or-workspace-down"
+"Mod+Shift+Up" = "window-move-or-workspace-up"
+
+# Dual-monitor focus & move (DP-1 <-> DVI-D-1)
+"Mod+Ctrl+H" = "output-focus-left"
+"Mod+Ctrl+L" = "output-focus-right"
+"Mod+Ctrl+Left" = "output-focus-left"
+"Mod+Ctrl+Right" = "output-focus-right"
+"Mod+Ctrl+Shift+H" = "column-move-to-output-left"
+"Mod+Ctrl+Shift+L" = "column-move-to-output-right"
+"Mod+Ctrl+Shift+Left" = "column-move-to-output-left"
+"Mod+Ctrl+Shift+Right" = "column-move-to-output-right"
+
+# Vertical workspace switching
+"Mod+U" = "workspace-next"
+"Mod+I" = "workspace-previous"
+"Mod+Page_Down" = "workspace-next"
+"Mod+Page_Up" = "workspace-previous"
+"Mod+Ctrl+U" = "column-move-to-workspace-next"
+"Mod+Ctrl+I" = "column-move-to-workspace-previous"
+
+# AZERTY FR top number row -> workspaces 1..9 (without needing Shift)
+"Mod+ampersand" = "workspace-switch --index 1"
+"Mod+eacute" = "workspace-switch --index 2"
+"Mod+quotedbl" = "workspace-switch --index 3"
+"Mod+apostrophe" = "workspace-switch --index 4"
+"Mod+parenleft" = "workspace-switch --index 5"
+"Mod+minus" = "workspace-switch --index 6"
+"Mod+egrave" = "workspace-switch --index 7"
+"Mod+underscore" = "workspace-switch --index 8"
+"Mod+ccedilla" = "workspace-switch --index 9"
+
+"Mod+Shift+ampersand" = "column-move-to-workspace --index 1"
+"Mod+Shift+eacute" = "column-move-to-workspace --index 2"
+"Mod+Shift+quotedbl" = "column-move-to-workspace --index 3"
+"Mod+Shift+apostrophe" = "column-move-to-workspace --index 4"
+"Mod+Shift+parenleft" = "column-move-to-workspace --index 5"
+"Mod+Shift+minus" = "column-move-to-workspace --index 6"
+"Mod+Shift+egrave" = "column-move-to-workspace --index 7"
+"Mod+Shift+underscore" = "column-move-to-workspace --index 8"
+"Mod+Shift+ccedilla" = "column-move-to-workspace --index 9"
+
+# Mouse wheel scrolling (workspaces vertically, columns horizontally)
+"Mod+WheelDown" = { action = "workspace-next", cooldown_ms = 150 }
+"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }
+"Mod+Shift+WheelDown" = "window-focus-right"
+"Mod+Shift+WheelUp" = "window-focus-left"
+"Mod+WheelRight" = "window-focus-right"
+"Mod+WheelLeft" = "window-focus-left"
+
+# Audio & media keys via Noctalia IPC (stay active even when locked or when a game inhibits shortcuts)
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up 5", allow_when_locked = true, allow_when_inhibited = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down 5", allow_when_locked = true, allow_when_inhibited = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, allow_when_inhibited = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, allow_when_inhibited = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, allow_when_inhibited = true, repeat = false }
+"XF86AudioPause" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, allow_when_inhibited = true, repeat = false }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true, allow_when_inhibited = true }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true, allow_when_inhibited = true }
+
+# Escape hatch for VMs / remote desktop shortcut inhibitors
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
