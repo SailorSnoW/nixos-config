@@ -170,7 +170,7 @@ def main() -> int:
     active_app_id: str | None = None
     overview_open = False
     active_osu = False
-    desktop_profile = read_solaar_dpi()
+    desktop_profile: tuple[int, int, int] = (DEFAULT_DPI, DEFAULT_DPI, DEFAULT_LOD)
 
     proc = subprocess.Popen(
         ["umbriel", "subscribe", "windows,overview"],
@@ -181,7 +181,7 @@ def main() -> int:
 
     stopping = False
 
-    def handle_signal(signum: int, _frame: object) -> None:
+    def handle_signal(_signum: int, _frame: object) -> None:
         nonlocal stopping
         stopping = True
         proc.terminate()

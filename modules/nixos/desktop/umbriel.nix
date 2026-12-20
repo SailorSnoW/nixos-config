@@ -39,8 +39,6 @@
     # native on-demand XWayland, SDDM session, and xdg-desktop-portal-umbriel)
     umbriel.enable = true;
 
-    dconf.enable = true;
-
     # Enable GTK applications to load SVG & WebP images (e.g. rose-pine-icon-theme, previews)
     gdk-pixbuf.modulePackages = [
       pkgs.librsvg

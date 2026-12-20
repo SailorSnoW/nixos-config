@@ -10,13 +10,6 @@
 [include.optional]
 files = ["noctalia.toml"]
 
-# Optional bundled GLSL shaders (available after switch under /run/current-system/sw/share/umbriel/effects/):
-# [include]
-# files = [
-#   "/run/current-system/sw/share/umbriel/effects/border/pulse/effect.toml",
-#   "/run/current-system/sw/share/umbriel/effects/animation/workspace_wipe/effect.toml",
-# ]
-
 # ==============================================================================
 # General & Startup
 [general]
@@ -25,7 +18,7 @@ autostart = [
   "solaar --window=hide",
   "usbguard-notifier",
   # Land on a clean empty workspace 2 on DP-1 while Firefox starts in workspace 1 ("browser")
-  "umbriel msg workspace-switch browser && umbriel msg workspace-switch --index 2 --output DP-1",
+  "umbriel msg workspace-switch --index 2 --output DP-1",
   "firefox",
   "discord-phoenix",
   "spotify",
@@ -287,13 +280,10 @@ block_capture = true
 # Cached wallpaper blur for translucent desktop windows (minimal GPU cost on RTX 2060)
 [[window_rule]]
 blur = true
-blur_optimized = true
 
 # Frosted glass behind Ghostty
 [[window_rule]]
 match.app_id = '^com\.mitchellh\.ghostty$'
-blur = true
-blur_optimized = true
 blur_ignore_alpha = 0.01
 
 # Gaming: pin fullscreen games to DP-1 (1440p VRR + tearing) with zero decorations for Direct Scanout
@@ -344,7 +334,6 @@ shadow = false
 [[window_rule]]
 match.app_id = '^[sS]team$'
 match.title = '^notificationtoasts_[0-9]+_desktop$'
-default_floating = true
 default_position = { x = 10, y = 10, anchor = "bottom_right" }
 default_focused = false
 default_pinned = true
@@ -391,7 +380,7 @@ default_focused = false
 
 # Firefox Picture-in-Picture (EN & FR titles)
 [[window_rule]]
-match.app_id = 'firefox$'
+match.app_id = '^firefox$'
 match.title = '^(Picture-in-Picture|Incrustation vidéo)$'
 default_floating = true
 default_maximize = false
@@ -427,7 +416,7 @@ default_floating_size_px = { width = 1040, height = 760 }
 
 # At startup, let Discord & Thunderbird open on DVI-D-1 without stealing focus from DP-1
 [[window_rule]]
-match.app_id = '^([tT]hunderbird|[dD]iscord(-phoenix|development)?|com\.discord\.(libdiscord|discord))$'
+match.app_id = '^(thunderbird|[dD]iscord(-phoenix|development)?|com\.discord\.(libdiscord|discord))$'
 match.at_startup = true
 default_focused = false
 

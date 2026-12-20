@@ -52,14 +52,12 @@ in
     systemd.enable = false;
     checkConfig = true;
 
-    # Ensure Noctalia hooks and template scripts (`umbriel/apply.sh`) always have required tools on PATH
+    # Ensure Noctalia template scripts (`umbriel/apply.sh`, `gtk*/apply.sh`) always have required tools on PATH
     extraPackages = with pkgs; [
       bash
-      darkman
       dconf
       diffutils
       gawk
-      gnugrep
     ];
 
     settings = {
@@ -128,10 +126,6 @@ in
         network_poll_seconds = 5.0;
         disk_poll_seconds = 30.0;
       };
-
-      # Disabled on Umbriel: `[overview] background_blur = true` + `workspace_wallpaper = true`
-      # blurs the live wallpaper natively behind the Overview without needing a Niri backdrop layer.
-      backdrop.enabled = false;
 
       location = {
         auto_locate = false;

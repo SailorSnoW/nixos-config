@@ -34,7 +34,7 @@
       audio-file-auto = "fuzzy";
       audio-display = "embedded-first";
 
-      # --- Frameless UI for uosc + Umbriel `prefer-no-csd` ---
+      # --- Frameless UI for uosc + Umbriel `prefer_no_csd` ---
       osc = false;
       osd-bar = false;
       border = false;
