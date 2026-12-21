@@ -7,7 +7,10 @@
   ...
 }:
 let
-  noctaliaPkg = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  noctaliaMsg = outputs.lib.mkNoctaliaMsg {
+    inherit pkgs;
+    noctalia = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  };
 
   stremioSandboxed = outputs.lib.mkGuiSandbox {
     inherit pkgs;
@@ -48,7 +51,7 @@ let
   gamingMode = pkgs.writeShellApplication {
     name = "gaming-mode";
     runtimeInputs = [
-      noctaliaPkg
+      noctaliaMsg
       pkgs.coreutils
       pkgs.power-profiles-daemon
       pkgs.util-linux
@@ -61,24 +64,8 @@ let
       exec 9>"$state_dir/lock"
       flock 9
 
-      find_noctalia_display() {
-        if [ -n "''${WAYLAND_DISPLAY:-}" ] && [ -S "$runtime_dir/noctalia-$WAYLAND_DISPLAY.sock" ]; then
-          printf '%s\n' "$WAYLAND_DISPLAY"
-          return 0
-        fi
-        for sock in "$runtime_dir"/noctalia-wayland-*.sock; do
-          [ -S "$sock" ] || continue
-          base="''${sock##*/noctalia-}"
-          printf '%s\n' "''${base%.sock}"
-          return 0
-        done
-        return 1
-      }
-
       noctalia_msg() {
-        local display
-        display=$(find_noctalia_display) || return 1
-        XDG_RUNTIME_DIR="$runtime_dir" WAYLAND_DISPLAY="$display" noctalia msg "$@" >/dev/null 2>&1
+        noctalia-msg "$@" >/dev/null 2>&1
       }
 
       enable_effects() {

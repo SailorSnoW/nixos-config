@@ -9,6 +9,7 @@ let
   inherit (outputs.lib) constants;
   inherit (constants.theme) wallpapers;
   noctaliaEnabled = config.programs.noctalia.enable or false;
+  btopThemes = "${config.xdg.configHome}/btop/themes";
 
   rosePineSwitch = pkgs.writeShellApplication {
     name = "rose-pine-switch";
@@ -17,26 +18,31 @@ let
       pkgs.dconf
       pkgs.procps
     ]
-    ++ lib.optional noctaliaEnabled config.programs.noctalia.package;
+    ++ lib.optional noctaliaEnabled (
+      outputs.lib.mkNoctaliaMsg {
+        inherit pkgs;
+        noctalia = config.programs.noctalia.package;
+      }
+    );
     text = ''
       mode="''${1:-dark}"
       if [ "$mode" = "light" ]; then
         icon_theme="rose-pine-dawn"
         gtk_theme="adw-gtk3"
         noctalia_wallpaper="$HOME/${wallpapers.lightRel}"
-        btop_theme="${config.xdg.configHome}/btop/themes/rose-pine-dawn.theme"
+        btop_theme="${btopThemes}/rose-pine-dawn.theme"
         portal_scheme="prefer-light"
       else
         icon_theme="rose-pine-moon"
         gtk_theme="adw-gtk3-dark"
         noctalia_wallpaper="$HOME/${wallpapers.darkRel}"
-        btop_theme="${config.xdg.configHome}/btop/themes/rose-pine-moon.theme"
+        btop_theme="${btopThemes}/rose-pine-moon.theme"
         portal_scheme="prefer-dark"
       fi
 
       # 1. btop active theme symlink (always works, even headless/SSH)
-      mkdir -p "${config.xdg.configHome}/btop/themes"
-      ln -sfn "$btop_theme" "${config.xdg.configHome}/btop/themes/rose-pine-active.theme"
+      mkdir -p "${btopThemes}"
+      ln -sfn "$btop_theme" "${btopThemes}/rose-pine-active.theme"
       pkill -USR2 btop 2>/dev/null || true
 
       # 2. GTK3 / GTK4 / libadwaita / dconf preferences
@@ -44,32 +50,10 @@ let
       dconf write /org/gnome/desktop/interface/gtk-theme "'$gtk_theme'" 2>/dev/null || true
       dconf write /org/gnome/desktop/interface/icon-theme "'$icon_theme'" 2>/dev/null || true
 
-      # 3. Umbriel + Noctalia v5 (probe Noctalia IPC socket; Nix wraps the binary as .noctalia-wrapped_)
+      # 3. Umbriel + Noctalia v5 (skipped when no Noctalia instance is reachable)
       ${lib.optionalString noctaliaEnabled ''
-        runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-        noctalia_display=""
-
-        if [ -n "''${WAYLAND_DISPLAY:-}" ] && [ -S "$runtime_dir/noctalia-$WAYLAND_DISPLAY.sock" ]; then
-          noctalia_display="$WAYLAND_DISPLAY"
-        else
-          for sock in "$runtime_dir"/noctalia-wayland-*.sock; do
-            [ -S "$sock" ] || continue
-            base="''${sock##*/noctalia-}"
-            candidate="''${base%.sock}"
-            if XDG_RUNTIME_DIR="$runtime_dir" WAYLAND_DISPLAY="$candidate" \
-              noctalia msg theme-mode-get >/dev/null 2>&1; then
-              noctalia_display="$candidate"
-              break
-            fi
-          done
-        fi
-
-        if [ -n "$noctalia_display" ]; then
-          XDG_RUNTIME_DIR="$runtime_dir" WAYLAND_DISPLAY="$noctalia_display" \
-            noctalia msg theme-mode-set "$mode" 2>/dev/null || true
-          XDG_RUNTIME_DIR="$runtime_dir" WAYLAND_DISPLAY="$noctalia_display" \
-            noctalia msg wallpaper-set "$noctalia_wallpaper" 2>/dev/null || true
-        fi
+        noctalia-msg theme-mode-set "$mode" 2>/dev/null || true
+        noctalia-msg wallpaper-set "$noctalia_wallpaper" 2>/dev/null || true
       ''}
     '';
   };
@@ -77,10 +61,10 @@ in
 {
   # Seed active symlink for btop so it always exists on first launch
   home.activation.initRosePineActiveThemes = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    mkdir -p "${config.xdg.configHome}/btop/themes"
-    if [ ! -e "${config.xdg.configHome}/btop/themes/rose-pine-active.theme" ]; then
-      ln -sfn "${config.xdg.configHome}/btop/themes/rose-pine-moon.theme" \
-        "${config.xdg.configHome}/btop/themes/rose-pine-active.theme"
+    mkdir -p "${btopThemes}"
+    if [ ! -e "${btopThemes}/rose-pine-active.theme" ]; then
+      ln -sfn "${btopThemes}/rose-pine-moon.theme" \
+        "${btopThemes}/rose-pine-active.theme"
     fi
   '';
 
