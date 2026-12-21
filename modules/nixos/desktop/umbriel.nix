@@ -26,11 +26,10 @@
     # Required for xdg-desktop-portal-gnome's Nautilus FileChooser
     dbus.packages = [ pkgs.nautilus ];
 
-    # System services required by Noctalia v5, SDDM avatars, and Nautilus (Trash, MTP, removable media)
-    # (NetworkManager and Bluetooth are enabled in networking.nix & audio.nix)
+    # System services required by Noctalia v5 and Nautilus (Trash, MTP, removable media)
+    # (NetworkManager, Bluetooth and AccountsService are enabled in networking.nix, audio.nix & avatar.nix)
     upower.enable = true;
     power-profiles-daemon.enable = true;
-    accounts-daemon.enable = true;
     gvfs.enable = true; # Also enables udisks2 and FUSE
   };
 
@@ -70,12 +69,6 @@
     # System-wide fallback cursor theme (XWayland / SDDM / Wayland clients)
     icons.fallbackCursorThemes = [ outputs.lib.constants.theme.cursor.name ];
   };
-
-  # Fallback Unicode & color emoji fonts for desktop apps
-  fonts.packages = with pkgs; [
-    noto-fonts
-    noto-fonts-color-emoji
-  ];
 
   environment = {
     # Ensure GTK themes & desktop thumbnailers are exposed under /run/current-system/sw/share

@@ -68,6 +68,7 @@ in
           enable = true;
           pkiBundle = "/var/lib/sbctl";
           configurationLimit = 10;
+          settings.editor = false; # No kernel cmdline editing from the boot menu
         };
       };
     })

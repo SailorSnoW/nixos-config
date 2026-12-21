@@ -4,6 +4,9 @@
   pkgs,
   ...
 }:
+let
+  freeBufferPoolProfile = "Limit Free Buffer Pool On Wayland Compositors";
+in
 {
   hardware = {
     graphics = {
@@ -24,40 +27,35 @@
 
   services.xserver.videoDrivers = [ "nvidia" ];
 
-  environment = {
-    # Wayland compositor + NVIDIA mitigation: prevent EGL/GBM free buffer pool from bloating VRAM on RTX 2060 (6 Go).
-    # Match both `umbriel` and `.umbriel-wrapped` because the Nix package uses `makeBinaryWrapper`.
-    etc."nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json" =
-      lib.mkIf config.programs.umbriel.enable {
-        text = builtins.toJSON {
-          rules = [
-            {
+  # Wayland compositor + NVIDIA mitigation: prevent EGL/GBM free buffer pool from bloating VRAM on RTX 2060 (6 Go).
+  # Match both `umbriel` and `.umbriel-wrapped` because the Nix package uses `makeBinaryWrapper`.
+  environment.etc."nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json" =
+    lib.mkIf (config.programs.umbriel.enable or false) {
+      text = builtins.toJSON {
+        rules =
+          map
+            (procname: {
               pattern = {
                 feature = "procname";
-                matches = "umbriel";
+                matches = procname;
               };
-              profile = "Limit Free Buffer Pool On Wayland Compositors";
-            }
-            {
-              pattern = {
-                feature = "procname";
-                matches = ".umbriel-wrapped";
-              };
-              profile = "Limit Free Buffer Pool On Wayland Compositors";
-            }
-          ];
-          profiles = [
-            {
-              name = "Limit Free Buffer Pool On Wayland Compositors";
-              settings = [
-                {
-                  key = "GLVidHeapReuseRatio";
-                  value = 0;
-                }
-              ];
-            }
-          ];
-        };
+              profile = freeBufferPoolProfile;
+            })
+            [
+              "umbriel"
+              ".umbriel-wrapped"
+            ];
+        profiles = [
+          {
+            name = freeBufferPoolProfile;
+            settings = [
+              {
+                key = "GLVidHeapReuseRatio";
+                value = 0;
+              }
+            ];
+          }
+        ];
       };
-  };
+    };
 }

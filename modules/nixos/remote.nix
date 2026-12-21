@@ -1,11 +1,46 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
 {
   # Tailscale VPN
   services.tailscale.enable = true;
+
+  # Sandbox tailscaled
+  systemd.services.tailscaled.serviceConfig = {
+    ProtectHome = true;
+    ProtectKernelLogs = true;
+    ProtectClock = true;
+    ProtectKernelModules = true;
+    PrivateTmp = true;
+    RestrictRealtime = true;
+    LockPersonality = true;
+    RestrictSUIDSGID = true;
+    SystemCallArchitectures = "native";
+  };
+
+  # Hardened SSH server (declarative key-only auth, reachable only via Tailscale `tailscale0`)
+  services.openssh = {
+    enable = true;
+    openFirewall = false;
+    # Block user-writable ~/.ssh/authorized_keys so malware cannot persist via SSH
+    authorizedKeysFiles = lib.mkForce [ "/etc/ssh/authorized_keys.d/%u" ];
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+      AllowUsers = [ config.custom.user.name ];
+      AllowTcpForwarding = "no";
+      AllowAgentForwarding = "no";
+      X11Forwarding = false;
+      MaxAuthTries = 3;
+      LoginGraceTime = 30;
+      ClientAliveInterval = 300;
+      ClientAliveCountMax = 2;
+    };
+  };
 
   networking.firewall = {
     checkReversePath = "loose";

@@ -4,6 +4,17 @@
   pkgs,
   ...
 }:
+let
+  loginRules = config.security.pam.services.login.rules;
+  faillock = {
+    modulePath = "${pkgs.linux-pam}/lib/security/pam_faillock.so";
+    limits = [
+      "deny=5"
+      "fail_interval=900"
+      "unlock_time=600"
+    ];
+  };
+in
 {
   security = {
     # Mandatory Access Control
@@ -32,33 +43,26 @@
       rules = {
         auth = {
           faillock_preauth = {
-            order = config.security.pam.services.login.rules.auth.unix-early.order - 10;
+            order = loginRules.auth.unix-early.order - 10;
             control = "required";
-            modulePath = "${pkgs.linux-pam}/lib/security/pam_faillock.so";
+            inherit (faillock) modulePath;
             args = [
               "preauth"
               "silent"
-              "deny=5"
-              "fail_interval=900"
-              "unlock_time=600"
-            ];
+            ]
+            ++ faillock.limits;
           };
           faillock_authfail = {
-            order = config.security.pam.services.login.rules.auth.unix.order + 10;
+            order = loginRules.auth.unix.order + 10;
             control = "[default=die]";
-            modulePath = "${pkgs.linux-pam}/lib/security/pam_faillock.so";
-            args = [
-              "authfail"
-              "deny=5"
-              "fail_interval=900"
-              "unlock_time=600"
-            ];
+            inherit (faillock) modulePath;
+            args = [ "authfail" ] ++ faillock.limits;
           };
         };
         account.faillock = {
-          order = config.security.pam.services.login.rules.account.unix.order - 10;
+          order = loginRules.account.unix.order - 10;
           control = "required";
-          modulePath = "${pkgs.linux-pam}/lib/security/pam_faillock.so";
+          inherit (faillock) modulePath;
         };
       };
     };
@@ -75,22 +79,8 @@
     };
   };
 
-  # Disable core dumps to avoid leaking in-memory secrets to disk & harden tailscaled
-  systemd = {
-    coredump.enable = false;
-
-    services.tailscaled.serviceConfig = {
-      ProtectHome = true;
-      ProtectKernelLogs = true;
-      ProtectClock = true;
-      ProtectKernelModules = true;
-      PrivateTmp = true;
-      RestrictRealtime = true;
-      LockPersonality = true;
-      RestrictSUIDSGID = true;
-      SystemCallArchitectures = "native";
-    };
-  };
+  # Disable core dumps to avoid leaking in-memory secrets to disk
+  systemd.coredump.enable = false;
 
   # RAM-backed /tmp wiped on reboot (50% cap is allocated only on demand)
   boot = {
@@ -99,9 +89,6 @@
       tmpfsSize = "50%";
       cleanOnBoot = true;
     };
-
-    # Explicitly disable systemd-boot kernel cmdline editor under Lanzaboote
-    lanzaboote.settings.editor = lib.mkIf config.custom.secureBoot.enable false;
 
     # Memory & allocator hardening (compatible with out-of-tree NVIDIA open kernel modules;
     # `lockdown=integrity` is intentionally omitted until out-of-tree modules are signed)

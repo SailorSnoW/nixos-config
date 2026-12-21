@@ -7,6 +7,7 @@
 }:
 let
   inherit (outputs.lib.constants.theme) cursor;
+  inherit (outputs.lib.constants.theme.palettes) moon;
   inherit (config.services.xserver) xkb;
   libinputMouse = config.services.libinput.mouse;
 
@@ -65,43 +66,43 @@ let
         FormPosition = "center";
 
         # Rosé Pine Moon palette
-        HeaderTextColor = "#e0def4";
-        DateTextColor = "#908caa";
-        TimeTextColor = "#e0def4";
+        HeaderTextColor = moon.text;
+        DateTextColor = moon.subtle;
+        TimeTextColor = moon.text;
 
-        FormBackgroundColor = "#232136";
-        BackgroundColor = "#232136";
-        DimBackgroundColor = "#232136";
+        FormBackgroundColor = moon.base;
+        BackgroundColor = moon.base;
+        DimBackgroundColor = moon.base;
 
-        LoginFieldBackgroundColor = "#2a273f";
-        PasswordFieldBackgroundColor = "#2a273f";
-        LoginFieldTextColor = "#e0def4";
-        PasswordFieldTextColor = "#e0def4";
-        UserIconColor = "#c4a7e7";
-        PasswordIconColor = "#c4a7e7";
+        LoginFieldBackgroundColor = moon.surface;
+        PasswordFieldBackgroundColor = moon.surface;
+        LoginFieldTextColor = moon.text;
+        PasswordFieldTextColor = moon.text;
+        UserIconColor = moon.iris;
+        PasswordIconColor = moon.iris;
 
-        PlaceholderTextColor = "#908caa";
-        WarningColor = "#eb6f92";
+        PlaceholderTextColor = moon.subtle;
+        WarningColor = moon.love;
 
-        LoginButtonTextColor = "#232136";
-        LoginButtonBackgroundColor = "#c4a7e7";
-        SystemButtonsIconsColor = "#e0def4";
-        SessionButtonTextColor = "#e0def4";
-        VirtualKeyboardButtonTextColor = "#e0def4";
+        LoginButtonTextColor = moon.base;
+        LoginButtonBackgroundColor = moon.iris;
+        SystemButtonsIconsColor = moon.text;
+        SessionButtonTextColor = moon.text;
+        VirtualKeyboardButtonTextColor = moon.text;
 
-        DropdownTextColor = "#e0def4";
-        DropdownSelectedBackgroundColor = "#44415a";
-        DropdownBackgroundColor = "#2a273f";
+        DropdownTextColor = moon.text;
+        DropdownSelectedBackgroundColor = moon.highlight-med;
+        DropdownBackgroundColor = moon.surface;
 
-        HighlightTextColor = "#232136";
-        HighlightBackgroundColor = "#ea9a97";
-        HighlightBorderColor = "#c4a7e7";
+        HighlightTextColor = moon.base;
+        HighlightBackgroundColor = moon.rose;
+        HighlightBorderColor = moon.iris;
 
-        HoverUserIconColor = "#ea9a97";
-        HoverPasswordIconColor = "#ea9a97";
-        HoverSystemButtonsIconsColor = "#ea9a97";
-        HoverSessionButtonTextColor = "#ea9a97";
-        HoverVirtualKeyboardButtonTextColor = "#ea9a97";
+        HoverUserIconColor = moon.rose;
+        HoverPasswordIconColor = moon.rose;
+        HoverSystemButtonsIconsColor = moon.rose;
+        HoverSessionButtonTextColor = moon.rose;
+        HoverVirtualKeyboardButtonTextColor = moon.rose;
 
         # Behavior
         ForceLastUser = "true";
