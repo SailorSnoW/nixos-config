@@ -59,7 +59,10 @@
     let
       inherit (self) outputs;
       flakeLib = import ./lib { inherit inputs outputs; };
-      inherit (flakeLib) forAllSystems mkDarwinSystem mkNixosSystem;
+      inherit (flakeLib) mkDarwinSystem mkNixosSystem;
+
+      # Evaluate an attribute set once per supported system with its (overlay-free) nixpkgs
+      eachSystem = mkOutput: flakeLib.forAllSystems (system: mkOutput nixpkgs.legacyPackages.${system});
 
       nixSource = nixpkgs.lib.fileset.toSource {
         root = ./.;
@@ -71,52 +74,40 @@
       lib = flakeLib;
 
       # Custom packages, accessible through 'nix build', 'nix shell', etc.
-      packages = forAllSystems (system: import ./pkgs nixpkgs.legacyPackages.${system});
+      packages = eachSystem (import ./pkgs);
 
       # Formatter for 'nix fmt'
-      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
+      formatter = eachSystem (pkgs: pkgs.nixfmt-tree);
 
       # Automated formatting and static analysis checks for 'nix flake check'
-      checks = forAllSystems (
-        system:
+      checks = eachSystem (
+        pkgs:
         let
-          pkgs = nixpkgs.legacyPackages.${system};
+          mkCheck =
+            tool: command:
+            pkgs.runCommand "check-${tool.pname}" { nativeBuildInputs = [ tool ]; } ''
+              ${command} ${nixSource}
+              touch $out
+            '';
         in
         {
-          formatting = pkgs.runCommand "check-nixfmt" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
-            nixfmt --check ${nixSource}
-            touch $out
-          '';
-
-          statix = pkgs.runCommand "check-statix" { nativeBuildInputs = [ pkgs.statix ]; } ''
-            statix check ${nixSource}
-            touch $out
-          '';
-
-          deadnix = pkgs.runCommand "check-deadnix" { nativeBuildInputs = [ pkgs.deadnix ]; } ''
-            deadnix --fail ${nixSource}
-            touch $out
-          '';
+          formatting = mkCheck pkgs.nixfmt "nixfmt --check";
+          statix = mkCheck pkgs.statix "statix check";
+          deadnix = mkCheck pkgs.deadnix "deadnix --fail";
         }
       );
 
       # Development shell for editing and checking this repository
-      devShells = forAllSystems (
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-        in
-        {
-          default = pkgs.mkShellNoCC {
-            packages = with pkgs; [
-              nixfmt-tree
-              statix
-              deadnix
-              nixd
-            ];
-          };
-        }
-      );
+      devShells = eachSystem (pkgs: {
+        default = pkgs.mkShellNoCC {
+          packages = with pkgs; [
+            nixfmt-tree
+            statix
+            deadnix
+            nixd
+          ];
+        };
+      });
 
       # Custom packages and modifications, exported as overlays
       overlays = import ./overlays { inherit inputs; };
