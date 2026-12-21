@@ -1,285 +1,71 @@
+local in_cwd = { filter = { cwd = true } }
+
+-- Defer `Snacks` lookups until the mapping is pressed
+local function pick(source, opts)
+    return function()
+        Snacks.picker[source](opts)
+    end
+end
+
+local function explore(opts)
+    return function()
+        Snacks.explorer.open(opts)
+    end
+end
+
 return {
     "snacks.nvim",
     priority = 1000,
     lazy = false,
     keys = {
-        {
-            "<leader>,",
-            function()
-                Snacks.picker.buffers()
-            end,
-            desc = "Buffers",
-        },
-        {
-            "<leader>/",
-            function()
-                Snacks.picker.grep({ filter = { cwd = true } })
-            end,
-            desc = "Grep (Cwd)",
-        },
-        {
-            "<leader>:",
-            function()
-                Snacks.picker.command_history()
-            end,
-            desc = "Command History",
-        },
-        {
-            "<leader><space>",
-            function()
-                Snacks.picker.files({ filter = { cwd = true } })
-            end,
-            desc = "Find Files",
-        },
+        { "<leader>,", pick("buffers"), desc = "Buffers" },
+        { "<leader>/", pick("grep", in_cwd), desc = "Grep (Cwd)" },
+        { "<leader>:", pick("command_history"), desc = "Command History" },
+        { "<leader><space>", pick("files", in_cwd), desc = "Find Files" },
+
         -- find
-        {
-            "<leader>fb",
-            function()
-                Snacks.picker.buffers()
-            end,
-            desc = "Buffers",
-        },
-        {
-            "<leader>ff",
-            function()
-                Snacks.picker.files({ filter = { cwd = true } })
-            end,
-            desc = "Find Files",
-        },
-        {
-            "<leader>fF",
-            function()
-                Snacks.picker.files()
-            end,
-            desc = "Find Files (Root Dir)",
-        },
+        { "<leader>fb", pick("buffers"), desc = "Buffers" },
+        { "<leader>ff", pick("files", in_cwd), desc = "Find Files" },
+        { "<leader>fF", pick("files"), desc = "Find Files (Root Dir)" },
+        { "<leader>fg", pick("git_files"), desc = "Find Git Files" },
+        { "<leader>fr", pick("recent"), desc = "Recent" },
 
-        {
-            "<leader>fg",
-            function()
-                Snacks.picker.git_files()
-            end,
-            desc = "Find Git Files",
-        },
-        {
-            "<leader>fr",
-            function()
-                Snacks.picker.recent()
-            end,
-            desc = "Recent",
-        },
         -- Grep
-        {
-            "<leader>sb",
-            function()
-                Snacks.picker.lines()
-            end,
-            desc = "Buffer Lines",
-        },
-        {
-            "<leader>sB",
-            function()
-                Snacks.picker.grep_buffers()
-            end,
-            desc = "Grep Open Buffers",
-        },
-        {
-            "<leader>sg",
-            function()
-                Snacks.picker.grep({ filter = { cwd = true } })
-            end,
-            desc = "Grep",
-        },
-        {
-            "<leader>sG",
-            function()
-                Snacks.picker.grep()
-            end,
-            desc = "Grep (Cwd)",
-        },
+        { "<leader>sb", pick("lines"), desc = "Buffer Lines" },
+        { "<leader>sB", pick("grep_buffers"), desc = "Grep Open Buffers" },
+        { "<leader>sg", pick("grep", in_cwd), desc = "Grep" },
+        { "<leader>sG", pick("grep"), desc = "Grep (Root Dir)" },
+        { "<leader>sw", pick("grep_word"), desc = "Visual selection or word", mode = { "n", "x" } },
 
-        {
-            "<leader>sw",
-            function()
-                Snacks.picker.grep_word()
-            end,
-            desc = "Visual selection or word",
-            mode = { "n", "x" },
-        },
         -- search
-        {
-            '<leader>s"',
-            function()
-                Snacks.picker.registers()
-            end,
-            desc = "Registers",
-        },
-        {
-            "<leader>sa",
-            function()
-                Snacks.picker.autocmds()
-            end,
-            desc = "Autocmds",
-        },
-        {
-            "<leader>sc",
-            function()
-                Snacks.picker.command_history()
-            end,
-            desc = "Command History",
-        },
-        {
-            "<leader>sC",
-            function()
-                Snacks.picker.commands()
-            end,
-            desc = "Commands",
-        },
-        {
-            "<leader>sd",
-            function()
-                Snacks.picker.diagnostics()
-            end,
-            desc = "Diagnostics",
-        },
-        {
-            "<leader>sh",
-            function()
-                Snacks.picker.help()
-            end,
-            desc = "Help Pages",
-        },
-        {
-            "<leader>sH",
-            function()
-                Snacks.picker.highlights()
-            end,
-            desc = "Highlights",
-        },
-        {
-            "<leader>sj",
-            function()
-                Snacks.picker.jumps()
-            end,
-            desc = "Jumps",
-        },
-        {
-            "<leader>sk",
-            function()
-                Snacks.picker.keymaps()
-            end,
-            desc = "Keymaps",
-        },
-        {
-            "<leader>sl",
-            function()
-                Snacks.picker.loclist()
-            end,
-            desc = "Location List",
-        },
-        {
-            "<leader>sM",
-            function()
-                Snacks.picker.man()
-            end,
-            desc = "Man Pages",
-        },
-        {
-            "<leader>sm",
-            function()
-                Snacks.picker.marks()
-            end,
-            desc = "Marks",
-        },
-        {
-            "<leader>sR",
-            function()
-                Snacks.picker.resume()
-            end,
-            desc = "Resume",
-        },
-        {
-            "<leader>sq",
-            function()
-                Snacks.picker.qflist()
-            end,
-            desc = "Quickfix List",
-        },
-        {
-            "<leader>uC",
-            function()
-                Snacks.picker.colorschemes()
-            end,
-            desc = "Colorschemes",
-        },
-        {
-            "<leader>qp",
-            function()
-                Snacks.picker.projects()
-            end,
-            desc = "Projects",
-        },
+        { '<leader>s"', pick("registers"), desc = "Registers" },
+        { "<leader>sa", pick("autocmds"), desc = "Autocmds" },
+        { "<leader>sc", pick("command_history"), desc = "Command History" },
+        { "<leader>sC", pick("commands"), desc = "Commands" },
+        { "<leader>sd", pick("diagnostics"), desc = "Diagnostics" },
+        { "<leader>sh", pick("help"), desc = "Help Pages" },
+        { "<leader>sH", pick("highlights"), desc = "Highlights" },
+        { "<leader>sj", pick("jumps"), desc = "Jumps" },
+        { "<leader>sk", pick("keymaps"), desc = "Keymaps" },
+        { "<leader>sl", pick("loclist"), desc = "Location List" },
+        { "<leader>sM", pick("man"), desc = "Man Pages" },
+        { "<leader>sm", pick("marks"), desc = "Marks" },
+        { "<leader>sR", pick("resume"), desc = "Resume" },
+        { "<leader>sq", pick("qflist"), desc = "Quickfix List" },
+        { "<leader>uC", pick("colorschemes"), desc = "Colorschemes" },
+        { "<leader>qp", pick("projects"), desc = "Projects" },
+
         -- LSP
-        {
-            "gd",
-            function()
-                Snacks.picker.lsp_definitions()
-            end,
-            desc = "Goto Definition",
-        },
-        {
-            "gr",
-            function()
-                Snacks.picker.lsp_references()
-            end,
-            nowait = true,
-            desc = "References",
-        },
-        {
-            "gI",
-            function()
-                Snacks.picker.lsp_implementations()
-            end,
-            desc = "Goto Implementation",
-        },
-        {
-            "gy",
-            function()
-                Snacks.picker.lsp_type_definitions()
-            end,
-            desc = "Goto T[y]pe Definition",
-        },
-        {
-            "<leader>ss",
-            function()
-                Snacks.picker.lsp_symbols()
-            end,
-            desc = "LSP Symbols",
-        },
-        {
-            "<leader>sS",
-            function()
-                Snacks.picker.lsp_workspace_symbols()
-            end,
-            desc = "LSP Workspace Symbols",
-        },
+        { "gd", pick("lsp_definitions"), desc = "Goto Definition" },
+        { "gr", pick("lsp_references"), desc = "References", nowait = true },
+        { "gI", pick("lsp_implementations"), desc = "Goto Implementation" },
+        { "gy", pick("lsp_type_definitions"), desc = "Goto T[y]pe Definition" },
+        { "<leader>ss", pick("lsp_symbols"), desc = "LSP Symbols" },
+        { "<leader>sS", pick("lsp_workspace_symbols"), desc = "LSP Workspace Symbols" },
+
         -- Explorer
-        {
-            "<leader>e",
-            function()
-                Snacks.explorer.open({ filter = { cwd = true } })
-            end,
-            desc = "Toggle Explorer (Cwd)",
-            mode = "n",
-        },
-        {
-            "<leader>E",
-            function()
-                Snacks.explorer.open()
-            end,
-            desc = "Toggle Explorer (Root Dir)",
-            mode = "n",
-        },
+        { "<leader>e", explore(in_cwd), desc = "Toggle Explorer (Cwd)" },
+        { "<leader>E", explore(), desc = "Toggle Explorer (Root Dir)" },
     },
     after = function()
         require("snacks").setup({

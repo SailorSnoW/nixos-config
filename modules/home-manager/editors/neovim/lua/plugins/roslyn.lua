@@ -1,6 +1,6 @@
 return {
-	{
-		"roslyn.nvim",
-		ft = "cs",
-	},
+    {
+        "roslyn.nvim",
+        ft = "cs",
+    },
 }
