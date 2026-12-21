@@ -30,6 +30,7 @@
       claude-code
       antigravity-cli
       mistral-vibe
+      codex
       imap-draft-mcp
     ];
 

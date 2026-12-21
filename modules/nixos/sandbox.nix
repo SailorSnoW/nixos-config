@@ -148,7 +148,7 @@ let
 
       if [ "$#" -eq 0 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
         cat <<'EOF'
-      Usage: ai-sandbox <claude|agy|vibe|...> [args...]
+      Usage: ai-sandbox <claude|codex|agy|vibe|...> [args...]
 
       Runs an AI CLI inside Bubblewrap restricted to $PWD and its own state directory:
         - Blocks ~/.ssh, Firefox/Thunderbird/ProtonMail, GNOME Keyring, imap-draft-mcp, /mnt/archives
@@ -213,6 +213,10 @@ let
           mkdir -p "$HOME/.claude"
           bwrap_args+=(--bind "$HOME/.claude" "$HOME/.claude")
           [ -e "$HOME/.claude.json" ] && bwrap_args+=(--bind "$HOME/.claude.json" "$HOME/.claude.json")
+          ;;
+        codex)
+          mkdir -p "$HOME/.codex"
+          bwrap_args+=(--bind "$HOME/.codex" "$HOME/.codex")
           ;;
         agy|antigravity|antigravity-cli)
           mkdir -p "$HOME/.gemini"

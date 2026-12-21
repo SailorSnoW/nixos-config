@@ -18,6 +18,12 @@
       http-connections = 50;
       warn-dirty = false;
       accept-flake-config = false;
+
+      # Numtide binary cache for `llm-agents.nix` (avoids heavy local builds like Rust `codex`)
+      extra-substituters = [ "https://cache.numtide.com" ];
+      extra-trusted-public-keys = [
+        "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+      ];
     };
 
     optimise.automatic = true;

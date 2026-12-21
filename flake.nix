@@ -43,6 +43,11 @@
     # Track the `cachix` branch without `nixpkgs.follows` so prebuilt binaries from
     # `noctalia.cachix.org` match store hashes without local C++/wlroots builds.
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
+
+    # Numtide llm-agents.nix (up-to-date AI coding CLIs: claude-code, antigravity-cli,
+    # mistral-vibe, codex). Omit `nixpkgs.follows` so store hashes match prebuilt
+    # binaries on `cache.numtide.com`.
+    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
   outputs =
