@@ -1,51 +1,67 @@
 {
+  lib,
+  ...
+}:
+{
   xdg = {
     mimeApps = {
       enable = true;
 
       # Prefix globs (`image/*`, `video/*`, `audio/*`) are expanded by Home Manager
       # against `shared-mime-info` at build time into exact MIME entries.
-      defaultApplications = {
+      defaultApplications = lib.concatMapAttrs (app: types: lib.genAttrs types (_: "${app}.desktop")) {
         # Images (GNOME Loupe — GTK4/Rust sandboxed via Glycin)
-        "image/*" = "org.gnome.Loupe.desktop";
-        "image/heic" = "org.gnome.Loupe.desktop";
+        "org.gnome.Loupe" = [
+          "image/*"
+          "image/heic"
+        ];
 
         # Video & local audio (mpv — Wayland/Vulkan/NVDEC)
-        "video/*" = "mpv.desktop";
-        "video/x-matroska" = "mpv.desktop";
-        "video/x-msvideo" = "mpv.desktop";
-        "audio/*" = "mpv.desktop";
-        "audio/m4a" = "mpv.desktop";
-        "audio/mp3" = "mpv.desktop";
-        "audio/wav" = "mpv.desktop";
-        "audio/x-flac" = "mpv.desktop";
-        "audio/x-wav" = "mpv.desktop";
-        "application/mxf" = "mpv.desktop";
-        "application/ogg" = "mpv.desktop";
-        "application/vnd.rn-realmedia" = "mpv.desktop";
-        "application/vnd.rn-realmedia-vbr" = "mpv.desktop";
-        "application/x-matroska" = "mpv.desktop";
-        "application/x-ogg" = "mpv.desktop";
+        mpv = [
+          "video/*"
+          "video/x-matroska"
+          "video/x-msvideo"
+          "audio/*"
+          "audio/m4a"
+          "audio/mp3"
+          "audio/wav"
+          "audio/x-flac"
+          "audio/x-wav"
+          "application/mxf"
+          "application/ogg"
+          "application/vnd.rn-realmedia"
+          "application/vnd.rn-realmedia-vbr"
+          "application/x-matroska"
+          "application/x-ogg"
+        ];
 
         # Directories (Nautilus)
-        "inode/directory" = "org.gnome.Nautilus.desktop";
+        "org.gnome.Nautilus" = [
+          "inode/directory"
+        ];
 
         # Web & PDF (Firefox)
-        "text/html" = "firefox.desktop";
-        "application/xhtml+xml" = "firefox.desktop";
-        "application/pdf" = "firefox.desktop";
-        "x-scheme-handler/http" = "firefox.desktop";
-        "x-scheme-handler/https" = "firefox.desktop";
-        "x-scheme-handler/about" = "firefox.desktop";
-        "x-scheme-handler/unknown" = "firefox.desktop";
+        firefox = [
+          "text/html"
+          "application/xhtml+xml"
+          "application/pdf"
+          "x-scheme-handler/http"
+          "x-scheme-handler/https"
+          "x-scheme-handler/about"
+          "x-scheme-handler/unknown"
+        ];
 
         # Mail (Thunderbird)
-        "x-scheme-handler/mailto" = "thunderbird.desktop";
-        "message/rfc822" = "thunderbird.desktop";
+        thunderbird = [
+          "x-scheme-handler/mailto"
+          "message/rfc822"
+        ];
 
         # Torrents (qBittorrent)
-        "application/x-bittorrent" = "org.qbittorrent.qBittorrent.desktop";
-        "x-scheme-handler/magnet" = "org.qbittorrent.qBittorrent.desktop";
+        "org.qbittorrent.qBittorrent" = [
+          "application/x-bittorrent"
+          "x-scheme-handler/magnet"
+        ];
       };
     };
 

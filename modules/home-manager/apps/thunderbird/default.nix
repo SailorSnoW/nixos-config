@@ -1,8 +1,11 @@
 {
   lib,
+  outputs,
   ...
 }:
 let
+  mozilla = import ../mozilla.nix { inherit lib outputs; };
+
   # Targets the existing XDG profile (`~/.config/thunderbird/zmexbzc8.default`)
   # to preserve Proton Mail Bridge credentials, TLS overrides, IMAP cache & identities
   # without committing personal email addresses to Git.
@@ -26,12 +29,9 @@ let
       '') prefs
     );
 
-  settings = {
-    # --- Theme & Live Darkman Switching (Rosé Pine Moon <-> Dawn) ---
-    "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
-    "svg.context-properties.content.enabled" = true;
-    "extensions.activeThemeID" = "default-theme@mozilla.org";
-    "layout.css.prefers-color-scheme.content-override" = 2; # Follow OS / darkman portal scheme
+  # Theme, telemetry, portal, scrolling & typography prefs shared with Firefox live in ../mozilla.nix
+  settings = mozilla.settings // {
+    # --- Dark Mode for HTML Emails ---
     "mail.theme.native-theme" = false;
     "mail.dark-reader.enabled" = true; # Adapt HTML emails automatically in dark mode
     "mail.dark-reader.show-toggle" = true; # Quick per-message light/dark toggle in header
@@ -54,14 +54,11 @@ let
     "mail.biff.alert.show_subject" = true;
     "mail.biff.alert.show_preview" = true;
 
-    # Composing & interaction ergonomics (mirrors Firefox)
+    # Composing & interaction ergonomics
     "mail.compose.attachment_reminder" = true;
     "mail.spellcheck.inline" = true;
     "mail.warn_on_send_accel_key" = true;
     "mail.citation_color" = "#907aa9"; # Rosé Pine iris (readable on Dawn & Moon)
-    "browser.download.useDownloadDir" = true;
-    "middlemouse.paste" = false;
-    "general.autoScroll" = true;
 
     # --- Privacy, Security & Telemetry Debloat ---
     # Note: Keep Thunderbird's built-in password manager enabled because it stores
@@ -73,49 +70,22 @@ let
     "mail.phishing.detection.enabled" = true;
     "mail.phishing.detection.disallow_form_actions" = true;
     "mailnews.headers.sendUserAgent" = false; # Avoid leaking OS/client in outgoing headers
-    "privacy.globalprivacycontrol.enabled" = true;
     "browser.send_pings" = false;
 
-    "datareporting.healthreport.uploadEnabled" = false;
-    "datareporting.policy.dataSubmissionEnabled" = false;
-    "datareporting.usage.uploadEnabled" = false;
-    "toolkit.telemetry.enabled" = false;
-    "toolkit.telemetry.unified" = false;
-    "toolkit.telemetry.archive.enabled" = false;
     "toolkit.telemetry.shutdownPingSender.enabled" = false;
     "toolkit.telemetry.firstShutdownPing.enabled" = false;
     "toolkit.telemetry.newProfilePing.enabled" = false;
     "toolkit.telemetry.updatePing.enabled" = false;
     "toolkit.telemetry.bhrPing.enabled" = false;
-    "breakpad.reportURL" = "";
 
-    # --- Wayland, XDG Portals & Smooth Scrolling ---
-    "gfx.webrender.all" = true;
-    "widget.dmabuf.force-enabled" = true;
-    "general.smoothScroll" = true;
-    "general.smoothScroll.msdPhysics.enabled" = true;
-
-    # Native Nautilus FileChooser, Firefox link handoff & darkman scheme via XDG Portals
-    "widget.use-xdg-desktop-portal.file-picker" = 1;
-    "widget.use-xdg-desktop-portal.mime-handler" = 1;
-    "widget.use-xdg-desktop-portal.settings" = 1;
-
-    # --- System Typography & French Locale (matches Firefox & GTK/Noctalia) ---
-    "font.default.x-western" = "sans-serif";
+    # --- System Typography & French Locale ---
     "font.default.x-unicode" = "sans-serif";
-    "font.name.sans-serif.x-western" = "Inter";
     "font.name.sans-serif.x-unicode" = "Inter";
-    "font.name.serif.x-western" = "Noto Serif";
     "font.name.serif.x-unicode" = "Noto Serif";
-    "font.name.monospace.x-western" = "FiraCode Nerd Font Mono Ret";
     "font.name.monospace.x-unicode" = "FiraCode Nerd Font Mono Ret";
-    "font.size.monospace.x-western" = 13;
     "font.size.monospace.x-unicode" = 13;
 
-    "intl.locale.requested" = "fr,en-US";
-    "intl.accept_languages" = "fr-fr,fr,en-us,en";
     "intl.regional_prefs.use_os_locales" = true; # French 24h dates & times
-    "spellchecker.dictionary" = "fr";
   };
 in
 {
@@ -173,7 +143,7 @@ in
     };
 
     "thunderbird/${profilePath}/user.js".text = mkUserJs settings;
-    "thunderbird/${profilePath}/chrome/userChrome.css".source = ./userChrome.css;
-    "thunderbird/${profilePath}/chrome/userContent.css".source = ./userContent.css;
+    "thunderbird/${profilePath}/chrome/userChrome.css".text = mozilla.readTheme ./userChrome.css;
+    "thunderbird/${profilePath}/chrome/userContent.css".text = mozilla.readTheme ./userContent.css;
   };
 }

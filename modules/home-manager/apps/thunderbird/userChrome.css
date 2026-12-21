@@ -14,22 +14,7 @@
 :host {
   color-scheme: light dark !important;
 
-  /* --- Official Rosé Pine Palette (light: Dawn, dark: Moon) --- */
-  --rp-base: light-dark(#faf4ed, #232136);
-  --rp-surface: light-dark(#fffaf3, #2a273f);
-  --rp-overlay: light-dark(#f2e9e1, #393552);
-  --rp-muted: light-dark(#9893a5, #6e6a86);
-  --rp-subtle: light-dark(#797593, #908caa);
-  --rp-text: light-dark(#575279, #e0def4);
-  --rp-love: light-dark(#b4637a, #eb6f92);
-  --rp-gold: light-dark(#ea9d34, #f6c177);
-  --rp-rose: light-dark(#d7827e, #ea9a97);
-  --rp-pine: light-dark(#286983, #3e8fb0);
-  --rp-foam: light-dark(#56949f, #9ccfd8);
-  --rp-iris: light-dark(#907aa9, #c4a7e7);
-  --rp-highlight-low: light-dark(#f4ede8, #2a283e);
-  --rp-highlight-med: light-dark(#dfdad9, #44415a);
-  --rp-highlight-high: light-dark(#cecacd, #56526e);
+  /* @rose-pine-palette@ */
 
   /* --- Thunderbird 162 Bolt Design System Tokens --- */
   --color-surface-lower: var(--rp-base) !important;

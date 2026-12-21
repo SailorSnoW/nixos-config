@@ -1,9 +1,12 @@
 {
   lib,
+  outputs,
   pkgs,
   ...
 }:
 let
+  mozilla = import ../mozilla.nix { inherit lib outputs; };
+
   # Resolve NVIDIA Vulkan & EGL ICD JSONs to canonical /nix/store paths exclusively for Firefox.
   # Firefox 162's sandboxed RDD process allows /nix/store and VK_DRIVER_FILES, but blocks
   # /run/opengl-driver/share; setting these lets native Vulkan Video decoding run inside the
@@ -178,16 +181,11 @@ in
       path = "60mq8cn5.default";
       isDefault = true;
 
-      userChrome = ./userChrome.css;
-      userContent = ./userContent.css;
+      userChrome = mozilla.readTheme ./userChrome.css;
+      userContent = mozilla.readTheme ./userContent.css;
 
-      settings = {
-        # --- Theme & Live Darkman Switching (Rosé Pine Moon <-> Dawn) ---
-        "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
-        "svg.context-properties.content.enabled" = true;
-        "extensions.activeThemeID" = "default-theme@mozilla.org";
-        "layout.css.prefers-color-scheme.content-override" = 2; # Follow OS / darkman portal scheme
-
+      # Theme, telemetry, portal, scrolling & typography prefs shared with Thunderbird live in ../mozilla.nix
+      settings = mozilla.settings // {
         # --- Native Vertical Tabs & Clean Collapsible Sidebar ---
         "sidebar.revamp" = true;
         "sidebar.verticalTabs" = true;
@@ -205,10 +203,7 @@ in
         "browser.tabs.loadInBackground" = true;
         "browser.bookmarks.openInTabClosesMenu" = false;
         "browser.aboutConfig.showWarning" = false;
-        "browser.download.useDownloadDir" = true;
         "browser.download.always_ask_before_handling_new_types" = true;
-        "middlemouse.paste" = false;
-        "general.autoScroll" = true;
         "media.videocontrols.picture-in-picture.video-toggle.enabled" = true;
 
         # New Tab cleanup (mirrors FirefoxHome policy in user.js)
@@ -227,7 +222,6 @@ in
         # --- Privacy, Debloat & Proton Pass Integration ---
         "dom.security.https_only_mode" = true;
         "browser.contentblocking.category" = "strict";
-        "privacy.globalprivacycontrol.enabled" = true;
         "privacy.trackingprotection.enabled" = true;
         "privacy.trackingprotection.socialtracking.enabled" = true;
         "privacy.query_stripping.enabled" = true;
@@ -257,21 +251,12 @@ in
         "extensions.pocket.enabled" = false;
         "browser.discovery.enabled" = false;
 
-        "datareporting.healthreport.uploadEnabled" = false;
-        "datareporting.policy.dataSubmissionEnabled" = false;
-        "datareporting.usage.uploadEnabled" = false;
-        "toolkit.telemetry.enabled" = false;
-        "toolkit.telemetry.unified" = false;
-        "toolkit.telemetry.archive.enabled" = false;
         "browser.ping-centre.telemetry" = false;
         "app.shield.optoutstudies.enabled" = false;
         "app.normandy.enabled" = false;
-        "breakpad.reportURL" = "";
         "browser.tabs.crashReporting.sendReport" = false;
 
-        # --- Wayland, XDG Portals, GPU WebRender & sandboxed Vulkan Video (RTX 2060) ---
-        "gfx.webrender.all" = true;
-        "widget.dmabuf.force-enabled" = true;
+        # --- Sandboxed Vulkan Video (RTX 2060) ---
         # Explicitly disable legacy VA-API force-enable (nvidia-vaapi-driver requires disabling
         # the RDD sandbox) so stale prefs.js values do not trigger blocked VA-API init attempts.
         "media.hardware-video-decoding.force-enabled" = false;
@@ -282,26 +267,6 @@ in
         "media.hardware-video-decoding-vulkan.direct-export.enabled" = true;
         # Turing (RTX 2060) lacks hardware AV1 decode: prefer hardware-decoded VP9/H.264
         "media.av1.enabled" = false;
-
-        # Spring-based smooth scrolling (great on 165Hz DP-1)
-        "general.smoothScroll" = true;
-        "general.smoothScroll.msdPhysics.enabled" = true;
-
-        # Native Nautilus FileChooser & darkman color-scheme via XDG Desktop Portals
-        "widget.use-xdg-desktop-portal.file-picker" = 1;
-        "widget.use-xdg-desktop-portal.mime-handler" = 1;
-        "widget.use-xdg-desktop-portal.settings" = 1;
-
-        # --- System Typography & French Locale ---
-        "font.default.x-western" = "sans-serif";
-        "font.name.sans-serif.x-western" = "Inter";
-        "font.name.serif.x-western" = "Noto Serif";
-        "font.name.monospace.x-western" = "FiraCode Nerd Font Mono Ret";
-        "font.size.monospace.x-western" = 13;
-
-        "intl.locale.requested" = "fr,en-US";
-        "intl.accept_languages" = "fr-fr,fr,en-us,en";
-        "spellchecker.dictionary" = "fr";
       };
     };
   };

@@ -13,7 +13,6 @@ in
 {
   programs.yazi = {
     enable = true;
-    enableZshIntegration = true;
     shellWrapperName = "y";
 
     flavors = {
@@ -26,8 +25,6 @@ in
       light = "rose-pine-dawn";
     };
 
-    settings = {
-      mgr.show_hidden = true;
-    };
+    settings.mgr.show_hidden = true;
   };
 }
