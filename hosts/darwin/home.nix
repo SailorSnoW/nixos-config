@@ -32,7 +32,6 @@
       ice-bar
       stats
       utm
-      daisydisk
       crossover
       insomnia
       transmission_4-mac
