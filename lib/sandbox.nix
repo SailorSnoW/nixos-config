@@ -74,8 +74,6 @@
           xdg-dbus-proxy
         ];
         text = ''
-          set -euo pipefail
-
           ${mkdirCmds}
 
           proxy_dir=""

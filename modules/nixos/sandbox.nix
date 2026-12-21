@@ -1,8 +1,59 @@
 {
+  lib,
   pkgs,
   ...
 }:
 let
+  # Host paths exposed read-only in CLI jails when present (profiles, TLS, NSS & locale data only)
+  roPaths = [
+    "/etc/profiles"
+    "/etc/static"
+    "/etc/ssl"
+    "/etc/ca-certificates"
+    "/etc/pki"
+    "/etc/passwd"
+    "/etc/group"
+    "/etc/hosts"
+    "/etc/resolv.conf"
+    "/etc/nsswitch.conf"
+    "/etc/localtime"
+    "/etc/zoneinfo"
+    "/etc/nix"
+    "/bin"
+    "/usr/bin/env"
+  ];
+
+  # Prelude shared by both CLI jails: refuse to expose $HOME through the working directory, then
+  # set `cwd` and a base `bwrap_args` with no network, ephemeral $HOME & /tmp, and no session sockets.
+  jailPrelude = name: ''
+    cwd="$(pwd -P)"
+    home_real="$(realpath "$HOME")"
+    if [ "$cwd" = "/" ] || [ "$cwd" = "$home_real" ] || [[ "$home_real" == "$cwd/"* ]]; then
+      echo "Error: refusing to run ${name} with CWD='$cwd' (would expose \$HOME inside the sandbox)." >&2
+      echo "Change into a dedicated project directory first." >&2
+      exit 2
+    fi
+
+    bwrap_args=(
+      --die-with-parent
+      --new-session
+      --unshare-all
+      --ro-bind /nix/store /nix/store
+      --ro-bind /run/current-system /run/current-system
+      ${lib.concatMapStringsSep "\n  " (path: "--ro-bind-try ${path} ${path}") roPaths}
+      --proc /proc
+      --dev /dev
+      --tmpfs /tmp
+      --tmpfs "$HOME"
+      --unsetenv SSH_AUTH_SOCK
+      --unsetenv UMBRIEL_SOCKET
+      --unsetenv DBUS_SESSION_BUS_ADDRESS
+      --unsetenv WAYLAND_DISPLAY
+      --unsetenv DISPLAY
+      --unsetenv XDG_RUNTIME_DIR
+    )
+  '';
+
   # Strict Bubblewrap CLI sandbox for untrusted binaries, scripts, or offline RE tools.
   # Offline by default (`--unshare-net`); mounts ONLY $PWD with ephemeral tmpfs $HOME & /tmp.
   sandboxRun = pkgs.writeShellApplication {
@@ -12,8 +63,6 @@ let
       coreutils
     ];
     text = ''
-      set -euo pipefail
-
       share_net=0
       ro_cwd=0
       extra_binds=()
@@ -72,47 +121,7 @@ let
         exit 2
       fi
 
-      cwd="$(pwd -P)"
-      home_real="$(realpath "$HOME")"
-      if [ "$cwd" = "/" ] || [ "$cwd" = "$home_real" ] || [[ "$home_real" == "$cwd/"* ]]; then
-        echo "Error: refusing to run sandbox-run with CWD='$cwd' (would expose \$HOME inside the sandbox)." >&2
-        echo "Change into a dedicated project or temporary directory first." >&2
-        exit 2
-      fi
-
-      bwrap_args=(
-        --die-with-parent
-        --new-session
-        --unshare-all
-        --ro-bind /nix/store /nix/store
-        --ro-bind /run/current-system /run/current-system
-        --ro-bind-try /etc/profiles /etc/profiles
-        --ro-bind-try /etc/static /etc/static
-        --ro-bind-try /etc/ssl /etc/ssl
-        --ro-bind-try /etc/ca-certificates /etc/ca-certificates
-        --ro-bind-try /etc/pki /etc/pki
-        --ro-bind-try /etc/passwd /etc/passwd
-        --ro-bind-try /etc/group /etc/group
-        --ro-bind-try /etc/hosts /etc/hosts
-        --ro-bind-try /etc/resolv.conf /etc/resolv.conf
-        --ro-bind-try /etc/nsswitch.conf /etc/nsswitch.conf
-        --ro-bind-try /etc/localtime /etc/localtime
-        --ro-bind-try /etc/zoneinfo /etc/zoneinfo
-        --ro-bind-try /etc/nix /etc/nix
-        --ro-bind-try /bin /bin
-        --ro-bind-try /usr/bin/env /usr/bin/env
-        --proc /proc
-        --dev /dev
-        --tmpfs /tmp
-        --tmpfs "$HOME"
-        --unsetenv SSH_AUTH_SOCK
-        --unsetenv UMBRIEL_SOCKET
-        --unsetenv DBUS_SESSION_BUS_ADDRESS
-        --unsetenv WAYLAND_DISPLAY
-        --unsetenv DISPLAY
-        --unsetenv XDG_RUNTIME_DIR
-      )
-
+      ${jailPrelude "sandbox-run"}
       if [ "$share_net" -eq 1 ]; then
         bwrap_args+=(--share-net)
       fi
@@ -144,8 +153,6 @@ let
       coreutils
     ];
     text = ''
-      set -euo pipefail
-
       if [ "$#" -eq 0 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
         cat <<'EOF'
       Usage: ai-sandbox <claude|codex|agy|vibe|...> [args...]
@@ -157,49 +164,13 @@ let
         exit 0
       fi
 
-      cwd="$(pwd -P)"
-      home_real="$(realpath "$HOME")"
-      if [ "$cwd" = "/" ] || [ "$cwd" = "$home_real" ] || [[ "$home_real" == "$cwd/"* ]]; then
-        echo "Error: refusing to run ai-sandbox with CWD='$cwd' (would expose \$HOME inside the sandbox)." >&2
-        echo "Change into a dedicated project directory first." >&2
-        exit 2
-      fi
+      ${jailPrelude "ai-sandbox"}
       tool="$(basename "$1")"
 
-      bwrap_args=(
-        --die-with-parent
-        --new-session
-        --unshare-all
+      bwrap_args+=(
         --share-net
-        --ro-bind /nix/store /nix/store
-        --ro-bind /run/current-system /run/current-system
-        --ro-bind-try /etc/profiles /etc/profiles
-        --ro-bind-try /etc/static /etc/static
-        --ro-bind-try /etc/ssl /etc/ssl
-        --ro-bind-try /etc/ca-certificates /etc/ca-certificates
-        --ro-bind-try /etc/pki /etc/pki
-        --ro-bind-try /etc/passwd /etc/passwd
-        --ro-bind-try /etc/group /etc/group
-        --ro-bind-try /etc/hosts /etc/hosts
-        --ro-bind-try /etc/resolv.conf /etc/resolv.conf
-        --ro-bind-try /etc/nsswitch.conf /etc/nsswitch.conf
-        --ro-bind-try /etc/localtime /etc/localtime
-        --ro-bind-try /etc/zoneinfo /etc/zoneinfo
-        --ro-bind-try /etc/nix /etc/nix
-        --ro-bind-try /bin /bin
-        --ro-bind-try /usr/bin/env /usr/bin/env
-        --proc /proc
-        --dev /dev
-        --tmpfs /tmp
-        --tmpfs "$HOME"
         --bind "$cwd" "$cwd"
         --chdir "$cwd"
-        --unsetenv SSH_AUTH_SOCK
-        --unsetenv UMBRIEL_SOCKET
-        --unsetenv DBUS_SESSION_BUS_ADDRESS
-        --unsetenv WAYLAND_DISPLAY
-        --unsetenv DISPLAY
-        --unsetenv XDG_RUNTIME_DIR
       )
 
       # Read-only git config (never mounts ~/.ssh or ~/.config/gh)
