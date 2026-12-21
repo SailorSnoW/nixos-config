@@ -72,20 +72,20 @@ This repository contains my personal multi-system Nix Flakes configuration for:
 ## 📦 Repository Structure
 
 - `flake.nix` / `flake.lock`: Multi-system flake entry point (`aarch64-darwin` + `x86_64-linux`), checks, devShell, and locked inputs
-- `lib/default.nix`: Shared host constructors (`mkNixosSystem`, `mkDarwinSystem`) and centralized constants (user, location, cursor/wallpapers, SSH KEX, assets)
+- `lib/`: Shared host constructors (`mkNixosSystem`, `mkDarwinSystem`), centralized constants (user, location, theme, SSH KEX, assets), and the GUI sandbox & Noctalia IPC helpers
 - `assets/`: Shared static assets (`avatar.jpg`, `fastfetch/logo.jpg`, `wallpapers/`)
 - `hosts/`: Thin per-host entry points pairing system and Home Manager profiles:
   - `hosts/darwin/`: `default.nix` + `home.nix`
   - `hosts/desktop/`: `default.nix` + `hardware-configuration.nix` + `home.nix`
 - `modules/common/`: Cross-OS system modules shared by NixOS and `nix-darwin` (`nix`, `fonts`, base packages, `custom.user` options)
 - `modules/darwin/`: Reusable `nix-darwin` modules (`core`, `defaults`, `homebrew`)
-- `modules/nixos/`: Reusable NixOS modules (`core`, `boot`, `storage`, `audio`, `networking`, `hardware/{intel,nvidia}`, `desktop/{sddm,umbriel}`, `mail`, `peripherals`, `gaming`, `virtualisation`, `dev`, `remote`)
+- `modules/nixos/`: Reusable NixOS modules (`core`, `boot`, `hardening`, `sandbox`, `storage`, `audio`, `networking`, `hardware/{intel,nvidia}`, `desktop/{avatar,fonts,sddm,umbriel}`, `mail`, `peripherals`, `gaming`, `virtualisation`, `dev`, `remote`)
 - `modules/home-manager/`: Reusable Home Manager modules:
   - `common.nix`: Shared cross-platform user baseline and common packages
   - `cli/`: `zsh` (Oh My Zsh + Starship + direnv + eza + zoxide), `git` (Git + lazygit + gh), `ssh`, `btop`, `yazi`, `fastfetch`
   - `editors/neovim/`: Neovim via `mnw` + `lz.n` Lua specs
-  - `apps/`: `ghostty`, `firefox`, `thunderbird`, `reverse-engineering` (Ghidra + MCP)
-  - `desktop/`: `gtk`, `rose-pine` (`darkman` day/night sync), `umbriel` (Umbriel TOML + Noctalia v5)
+  - `apps/`: `ghostty`, `firefox`, `thunderbird`, `mpv`, `spotify`, `reverse-engineering` (Ghidra + MCP)
+  - `desktop/`: `gtk`, `mime`, `rose-pine` (`darkman` day/night sync), `umbriel` (Umbriel TOML + Noctalia v5)
 - `overlays/`: Nixpkgs overlays (`additions`, `modifications`, composed `default`)
 - `pkgs/`: Custom packages (`ghidra-mcp`, `ghidra-mcp-bridge`, `imap-draft-mcp`, `tentrackule`, `discord-phoenix`)
 
