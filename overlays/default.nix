@@ -18,7 +18,7 @@ let
         codex
         ;
 
-      # Backport of https://github.com/NixOS/nixpkgs/pull/599792 (unfree; kept out of flake `packages` so `nix flake check` stays pure)
+      # Backport of https://github.com/NixOS/nixpkgs/pull/600743 (unfree; kept out of flake `packages` so `nix flake check` stays pure)
       discord-phoenix = final.callPackage ../pkgs/discord-phoenix { };
 
       # Match Discord detectable apps by title when their executables list is empty
