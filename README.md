@@ -82,7 +82,7 @@ This repository contains my personal multi-system Nix Flakes configuration for:
 - `modules/nixos/`: Reusable NixOS modules (`core`, `boot`, `hardening`, `sandbox`, `storage`, `audio`, `networking`, `hardware/{intel,nvidia}`, `desktop/{avatar,fonts,sddm,umbriel}`, `mail`, `peripherals`, `gaming`, `virtualisation`, `dev`, `remote`)
 - `modules/home-manager/`: Reusable Home Manager modules:
   - `common.nix`: Shared cross-platform user baseline and common packages
-  - `cli/`: `zsh` (Oh My Zsh + Starship + direnv + eza + zoxide), `git` (Git + lazygit + gh), `ssh`, `btop`, `yazi`, `fastfetch`
+  - `cli/`: `zsh` (Oh My Zsh + Starship + direnv + eza + zoxide), `git` (Git + lazygit + gh), `ssh`, `rex` (Rex server), `btop`, `yazi`, `fastfetch`
   - `editors/neovim/`: Neovim via `mnw` + `lz.n` Lua specs
   - `apps/`: `ghostty`, `firefox`, `thunderbird`, `mpv`, `spotify`, `reverse-engineering` (Ghidra + MCP)
   - `desktop/`: `gtk`, `mime`, `rose-pine` (`darkman` day/night sync), `umbriel` (Umbriel TOML + Noctalia v5)

@@ -42,6 +42,10 @@
     };
   };
 
+  # Start the user manager at boot and keep it after logout, so the Rex server
+  # (`modules/home-manager/cli/rex.nix`) stays reachable over SSH with its sessions intact
+  users.users.${config.custom.user.name}.linger = true;
+
   networking.firewall = {
     checkReversePath = "loose";
     # Expose only SSH over Tailscale instead of trusting all ports on tailscale0

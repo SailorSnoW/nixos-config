@@ -48,6 +48,13 @@
     # mistral-vibe, codex). Omit `nixpkgs.follows` so store hashes match prebuilt
     # binaries on `cache.numtide.com`.
     llm-agents.url = "github:numtide/llm-agents.nix";
+
+    # Rex (Superlogical terminal multiplexer, prebuilt stable channel). Linux only gets the
+    # server and CLI: there is no official Linux desktop client yet.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

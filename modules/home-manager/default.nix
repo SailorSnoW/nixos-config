@@ -5,6 +5,7 @@
   btop = ./cli/btop.nix;
   fastfetch = ./cli/fastfetch.nix;
   git = ./cli/git.nix;
+  rex = ./cli/rex.nix;
   ssh = ./cli/ssh.nix;
   yazi = ./cli/yazi.nix;
   zsh = ./cli/zsh.nix;

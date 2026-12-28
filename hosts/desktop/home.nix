@@ -9,6 +9,7 @@ in
 {
   imports = [
     outputs.homeModules.common
+    outputs.homeModules.rex
     outputs.homeModules.firefox
     outputs.homeModules.mpv
     outputs.homeModules.spotify
