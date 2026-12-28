@@ -12,6 +12,7 @@
   dev = ./dev.nix;
   remote = ./remote.nix;
   mail = ./mail.nix;
+  proton-drive = ./proton-drive.nix;
   hardware-intel = ./hardware/intel.nix;
   hardware-nvidia = ./hardware/nvidia.nix;
   desktop-avatar = ./desktop/avatar.nix;

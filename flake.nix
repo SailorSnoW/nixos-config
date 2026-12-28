@@ -55,6 +55,10 @@
       url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Proton Drive (unofficial client), pinned to a release tag: update it deliberately, see
+    # `modules/nixos/proton-drive.nix`. Omit `nixpkgs.follows` so only a new tag recompiles it.
+    proton-drive-linux.url = "github:narrrl/proton-drive-linux/v4.5.0";
   };
 
   outputs =

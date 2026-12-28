@@ -26,6 +26,7 @@
     outputs.nixosModules.desktop-sddm
     outputs.nixosModules.desktop-umbriel
     outputs.nixosModules.mail
+    outputs.nixosModules.proton-drive
     outputs.nixosModules.peripherals
     outputs.nixosModules.gaming
     outputs.nixosModules.virtualisation

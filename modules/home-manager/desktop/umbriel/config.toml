@@ -370,6 +370,11 @@ default_floating_size_px = { width = 940, height = 640 }
 match.app_id = '^(solaar|alsa-scarlett-gui|org\.pulseaudio\.pavucontrol|nm-connection-editor|xdg-desktop-portal-gtk)$'
 default_floating = true
 
+# Proton Drive client and its search prompt (the app remembers its own size)
+[[window_rule]]
+match.app_id = '^io\.narl\.proton-drive-linux(-prompt)?$'
+default_floating = true
+
 # Firefox: start on DP-1 workspace 1 ("browser") without pulling focus away from clean workspace 2
 [[window_rule]]
 match.app_id = '^firefox$'

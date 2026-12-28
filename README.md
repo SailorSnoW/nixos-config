@@ -79,7 +79,7 @@ This repository contains my personal multi-system Nix Flakes configuration for:
   - `hosts/desktop/`: `default.nix` + `hardware-configuration.nix` + `home.nix`
 - `modules/common/`: Cross-OS system modules shared by NixOS and `nix-darwin` (`nix`, `fonts`, base packages, `custom.user` options)
 - `modules/darwin/`: Reusable `nix-darwin` modules (`core`, `defaults`, `homebrew`)
-- `modules/nixos/`: Reusable NixOS modules (`core`, `boot`, `hardening`, `sandbox`, `storage`, `audio`, `networking`, `hardware/{intel,nvidia}`, `desktop/{avatar,fonts,sddm,umbriel}`, `mail`, `peripherals`, `gaming`, `virtualisation`, `dev`, `remote`)
+- `modules/nixos/`: Reusable NixOS modules (`core`, `boot`, `hardening`, `sandbox`, `storage`, `audio`, `networking`, `hardware/{intel,nvidia}`, `desktop/{avatar,fonts,sddm,umbriel}`, `mail`, `proton-drive`, `peripherals`, `gaming`, `virtualisation`, `dev`, `remote`)
 - `modules/home-manager/`: Reusable Home Manager modules:
   - `common.nix`: Shared cross-platform user baseline and common packages
   - `cli/`: `zsh` (Oh My Zsh + Starship + direnv + eza + zoxide), `git` (Git + lazygit + gh), `ssh`, `rex` (Rex server), `btop`, `yazi`, `fastfetch`

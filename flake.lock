@@ -231,6 +231,22 @@
     },
     "nixpkgs_3": {
       "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_4": {
+      "locked": {
         "lastModified": 1797460341,
         "narHash": "sha256-vaHcLEvJYSWZxA8JACbMyoInlrige/XJbC8mJBsitds=",
         "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
@@ -284,6 +300,25 @@
         "type": "github"
       }
     },
+    "proton-drive-linux": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_3"
+      },
+      "locked": {
+        "lastModified": 1798214303,
+        "narHash": "sha256-B1k8QtAgmVGwVdmWLFt+F3wbsIf+aJBPWI8wqPBhSVw=",
+        "owner": "narrrl",
+        "repo": "proton-drive-linux",
+        "rev": "9536d4efcc6ac93de5410a875874dce01e8eaedd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "narrrl",
+        "ref": "v4.5.0",
+        "repo": "proton-drive-linux",
+        "type": "github"
+      }
+    },
     "rex": {
       "inputs": {
         "nixpkgs": [
@@ -311,6 +346,7 @@
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-ghidra": "nixpkgs-ghidra",
         "noctalia": "noctalia",
+        "proton-drive-linux": "proton-drive-linux",
         "rex": "rex",
         "spicetify-nix": "spicetify-nix",
         "umbriel": "umbriel"
@@ -390,7 +426,7 @@
     },
     "umbriel": {
       "inputs": {
-        "nixpkgs": "nixpkgs_3",
+        "nixpkgs": "nixpkgs_4",
         "xdg-desktop-portal-umbriel": "xdg-desktop-portal-umbriel"
       },
       "locked": {

@@ -1,8 +1,13 @@
 {
+  config,
+  lib,
   pkgs,
   ...
 }:
 let
+  inherit (pkgs.stdenv.hostPlatform) isLinux;
+  protonDrive = "${config.home.homeDirectory}/ProtonDrive";
+
   rose-pine-yazi = pkgs.fetchFromGitHub {
     owner = "rose-pine";
     repo = "yazi";
@@ -26,5 +31,43 @@ in
     };
 
     settings.mgr.show_hidden = true;
+
+    # Browse the on-demand Proton Drive mount without downloading files: MIME types from
+    # extensions, no preloading and no previews
+    plugins = lib.mkIf isLinux { inherit (pkgs.yaziPlugins) mime-ext; };
+    settings.plugin = lib.mkIf isLinux {
+      prepend_fetchers = [
+        {
+          url = "${protonDrive}/**";
+          run = "mime-ext.local";
+          prio = "high";
+          group = "mime";
+        }
+      ];
+      prepend_preloaders = [
+        {
+          url = "${protonDrive}/**";
+          run = "noop";
+        }
+      ];
+      prepend_previewers = [
+        {
+          url = "${protonDrive}/**";
+          run = "noop";
+        }
+      ];
+    };
+    keymap = lib.mkIf isLinux {
+      mgr.prepend_keymap = [
+        {
+          on = [
+            "g"
+            "p"
+          ];
+          run = "cd ${protonDrive}";
+          desc = "Proton Drive";
+        }
+      ];
+    };
   };
 }
