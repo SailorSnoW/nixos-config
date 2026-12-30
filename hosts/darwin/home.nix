@@ -36,7 +36,6 @@
       insomnia
       transmission_4-mac
       google-chrome
-      godot
     ];
 
     # https://nixos.wiki/wiki/FAQ/When_do_I_update_stateVersion
