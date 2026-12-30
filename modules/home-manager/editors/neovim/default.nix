@@ -40,7 +40,12 @@
         mini-statusline
         nvim-treesitter.withAllGrammars
         render-markdown-nvim
-        (rustaceanvim.overrideAttrs { doCheck = false; })
+        (pkgs.neovimUtils.buildNeovimPlugin {
+          luaAttr = pkgs.luajitPackages.rustaceanvim.overrideAttrs {
+            doCheck = false;
+            nativeCheckInputs = [ ];
+          };
+        })
         rose-pine
         noice-nvim
         todo-comments-nvim
