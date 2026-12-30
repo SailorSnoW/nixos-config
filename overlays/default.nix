@@ -18,6 +18,15 @@ let
         codex
         ;
 
+      # T3 Code (`t3` CLI + `desktop` output) limited to the agents installed here
+      # (upstream also bundles cursor-agent, grok and opencode)
+      t3code = llmAgents.t3code.override {
+        providerPackages = [
+          final.claude-code
+          final.codex
+        ];
+      };
+
       # Match Discord detectable apps by title when their executables list is empty
       # (native Discord IPC socket discovery is upstream since faugus-launcher 2.6.3).
       faugus-launcher = prev.faugus-launcher.overridePythonAttrs (old: {

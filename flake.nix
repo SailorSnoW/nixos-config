@@ -45,7 +45,7 @@
     umbriel.url = "github:noctalia-dev/umbriel/cachix";
 
     # Numtide llm-agents.nix (up-to-date AI coding CLIs: claude-code, antigravity-cli,
-    # mistral-vibe, codex). Omit `nixpkgs.follows` so store hashes match prebuilt
+    # mistral-vibe, codex, t3code). Omit `nixpkgs.follows` so store hashes match prebuilt
     # binaries on `cache.numtide.com`.
     llm-agents.url = "github:numtide/llm-agents.nix";
 

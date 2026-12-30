@@ -34,6 +34,10 @@ in
 
   home = {
     packages = with pkgs; [
+      # Desktop apps
+      t3code # `t3` CLI
+      t3code.desktop
+
       # System CLI helpers
       libsecret
     ];
