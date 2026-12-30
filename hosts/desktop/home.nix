@@ -10,6 +10,7 @@ in
   imports = [
     outputs.homeModules.common
     outputs.homeModules.rex
+    outputs.homeModules.discord
     outputs.homeModules.firefox
     outputs.homeModules.mpv
     outputs.homeModules.spotify
@@ -33,9 +34,6 @@ in
 
   home = {
     packages = with pkgs; [
-      # Desktop apps
-      discord-phoenix
-
       # System CLI helpers
       libsecret
     ];

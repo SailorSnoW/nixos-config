@@ -18,6 +18,10 @@
       rwHomePaths ? [ ],
       allowX11 ? false,
       allowDocuments ? false,
+      allowCamera ? false,
+      sharePid ? false,
+      runtimeDir ? null,
+      runtimeLinks ? [ ],
       dbusTalk ? [
         "org.freedesktop.portal.Desktop"
         "org.freedesktop.Notifications"
@@ -59,6 +63,22 @@
           ''
             bwrap_args+=(--unsetenv DISPLAY --unsetenv XAUTHORITY)
           '';
+
+      runtimeDirCmd =
+        if runtimeDir == null then
+          ''
+            bwrap_args+=(--tmpfs "$runtime_dir")
+          ''
+        else
+          ''
+            install -d -m 0700 "$runtime_dir/${runtimeDir}"
+            bwrap_args+=(--bind "$runtime_dir/${runtimeDir}" "$runtime_dir")
+          ''
+          + lib.concatMapStrings (name: ''
+            if [ ! -e "$runtime_dir/${name}" ] || [ -L "$runtime_dir/${name}" ]; then
+              ln -sfn "${runtimeDir}/${name}" "$runtime_dir/${name}"
+            fi
+          '') runtimeLinks;
 
       runtimeSockets = [
         "pipewire-0"
@@ -110,7 +130,7 @@
           bwrap_args=(
             --die-with-parent
             --new-session
-            --unshare-pid
+            ${if sharePid then "--unshare-user" else "--unshare-pid"}
             --unshare-uts
             --ro-bind /nix/store /nix/store
             --ro-bind /run/current-system /run/current-system
@@ -130,7 +150,7 @@
           )
 
           # Bind NVIDIA GPU device nodes if present
-          for dev in /dev/nvidia*; do
+          for dev in /dev/nvidia*${lib.optionalString allowCamera " /dev/video*"}; do
             [ -e "$dev" ] && bwrap_args+=(--dev-bind "$dev" "$dev")
           done
 
@@ -149,10 +169,8 @@
 
           # Minimal XDG_RUNTIME_DIR: Wayland, PipeWire/Pulse, and filtered D-Bus only
           if [ -d "$runtime_dir" ]; then
-            bwrap_args+=(
-              --tmpfs "$runtime_dir"
-              --setenv XDG_RUNTIME_DIR "$runtime_dir"
-            )
+            ${runtimeDirCmd}
+            bwrap_args+=(--setenv XDG_RUNTIME_DIR "$runtime_dir")
             if [ -n "''${WAYLAND_DISPLAY:-}" ] && [ -S "$runtime_dir/$WAYLAND_DISPLAY" ]; then
               bwrap_args+=(--bind "$runtime_dir/$WAYLAND_DISPLAY" "$runtime_dir/$WAYLAND_DISPLAY")
             fi

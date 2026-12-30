@@ -14,6 +14,7 @@
   neovim = ./editors/neovim;
 
   # Applications
+  discord = ./apps/discord.nix;
   firefox = ./apps/firefox;
   ghostty = ./apps/ghostty.nix;
   mpv = ./apps/mpv.nix;

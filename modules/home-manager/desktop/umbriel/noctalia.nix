@@ -237,7 +237,7 @@ in
           "firefox"
           "com.mitchellh.ghostty"
           "org.gnome.Nautilus"
-          "discord"
+          "discord-phoenix-canary"
           "spotify"
           "steam"
         ];

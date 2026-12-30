@@ -27,7 +27,7 @@
       subxt
 
       # macOS GUI applications
-      discord
+      discord-phoenix-canary
       iina
       ice-bar
       stats

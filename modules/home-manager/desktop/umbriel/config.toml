@@ -20,7 +20,7 @@ autostart = [
   # Land on a clean empty workspace 2 on DP-1 while Firefox starts in workspace 1 ("browser")
   "umbriel msg workspace-switch --index 2 --output DP-1",
   "firefox",
-  "discord-phoenix",
+  "discord-phoenix-canary",
   "spotify",
   # Wait briefly for Proton Mail Bridge (127.0.0.1:1143) so Thunderbird connects cleanly on first sync
   "bash -c 'for _ in $(seq 1 50); do (exec 3<>/dev/tcp/127.0.0.1/1143) 2>/dev/null && break; sleep 0.2; done; exec thunderbird'",
